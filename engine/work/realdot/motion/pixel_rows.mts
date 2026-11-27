@@ -1,13 +1,10 @@
-// 토큰으로 바꾸기 전에: 장부에 실제로 산 장(pixel_10)·쓴 장(pixel_use) 줄이 몇 개인가(읽기만).
+import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
-for (const l of readFileSync(".env.local", "utf8").split(String.fromCharCode(10))) {
-  const i = l.indexOf("="); if (i > 0 && !l.startsWith("#")) process.env[l.slice(0, i).trim()] ||= l.slice(i + 1).trim();
-}
-const { createClient } = await import("@supabase/supabase-js");
-const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
-const { data, error } = await db.from("dot_purchases").select("user_id,sku,credits,source,created_at").like("sku", "pixel%");
+const env = Object.fromEntries(readFileSync(".env.local", "utf8").split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^"|"$/g, "")]));
+const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+const { data, error } = await db.from("dot_purchases").select("user_id, ref, created_at").eq("sku", "pixel_use");
 if (error) throw error;
-const by = new Map<string, { rows: number; credits: number; users: Set<string> }>();
-for (const r of data ?? []) { const k = `${r.sku}/${r.source}`; const v = by.get(k) ?? { rows: 0, credits: 0, users: new Set() }; v.rows++; v.credits += Number(r.credits); v.users.add(r.user_id); by.set(k, v); }
-for (const [k, v] of by) console.log(k, `줄 ${v.rows} · 합 ${v.credits} · 사람 ${v.users.size}`);
-if (!by.size) console.log("pixel 줄 없음");
+const users = new Set(data!.map((r) => r.user_id));
+const kinds = new Map<string, number>();
+for (const r of data!) { const k = String(r.ref ?? "").split(" ").slice(0, 2).join(" "); kinds.set(k.startsWith("motion") ? k : k.split(" ")[0].replace(/^\d+x\d+$/, "convert"), (kinds.get(k.startsWith("motion") ? k : k.split(" ")[0].replace(/^\d+x\d+$/, "convert")) ?? 0) + 1); }
+console.log(`줄 ${data!.length} · 사람 ${users.size}`); console.log([...kinds].map(([k, n]) => `${k} ${n}`).join(" · "));
