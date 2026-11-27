@@ -171,6 +171,54 @@ def evalonly(adapters: str = "none"):
 
 
 @app.local_entrypoint()
+def mine(shards: int = 8):
+    """**배우는 자 1단계** — 학습 전 학생에게 학습용 7,473문항을 풀려 **틀리는 문제를 고른다**(사람 손 없음).
+    T4 여러 대에 나눠 동시에. 결과: engine/data/student/base-train.jsonl (id·맞음·잘림·토큰), base-train-miss-ids.txt."""
+    root = _root()
+    qs = []
+    for i, l in enumerate(open(os.path.join(root, "engine/data/open/gsm8k/train.jsonl"), encoding="utf8")):
+        if l.strip():
+            r = json.loads(l)
+            qs.append({"i": i, "question": r["question"], "gold": r["answer"].split("####")[-1].strip().replace(",", "")})
+    parts = [qs[k::shards] for k in range(shards)]
+    print(f"[{GPU}×{shards}] 학습용 {len(qs)}문항을 학생이 푼다 · {time.strftime('%H:%M')}", flush=True)
+    rows = []
+    for r in evaluate.starmap([(p, None) for p in parts]):
+        rows += r["rows"]
+        print(f"  조각 끝 {r['n']}문항 {r['acc']*100:.1f}% · {r['minutes']:.0f}분", flush=True)
+    rows.sort(key=lambda x: x["i"])
+    with open(os.path.join(root, "engine/data/student/base-train.jsonl"), "w", encoding="utf8") as f:
+        for x in rows:
+            f.write(json.dumps({k: x[k] for k in ("i", "hit", "got", "gold", "tokens", "cut")}, ensure_ascii=False) + "\n")
+    miss = [f"gsm8k#{x['i']}" for x in rows if not x["hit"]]
+    open(os.path.join(root, "engine/data/student/base-train-miss-ids.txt"), "w", encoding="utf8").write("\n".join(miss) + "\n")
+    print(f"학생 {len(rows)}문항 중 {len(rows) - len(miss)}개 맞힘 · 틀림 {len(miss)}개 (잘림 {sum(x['cut'] for x in rows)}) · {time.strftime('%H:%M')}")
+
+
+@app.local_entrypoint()
+def weak(tag: str = "v1", ids: str = "engine/data/student/base-train-miss-ids.txt"):
+    """**배우는 자 2단계** — 학생이 틀린 문제에 대한 선생의 맞힌 풀이만으로 학습 → 같은 시험지로 학습 후만 잰다.
+    학습 전 값은 v0t4 판(같은 설정·seed 0)의 83.5% 를 쓴다(101분 아끼기). 판정은 v0 과 같은 ±3%p."""
+    root = _root()
+    want = set(open(os.path.join(root, ids), encoding="utf8").read().split())
+    rows = [r for r in (json.loads(l) for l in open(os.path.join(root, "engine/data/distill/gsm8k-r.jsonl"), encoding="utf8") if l.strip()) if r["id"] in want]
+    before = json.load(open(os.path.join(root, "engine/data/student/v0t4-result.json"), encoding="utf8"))["before"]
+    print(f"[{GPU}] {tag}: 약한 문제 {len(want)}개 중 선생이 맞힌 풀이 {len(rows)}줄로 학습 · {time.strftime('%H:%M')}", flush=True)
+    tr = train.remote(rows, out_dir=f"/vol/rookery-student-{tag}")
+    print("학습:", json.dumps(tr, ensure_ascii=False), flush=True)
+    after = evaluate.remote(_tests(), f"/vol/rookery-student-{tag}")
+    d = (after["acc"] - before["acc"]) * 100
+    verdict = "성공" if d >= 3.0 else ("나빠짐" if d <= -3.0 else "차이 없음")
+    json.dump({"at": time.strftime("%Y-%m-%d %H:%M"), "base": BASE, "tag": tag, "data_rows": len(rows), "train": tr, "before": before,
+               "after": {k: v for k, v in after.items() if k != "rows"}, "delta_pp": d, "verdict": verdict},
+              open(os.path.join(root, f"engine/data/student/{tag}-result.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    with open(os.path.join(root, f"engine/data/student/{tag}-after.jsonl"), "w", encoding="utf8") as f:
+        for x in after["rows"]:
+            f.write(json.dumps(x, ensure_ascii=False) + "\n")
+    print(f"\n학습 전 {before['acc']*100:.1f}% → {tag} {after['acc']*100:.1f}% (평균 {after['mean_tokens']:.0f}토큰, 잘림 {after['truncated']}) · 차이 {d:+.1f}%p → {verdict}")
+
+
+@app.local_entrypoint()
 def main():
     root = _root()
     rows = [json.loads(l) for l in open(os.path.join(root, "engine/data/distill/gsm8k-r.jsonl"), encoding="utf8") if l.strip()]

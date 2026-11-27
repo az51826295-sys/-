@@ -2,6 +2,7 @@
  * **증류 고리 v2** (11-27) — 선생의 **속 생각까지** 저장한다(v1 풀이는 100자 안팎이라 학생이 답만 외운다).
  *
  *   npx tsx engine/tools/rookery_env.mts engine/tools/distill_run.mts <suneung|gsm8k> [문항수=10]
+ *   …distill_run.mts gsm8k 2000 engine/data/student/base-train-miss-ids.txt   ← 그 번호들만(배우는 자가 고른 "학생이 틀린 문제")
  *
  * 선생 = DeepSeek 판단 자리(deepseek-v4-pro, 생각 모드). JSON 모드 대신 그냥 대화로 부른다 —
  * 학생이 배울 모양이 "생각 → 풀이 → 마지막 줄 `답: 숫자`" 이기 때문.
@@ -34,7 +35,9 @@ const DIR = "engine/data/distill", OK = `${DIR}/${set}-r.jsonl`, MISS = `${DIR}/
 mkdirSync(DIR, { recursive: true });
 const done = new Set<string>();
 for (const f of [OK, MISS]) if (existsSync(f)) for (const l of readFileSync(f, "utf8").split("\n").filter(Boolean)) done.add(JSON.parse(l).id);
-const todo = loadSet().filter((q) => !done.has(q.id)).slice(0, N);
+const only = process.argv[4] ? new Set(readFileSync(process.argv[4], "utf8").split(/\s+/).filter(Boolean)) : null;
+const todo = loadSet().filter((q) => !done.has(q.id) && (!only || only.has(q.id))).slice(0, N);
+console.log(`할 문항 ${todo.length}개${only ? ` (번호표 ${only.size}개 중 아직 안 푼 것)` : ""}`);
 const ai = new OpenAI({ apiKey: process.env.DEEPSEEK_API_KEY, baseURL: "https://api.deepseek.com/v1", maxRetries: 5 });
 const MODEL = "deepseek-v4-pro";
 
