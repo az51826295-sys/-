@@ -1,0 +1,30 @@
+{
+ "at": "2026-11-28 04:19",
+ "base": "Qwen/Qwen3-1.7B",
+ "train": {
+  "used": 922,
+  "skipped_long": 45,
+  "steps": 116,
+  "loss_first": 1.4902904477456342,
+  "loss_last": 0.5212685694999021,
+  "minutes": 18.474035052458444
+ },
+ "before": {
+  "adapter": null,
+  "n": 1319,
+  "acc": 0.8347232752084913,
+  "mean_tokens": 1217.259287338893,
+  "truncated": 81,
+  "minutes": 101.20662792126338
+ },
+ "after": {
+  "adapter": "/vol/rookery-student-v0t4",
+  "n": 1319,
+  "acc": 0.819560272934041,
+  "mean_tokens": 507.37831690674756,
+  "truncated": 6,
+  "minutes": 35.75632144610087
+ },
+ "delta_pp": -1.5163002274450332,
+ "verdict": "차이 없음"
+}
