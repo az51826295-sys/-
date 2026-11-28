@@ -12,6 +12,7 @@
     { "id": "DgMLezOk8Bm", "date": "2026-11-26", "shape": "이벤트·댓글참여", "product": "pixel", "tag": null, "head": "댓글에 캐릭터를 한 줄로 적어 주면 걷는 도트로" },
     { "id": "DgNRVp-jtDo", "date": "2026-11-27", "shape": "개발기록", "product": "pixel", "tag": "threads", "head": "도트 작업실 개발 기록 1편 — 걷기" },
     { "id": "DgNcBOvjhaU", "date": "2026-11-27", "shape": "개발기록", "product": "pixel", "tag": "?", "head": "도트 작업실 개발 기록 2편 — 10종 전부" },
-    { "id": "DgSKpTwDkQg", "date": "2026-11-28", "shape": "제품소개·0명고백", "product": "pixel", "tag": "px-th0f1a", "head": "게임 도트 캐릭터 만드는 사이트 만들었는데", "director": "0f1acf3e", "predictedPass": 0.18, "judgeOn": "2026-12-01" }
+    { "id": "DgSKpTwDkQg", "date": "2026-11-28", "shape": "제품소개·0명고백", "product": "pixel", "tag": "px-th0f1a", "head": "게임 도트 캐릭터 만드는 사이트 만들었는데", "director": "0f1acf3e", "predictedPass": 0.18, "judgeOn": "2026-12-01" },
+    { "id": "DgSVSBoDlL-", "date": "2026-11-28", "shape": "주문제작·가격", "product": "commission", "tag": null, "head": "게임 도트 캐릭터 주문 받아요 · 5,000원", "director": "20ae73fb+c3cf60c0", "predictedPass": 0.38, "judgeOn": "2026-12-12", "pass": "14일 안 남이 낸 실제 결제 ≥1 (주문은 DM, 입금 확인은 사장님)" }
   ]
 }
