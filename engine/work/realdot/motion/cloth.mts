@@ -34,6 +34,9 @@ for (const view of views) {
     if (!cloth[k * 4 + 3]) continue; const px = (k % W) + 0.5, py = ((k / W) | 0) + 0.5;
     let best = -1, bd = Infinity, bz = Infinity;
     SEGS.forEach((s, i) => { const A = jt(B0, s.a), B = jt(B0, s.b), d = segDist(px, py, A, B) - s.r, z = (A[2] + B[2]) / 2; if (d < bd - 0.5 || (Math.abs(d - bd) <= 0.5 && z < bz)) { bd = d; best = i; bz = z; } });
+    // 11-28 사장님 "옆모습 팔이 안 움직이네": 옆모습 서기는 팔이 몸통 위에 겹쳐 있어 '가장 가까운 뼈'로 고르면 굵은 몸통이 팔 칸을 다 가져갔다 → 팔이 몸통과 같이 붙어 다녔다.
+    // → 마네킹을 그릴 때처럼 **깊이 순**: 칸이 들어가는 캡슐(반지름 +0.6) 가운데 카메라에 가장 가까운 뼈. 어느 캡슐에도 안 들면 위 규칙(가까운 뼈).
+    { let zb = Infinity, bi = -1; SEGS.forEach((s, i) => { const A = jt(B0, s.a), B = jt(B0, s.b), z = (A[2] + B[2]) / 2; if (segDist(px, py, A, B) <= s.r + 0.6 && z < zb) { zb = z; bi = i; } }); if (bi >= 0) best = bi; }
     owner[k] = best;
   }
   // ── 단단한 장비(칼·방패): 마네킹(서기, 1칸 넓힌) 밖 칸 덩어리 → 같은 색 이웃으로 넓혀 한 물건 → 팔·손 뼈 하나에(dress_walk 와 같은 규칙)
@@ -83,7 +86,7 @@ for (const view of views) {
   { const o = Buffer.alloc(W * H * 4); for (let k = 0; k < W * H; k++) if (owner[k] >= 0) { const h = (owner[k] * 67) % 360, c = [Math.round(128 + 120 * Math.cos(h * Math.PI / 180)), Math.round(128 + 120 * Math.cos((h - 120) * Math.PI / 180)), Math.round(128 + 120 * Math.cos((h + 120) * Math.PI / 180))]; o[k * 4] = c[0]; o[k * 4 + 1] = c[1]; o[k * 4 + 2] = c[2]; o[k * 4 + 3] = rigid.has(k) ? 255 : 170; } mkdirSync(`${MO}/${name}`, { recursive: true }); await sharp(o, { raw: { width: W, height: H, channels: 4 } }).resize(384, 384, { kernel: "nearest" }).png().toFile(`${MO}/${name}/owner-${view}.png`); }
   const frames: Buffer[] = [], bladeCells: number[][] = [];
   for (let f = 0; f <= N; f++) { // f = N(서기)는 자 점검: 옷 그림이 그대로 나와야 한다
-    const J = headFix(JS.J2[view][f]), o = Buffer.alloc(W * H * 4);
+    const J = headFix(JS.J2[view][f]), o = Buffer.alloc(W * H * 4), paint = new Int16Array(W * H).fill(-1);
     const order = SEGS.map((s, i) => ({ i, z: (jt(J, s.a)[2] + jt(J, s.b)[2]) / 2 })).sort((a, b) => a.z - b.z); // 가까운 것 먼저
     for (let k = 0; k < W * H; k++) {
       const px = (k % W) + 0.5, py = ((k / W) | 0) + 0.5;
@@ -98,10 +101,16 @@ for (const view of views) {
         const q = qy * W + qx; const own = owner[q] === i, borrow = !own && SIDE && twin[i] >= 0 && owner[q] === twin[i] && !rigid.has(q); // 빌리기는 옆모습만(앞모습에선 다리가 넷으로 보였다)
         if (!own && !borrow) continue;
         cloth.copy(o, k * 4, q * 4, q * 4 + 4);
+        paint[k] = i;
         if (borrow) for (let c = 0; c < 3; c++) o[k * 4 + c] = Math.round(o[k * 4 + c] * 0.78); // 빌린 칸 = 뒤쪽 팔다리 → 어둡게
         break;
       }
     }
+    // 11-28 "옆모습 팔이 안 움직이네": 팔과 몸통이 같은 회색이라 팔이 움직여도 안 보였다 → **몸통보다 앞에 있는 팔** 둘레의 몸통 칸을 어둡게(1칸 테두리)
+    if (f < N) { const tz2 = (jt(J, "hipC")[2] + jt(J, "lowerneck")[2]) / 2, dark = new Uint8Array(W * H);
+      for (let k = 0; k < W * H; k++) { const i = paint[k]; if (i < 0 || !ARMS.has(i)) continue; const s = SEGS[i]; if ((jt(J, s.a)[2] + jt(J, s.b)[2]) / 2 >= tz2) continue; const x = k % W, y = (k / W) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const r = Y * W + X; if (paint[r] >= 0 && !ARMS.has(paint[r])) dark[r] = 1; } }
+      for (let k = 0; k < W * H; k++) if (dark[k]) for (let c = 0; c < 3; c++) o[k * 4 + c] = Math.round(o[k * 4 + c] * 0.55); }
     // 장비 층: 덩어리마다 붙은 아래팔 하나를 따라 단단하게(늘이지 않음). 그 팔이 몸통보다 가까우면 위에, 멀면 빈칸에만.
     if (EQ) {
       const tz = (jt(J, "hipC")[2] + jt(J, "lowerneck")[2]) / 2;
