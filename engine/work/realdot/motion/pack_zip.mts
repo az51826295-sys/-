@@ -1,10 +1,11 @@
+// 에셋팩 묶기 v3(11-28): 통과한 8종만(4방향 무늬 두 줄 ≤ 기본+2%p · 톤 ≤ LPC 90분위). 사제·궁수는 다음 업데이트.
 // 에셋팩 묶기(11-26 사장님 통과): itch 에 올릴 zip · 표지(630x500) · 미리보기 시트. 돈 0.
 import { mkdirSync, copyFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 const SRC = process.env.PACK_SRC || "C:/Users/az518/Desktop/두근도트-스레드/itch-pack2"; // 11-26 v2: itch-pack4(정면·6장 걷기·키 맞춤)
 const OUT = "C:/Users/az518/Desktop/두근도트-스레드/itch-upload";
-const PACK = `${OUT}/pixel-rpg-characters-10`;
-const NAMES = ["knight", "mage", "archer", "rogue", "priest", "merchant", "slime", "goblin", "skeleton", "bat"];
+const NAMES = (process.env.PACK_NAMES || "knight,mage,archer,rogue,priest,merchant,slime,goblin,skeleton,bat").split(",");
+const PACK = `${OUT}/pixel-rpg-characters-${NAMES.length}`;
 mkdirSync(PACK, { recursive: true });
 for (const n of NAMES) {
   const D = `${PACK}/${n}`; mkdirSync(D, { recursive: true });
@@ -14,9 +15,9 @@ for (const n of NAMES) {
   copyFileSync(`${SRC}/${n}/walk.gif`, `${D}/${n}_walk_preview.gif`);
 }
 writeFileSync(`${PACK}/README.txt`, [
-  "Pixel RPG Characters - 10 pack",
+  `Pixel RPG Characters - ${NAMES.length} pack`,
   "",
-  "10 characters: knight, mage, archer, rogue, priest, merchant, slime, goblin, skeleton, bat",
+  `${NAMES.length} characters: ${NAMES.join(", ")}`,
   "Each: 4 directions (front, right, back, left) + walk cycle (6 frames; bat: 6-frame wing flap; slime: 4-frame bounce).",
   "",
   "Files (per character):",
@@ -33,7 +34,7 @@ writeFileSync(`${PACK}/README.txt`, [
   "https://dugeundot.com/pixel?from=itch",
   "",
 ].join("\r\n"));
-// 표지 630x500: 걷기 첫 프레임 10개를 2줄로, 정수배 확대
+// 표지 630x500: 걷기 첫 프레임을 2줄로(한 줄 5개), 정수배 확대
 const S = 3, W = 630, H = 500;
 const tiles: { input: Buffer; left: number; top: number }[] = [];
 for (const [i, n] of NAMES.entries()) {

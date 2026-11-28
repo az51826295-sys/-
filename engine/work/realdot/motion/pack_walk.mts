@@ -5,14 +5,14 @@ import sharp from "sharp";
 for (const l of readFileSync(".env.local", "utf8").split(String.fromCharCode(10))) { const i = l.indexOf("="); if (i > 0 && !l.startsWith("#")) process.env[l.slice(0, i).trim()] ||= l.slice(i + 1).trim(); }
 process.env.PIXEL_MOTION_MOCK = ""; process.env.PIXEL_CREATE_MOCK = "";
 const D = "C:/Users/az518/Desktop/두근도트-스레드";
-const OUT = `${D}/itch-pack4`; mkdirSync(OUT, { recursive: true });
+const OUT = process.env.PACK_OUT || `${D}/itch-pack4`; mkdirSync(OUT, { recursive: true });
 const BOB = new Set(["slime", "bat"]);
 const { makeWalk } = await import("../../../../src/lib/pixel/walk");
 const { gifOf } = await import("../../../../src/lib/pixel/frames");
 let total = 0;
 for (const n of process.argv.slice(2)) {
   // 정면으로 다시 그린 기본 그림(itch-pack3)이 있으면 그것, 없으면 팩2
-  const src = existsSync(`${D}/itch-pack3/${n}/front.png`) ? `${D}/itch-pack3/${n}/front.png` : `${D}/itch-pack2/${n}/front.png`;
+  const src = process.env.PACK_FRONT_DIR ? `${process.env.PACK_FRONT_DIR}/${n}/front.png` : existsSync(`${D}/itch-pack3/${n}/front.png`) ? `${D}/itch-pack3/${n}/front.png` : `${D}/itch-pack2/${n}/front.png`;
   const base = readFileSync(src);
   mkdirSync(`${OUT}/${n}`, { recursive: true }); writeFileSync(`${OUT}/${n}/front.png`, base);
   const t0 = Date.now();

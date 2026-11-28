@@ -12,14 +12,21 @@ const { fitTurn } = await import("../../../../src/lib/pixel/fitturn");
 const { makeCharacter } = await import("../../../../src/lib/pixel/create");
 const names = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 if (process.argv.includes("--knight")) names.unshift("knight");
+// 11-28 사장님 "사제 대각선임" — 팩2 그림이 사선인 것들(팩3 에서 안 다시 그린 것). --redraw=이름 이면 정면으로 다시 그린 뒤 4방향.
+const REDRAW: Record<string, string> = {
+  knight: "a knight in plain grey steel plate armour, a closed helmet with a visor slit that hides the face, a red feather plume on top of the helmet, a steel sword in the right hand, a kite shield with a gold cross in the left hand, not colourful",
+  priest: "a priest in a plain white robe with small gold trim, holding a wooden staff, calm face, not colourful",
+};
+const redraw = new Set([...(process.argv.includes("--knight") ? ["knight"] : []), ...process.argv.filter((a) => a.startsWith("--redraw=")).map((a) => a.slice(9))]);
+for (const r of redraw) if (!names.includes(r)) names.unshift(r);
 let total = 0;
 for (const n of names) {
   const t0 = Date.now(); mkdirSync(`${OUT}/${n}`, { recursive: true });
   let front: Buffer;
-  if (n === "knight" && process.argv.includes("--knight")) {
-    const c = await makeCharacter("a knight in plain grey steel plate armour, a closed helmet with a visor slit that hides the face, a red feather plume on top of the helmet, a steel sword in the right hand, a kite shield with a gold cross in the left hand, not colourful", 64, { game: [readFileSync(`${D}/itch-pack2/archer/front.png`)] });
+  if (redraw.has(n)) {
+    const c = await makeCharacter(REDRAW[n], 64, { game: [readFileSync(`${D}/itch-pack2/archer/front.png`)] });
     total += c.usd;
-    console.log(`knight 기본 그림 ${c.ok ? "ok" : "실패"} $${c.usd.toFixed(4)} · ${c.facts.slice(0, 3).join(" | ")}`);
+    console.log(`${n} 기본 그림 ${c.ok ? "ok" : "실패"} $${c.usd.toFixed(4)} · ${c.facts.slice(0, 3).join(" | ")}`);
     if (!c.ok) continue;
     front = c.png;
   } else front = readFileSync(existsSync(`${D}/itch-pack3/${n}/front.png`) ? `${D}/itch-pack3/${n}/front.png` : `${D}/itch-pack4/${n}/front.png`);

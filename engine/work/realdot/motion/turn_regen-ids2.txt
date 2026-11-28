@@ -1,0 +1,4 @@
+archer id c0da3258 Assign to: regen-dense · effort normal (3 fix rounds) · predicted pass 52% (locked) 
+bat id c3216f92 Assign to: regen-dense · effort normal (3 fix rounds) · predicted pass 45% (locked) 
+goblin id d25b523f Assign to: regen-dense · effort normal (3 fix rounds) · predicted pass 55% (locked) 
+rogue id c0944240 Assign to: regen-dense · effort normal (3 fix rounds) · predicted pass 50% (locked) 
