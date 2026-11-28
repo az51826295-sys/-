@@ -135,6 +135,9 @@ const idx = Array.from({ length: N }, (_, k) => start + Math.round((k * bestLag)
   fem("lfemur", Number(process.env.STAND_RZ ?? -14)); fem("rfemur", -Number(process.env.STAND_RZ ?? -14));
   const root = avgF.get("root")!; avgF.set("root", [0, root[1], 0, root[3], root[4], root[5]]);
   const stand = fk(avgF);
+  // 11-28 "방패가 실룩샐룩": 사람 맨손 걷기는 팔을 크게 흔든다 → 칼·방패를 든 기사는 팔 흔들기를 줄인다(ARM_SWING=0.45 → 평균 각에서 45%만)
+  const SW = Number(process.env.ARM_SWING ?? 1);
+  if (SW !== 1) for (const t of idx) { const f2 = new Map(frames[t]); for (const [k, v] of frames[t]) if (/^[lr](clavicle|humerus|radius|wrist|hand|fingers|thumb)$/.test(k) && avgF.has(k)) { const a = avgF.get(k)!; f2.set(k, v.map((x, j) => a[j] + SW * (x - a[j]))); } P[t] = fk(f2); }
   frames.push(avgF); P.push(stand); idx.push(P.length - 1); // 마지막(N번째) 장 = 서기 — 그림·관절표에 같이 남는다
 }
 const dirs: [string, number][] = [["front", 0], ["right", 90], ["back", 180], ["left", 270]];

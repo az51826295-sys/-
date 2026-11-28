@@ -106,7 +106,7 @@ for (const view of views) {
     if (EQ) {
       const tz = (jt(J, "hipC")[2] + jt(J, "lowerneck")[2]) / 2;
       for (const [n, it] of EQ.items.entries()) {
-        const [ba, bb] = it.bone.split(">"), A1 = jt(J, ba), B1 = jt(J, bb), A0 = jt(B0, ba), Bz = jt(B0, bb), front = (A1[2] + B1[2]) / 2 < tz + 2; // 방패는 팔 바깥에 찬다 — 팔이 몸통보다 2칸 넘게 멀 때만 뒤로(앞모습에서 속이 가려져 비어 보였다)
+        const [ba, bb] = it.bone.split(">"), A1 = jt(J, ba), B1 = jt(J, bb), A0 = jt(B0, ba), Bz = jt(B0, bb), front = (it as { front?: boolean }).front ?? (A1[2] + B1[2]) / 2 < tz + 2; // 11-28: 앞/뒤는 층을 만들 때 서기 그림에서 한 번 정한다(장마다 정하니 왼쪽 방패가 몸 뒤로 넘어갔다) // 방패는 팔 바깥에 찬다 — 팔이 몸통보다 2칸 넘게 멀 때만 뒤로(앞모습에서 속이 가려져 비어 보였다)
         const d1x = B1[0] - A1[0], d1y = B1[1] - A1[1], L1 = Math.hypot(d1x, d1y) || 1e-6, d0x = Bz[0] - A0[0], d0y = Bz[1] - A0[1], L0 = Math.hypot(d0x, d0y) || 1e-6;
         // 11-28 "방패가 너무 흔들린다": 방패는 팔에 고정해 들고 있다 → **돌리지 않고 손 자리만 따라간다**. 칼은 손 회전을 절반만.
         const kind = (it as { kind?: string }).kind ?? "blade", a0 = Math.atan2(d0y, d0x), a1 = Math.atan2(d1y, d1x);

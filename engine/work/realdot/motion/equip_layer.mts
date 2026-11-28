@@ -7,9 +7,23 @@ import sharp from "sharp";
 import { readFileSync, writeFileSync } from "node:fs";
 const D = "C:/Users/az518/Desktop/두근도트-스레드/mannequin", MO = `${D}/mocap`;
 const armorName = process.argv[2] ?? "mk-armor", equipName = process.argv[3] ?? "mk-equip", views = (process.argv[4] ?? "front,right").split(",");
+// --mirror=right:left → 오른쪽 장비 층을 왼쪽 층의 거울상으로 만든다(오른쪽 AI 그림은 갑옷 색까지 바꿔 같은 색 35칸만 맞았다 — 떼어 낼 수 없다)
+const MIRROR: Record<string, string> = Object.fromEntries((process.argv.find((a) => a.startsWith("--mirror="))?.slice(9) ?? "").split(",").filter(Boolean).map((p) => p.split(":")));
 const JS = JSON.parse(readFileSync(`${MO}/joints.json`, "utf8")) as { W: number; H: number; N: number; J2: Record<string, Record<string, [number, number, number]>[]> };
 const { W, H, N } = JS;
 for (const view of views) {
+  if (MIRROR[view]) { // 같은 뼈(칼=l·방패=r)의 손을 기준으로 x 만 뒤집어 옮긴다. 앞/뒤는 그 손이 몸통보다 가까운지로(옆모습은 한쪽 손이 늘 가깝다)
+    const src = MIRROR[view], SJ = JS.J2[src][N], TJ = JS.J2[view][N], meta0 = JSON.parse(readFileSync(`${D}/${equipName}-layer-${src}.json`, "utf8")) as { items: { cells: number; bone: string; kind: string }[]; owner: number[] };
+    const SI = await sharp(`${D}/${equipName}-layer-${src}.png`).ensureAlpha().raw().toBuffer(), layer = Buffer.alloc(W * H * 4), owner: number[] = Array(W * H).fill(-1);
+    const tz = (TJ.lhipjoint[2] + TJ.rhipjoint[2]) / 4 + TJ.lowerneck[2] / 2;
+    const items = meta0.items.map((it, n) => { const side = it.bone[0], sh = SJ[`${side}hand`], th = TJ[`${side}hand`]; let c = 0;
+      meta0.owner.forEach((o, k) => { if (o !== n) return; const x = Math.round(th[0] - ((k % W) + 0.5 - sh[0]) - 0.5), y = Math.round(((k / W) | 0) + th[1] - sh[1]); if (x < 0 || y < 0 || x >= W || y >= H) return; SI.copy(layer, (y * W + x) * 4, k * 4, k * 4 + 4); owner[y * W + x] = n; c++; });
+      return { cells: c, bone: it.bone, kind: it.kind, front: th[2] < tz }; });
+    await sharp(layer, { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${D}/${equipName}-layer-${view}.png`);
+    writeFileSync(`${D}/${equipName}-layer-${view}.json`, JSON.stringify({ mirrorOf: src, items, owner }));
+    console.log(`${view}: ${src} 층 거울상 · ${items.map((m) => `${m.kind} ${m.cells}칸→${m.bone}${m.front ? " 앞" : " 뒤"}`).join(" · ")}`);
+    continue;
+  }
   const A = (await sharp(`${D}/${armorName}-${view}-1x.png`).ensureAlpha().raw().toBuffer()), E0 = (await sharp(`${D}/${equipName}-${view}-1x.png`).ensureAlpha().raw().toBuffer());
   const at = (b: Buffer, x: number, y: number) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : b[(y * W + x) * 4 + 3] ? (y * W + x) * 4 : -1);
   let best = { dx: 0, dy: 0, m: -1 };
@@ -48,16 +62,33 @@ for (const view of views) {
     return [...S];
   });
   const J = JS.J2[view][N];
-  const fore = (s: string) => [J[`${s}radius`], J[`${s}hand`]];
-  const segD = (px: number, py: number, a: number[], b: number[]) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / L)); return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy)); };
-  const layer = Buffer.alloc(W * H * 4), meta: { cells: number; bone: string }[] = [], ownerMap: number[] = Array(W * H).fill(-1);
-  items.forEach((c, n) => {
-    let sx = 0, sy = 0; for (const k of c) { sx += k % W; sy += (k / W) | 0; } sx /= c.length; sy /= c.length;
-    const dl = segD(sx, sy, fore("l")[0], fore("l")[1]), dr = segD(sx, sy, fore("r")[0], fore("r")[1]), side = dl <= dr ? "l" : "r";
+  // 11-28 둘째 판(남은 것 셋): ① 옆모습은 두 손이 2D 로 겹쳐 "가까운 손"이 동전 던지기였다 → **손은 설계로 정한다**(칼 = l 뼈, 방패 = r 뼈: 앞모습에서 잰 값)
+  //   ② 뒤모습은 AI 가 앞모습 배치를 그대로 베껴 손이 뒤바뀌었다 → 바뀌었으면 좌우로 뒤집는다 ③ 몸 위 회색 부스러기(갑옷 안 ≥90%·채도 <0.12)는 버린다
+  //   ④ 앞/뒤는 장마다 정하지 않고 서기 그림에서 한 번(AI 가 몸 위에 그렸으면 앞) — 왼쪽에서 방패가 장마다 몸 뒤로 넘어갔다
+  const HAND: Record<string, string> = { blade: "l", shield: "r" };
+  const tz0 = (J.lhipjoint[2] + J.rhipjoint[2]) / 4 + J.lowerneck[2] / 2;
+  const stat = (c: number[]) => { let inA = 0, sat = 0, mx = 0, my = 0; for (const k of c) { if (A[k * 4 + 3]) inA++; const r = E[k * 4], g = E[k * 4 + 1], b = E[k * 4 + 2], M = Math.max(r, g, b), m = Math.min(r, g, b); sat += M ? (M - m) / M : 0; mx += k % W; my += (k / W) | 0; } mx /= c.length; my /= c.length; let xx = 0, yy = 0, xy = 0; for (const k of c) { const dx = (k % W) - mx, dy = ((k / W) | 0) - my; xx += dx * dx; yy += dy * dy; xy += dx * dy; } const t = (xx + yy) / 2, d = Math.sqrt(((xx - yy) / 2) ** 2 + xy * xy); return { inA: inA / c.length, sat: sat / c.length, el: Math.sqrt((t + d) / Math.max(t - d, 1e-3)), mx, my }; };
+  let its = items.filter((c) => { const s = stat(c); return !(s.inA >= 0.9 && s.sat < 0.12); });
+  const dropped = items.length - its.length;
+  // 작은 조각(<20칸)은 6칸 안의 큰 물건에 붙인다(칼자루·손잡이)
+  its.sort((a, b) => b.length - a.length);
+  for (let i = its.length - 1; i >= 0; i--) { if (its[i].length >= 20) continue; const si = stat(its[i]); const j = its.findIndex((c, jj) => jj !== i && c.length >= 20 && c.some((k) => Math.hypot((k % W) - si.mx, ((k / W) | 0) - si.my) <= 6)); if (j >= 0) { its[j] = [...its[j], ...its[i]]; its.splice(i, 1); } }
+  let kinds = its.map((c) => (stat(c).el >= 3 ? "blade" : "shield"));
+  const hd = (s: string) => J[`${s}hand`];
+  const cost = (sw: boolean) => its.reduce((t, c, i) => { const s = stat(c), h = hd(sw ? (HAND[kinds[i]] === "l" ? "r" : "l") : HAND[kinds[i]]); return t + Math.hypot(s.mx - h[0], s.my - h[1]); }, 0);
+  let flipped = false;
+  if (!SIDEV && cost(true) < cost(false) * 0.7) { // 손이 뒤바뀜 → 두 손 가운데를 축으로 좌우 뒤집기
+    flipped = true; const S = Math.round(J.lhand[0] + J.rhand[0]) - 1, E2 = Buffer.alloc(W * H * 4);
+    its = its.map((c) => c.map((k) => { const x = k % W, y = (k / W) | 0, X = S - x; if (X < 0 || X >= W) return -1; const r = y * W + X; E.copy(E2, r * 4, k * 4, k * 4 + 4); return r; }).filter((r) => r >= 0));
+    E2.copy(E);
+  }
+  const layer = Buffer.alloc(W * H * 4), meta: { cells: number; bone: string; kind: string; front: boolean }[] = [], ownerMap: number[] = Array(W * H).fill(-1);
+  its.forEach((c, n) => {
+    const s = stat(c), side = HAND[kinds[n]], hz = J[`${side}hand`][2];
     for (const k of c) { E.copy(layer, k * 4, k * 4, k * 4 + 4); ownerMap[k] = n; }
-    meta.push({ cells: c.length, bone: `${side}radius>${side}hand`, kind: c.length >= 60 ? "shield" : "blade" } as { cells: number; bone: string });
+    meta.push({ cells: c.length, bone: `${side}radius>${side}hand`, kind: kinds[n], front: s.inA >= 0.15 || hz < tz0 });
   });
   await sharp(layer, { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${D}/${equipName}-layer-${view}.png`);
   writeFileSync(`${D}/${equipName}-layer-${view}.json`, JSON.stringify({ shift: best, items: meta, owner: ownerMap }));
-  console.log(`${view}: 맞춤 (${best.dx},${best.dy}) 같은 색 ${best.m}칸 · 장비 덩어리 ${items.length}개 ${meta.map((m) => `${m.cells}칸→${m.bone}`).join(" · ")} · 부스러기 ${comps.length - keep.length}개 지움`);
+  console.log(`${view}: 맞춤 (${best.dx},${best.dy}) 같은 색 ${best.m}칸 · 장비 ${meta.length}개 ${meta.map((m) => `${m.kind} ${m.cells}칸→${m.bone}${m.front ? " 앞" : " 뒤"}`).join(" · ")} · 부스러기 ${comps.length - keep.length}+몸 위 ${dropped}개 지움${flipped ? " · 손 뒤바뀜 → 좌우 뒤집음" : ""}`);
 }
