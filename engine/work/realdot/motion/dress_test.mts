@@ -1,0 +1,45 @@
+// 11-28 결정적 시험: 그림 AI 가 **우리 마네킹의 자세·크기를 그대로 둔 채** 옷·장비를 입힐 수 있나(한 판 ≈ 30원).
+// 되면: 마네킹과 달라진 칸 = 장비 → 부위에 붙여 같이 움직인다(장비 층). 안 되면 이 길은 다시 생각.
+//   npx tsx engine/tools/rookery_env.mts engine/work/realdot/motion/dress_test.mts
+// **잠근 통과(숫자 보기 전)**: 옷 입힌 그림을 1배 격자로 다시 읽어 마네킹과 바닥·가운데를 맞췄을 때
+//   ① 키 차이 ≤ 2칸 ② 마네킹 맨살(머리·손·발 칸) 중 입힌 그림에서도 칠해진 칸 ≥ 90%(자세가 그대로) ③ 마네킹 밖으로 나온 칸이 장비(칼·방패) 말고는 적다 — 눈으로.
+import sharp from "sharp";
+import { readFileSync, writeFileSync } from "node:fs";
+const { createImageProvider } = await import("../../../../src/lib/providers/images");
+const { costOf } = await import("../../../../src/lib/costs/pricing");
+const { realDot } = await import("../../../../src/lib/pixel/realdot");
+const { findFrames, cutFrames, dropBgSpecks, PIXEL_BG } = await import("../../../../src/lib/pixel/frames");
+const D = "C:/Users/az518/Desktop/두근도트-스레드/mannequin";
+const man = readFileSync(`${D}/code-front.png`);
+const ref = await sharp(man).flatten({ background: "#B0C4DE" }).resize(512, 512, { kernel: "nearest" }).png().toBuffer();
+const prompt = [
+  "This image is a pixel-art mannequin. Dress THIS EXACT mannequin: keep exactly the same pose, the same body size, the same position in the picture and the same pixel size — do not move, scale or redraw the body shape.",
+  "Put on: plain grey steel plate armour covering the torso, arms and legs, a closed steel helmet with a visor slit, a steel sword held in the character's right hand (on the left side of the picture) pointing down, a kite shield with a gold cross on the character's left arm.",
+  "Same chunky pixel-art style, crisp square pixels, dark outline, limited palette. Flat solid background color #B0C4DE everywhere, no shadow, no ground, no text.",
+].join(" ");
+const p = createImageProvider("gpt-image-2.5-flare");
+const t0 = Date.now();
+// --reuse: 이미 받은 그림으로 다시 읽기만(돈 0)
+let raw: Buffer, usd = 0;
+if (process.argv.includes("--reuse")) raw = readFileSync(`${D}/dress-raw.png`);
+else { const r = await p.edit("data:image/png;base64," + ref.toString("base64"), prompt, "1024x1024", "medium"); usd = costOf({ backend: r.model, inputTokens: r.inputTokens, outputTokens: r.outputTokens }); raw = Buffer.from(r.dataUrl.split(",")[1], "base64"); writeFileSync(`${D}/dress-raw.png`, raw); }
+// 1배로: 마네킹 한 칸 = 512/64 = 8px 로 보여 줬다 → 그 주기 근처로 다시 읽는다
+// 첫 판: near 16 으로 읽으니 주기 13.66 → 70칸(AI 가 칸을 더 잘게 그렸다). 그런데 키는 마네킹과 같은 자리(그림의 94%) → **마네킹 칸 크기(16px)로 못 박아** 읽는다.
+const rd = await realDot(raw, { colors: 32, period: 1024 / 64 });
+const set = await findFrames(rd.small, { clearBg: true });
+const [cut] = await cutFrames(rd.small, set);
+dropBgSpecks(cut, set.cellW, set.cellH, PIXEL_BG);
+const mm = await sharp(man).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+const box = (d: Buffer, w: number, h: number) => { let t = -1, b = -1, l = 1e9, rr = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { if (t < 0) t = y; b = y; l = Math.min(l, x); rr = Math.max(rr, x); } return { t, b, l, r: rr }; };
+const mb = box(mm.data, 64, 64), db = box(cut, set.cellW, set.cellH);
+const mh = mb.b - mb.t + 1, dh = db.b - db.t + 1;
+// 바닥·가운데 맞춰 64칸에 얹기
+const out = Buffer.alloc(64 * 64 * 4); const ox = Math.round((mb.l + mb.r) / 2 - (db.l + db.r) / 2), oy = mb.b - db.b;
+for (let y = 0; y < set.cellH; y++) for (let x = 0; x < set.cellW; x++) { const i = (y * set.cellW + x) * 4; if (!cut[i + 3]) continue; const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= 64 || Y >= 64) continue; cut.copy(out, (Y * 64 + X) * 4, i, i + 4); }
+let skin = 0, kept = 0, outside = 0;
+for (let k = 0; k < 64 * 64; k++) { const m = mm.data[k * 4 + 3] > 0, d = out[k * 4 + 3] > 0; if (m) { skin++; if (d) kept++; } else if (d) outside++; }
+await sharp(out, { raw: { width: 64, height: 64, channels: 4 } }).png().toFile(`${D}/dress-1x.png`);
+const board = await sharp({ create: { width: 128, height: 64, channels: 4, background: "#3c3c46" } }).composite([{ input: man, left: 0, top: 0 }, { input: await sharp(out, { raw: { width: 64, height: 64, channels: 4 } }).png().toBuffer(), left: 64, top: 0 }]).png().toBuffer();
+await sharp(board).resize(768, 384, { kernel: "nearest" }).png().toFile(`${D}/dress-board.png`);
+const ok1 = Math.abs(dh - mh) <= 2, ok2 = kept / skin >= 0.9;
+console.log(`입힌 그림 ${set.cellW}×${set.cellH}칸(주기 ${rd.period[0]}) · 키 ${dh} vs 마네킹 ${mh} ${ok1 ? "✓" : "✗"} · 마네킹 칸 덮임 ${(100 * kept / skin).toFixed(0)}% ${ok2 ? "✓" : "✗"} · 마네킹 밖 칸 ${outside} · $${usd.toFixed(4)} · ${((Date.now() - t0) / 1000).toFixed(0)}초`);
