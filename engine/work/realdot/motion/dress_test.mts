@@ -20,7 +20,8 @@ const ref = ONTO ? readFileSync(`C:/Users/az518/Desktop/두근도트-스레드/m
 const ARMOR = "plain grey steel plate armour covering the torso, arms and legs, a closed steel helmet with a visor slit";
 const EQUIP = "a steel sword held in the character's right hand (on the left side of the picture when seen from the front) pointing down, and a kite shield with a gold cross strapped to the character's left forearm";
 // 11-28 칼 둘째 판(로키 판단 c125a215 = regen-dense): 뷰마다 칼 길이가 달랐고(뒤 20칸 vs 앞 28칸) 뒤모습은 손이 뒤바뀌었다 → 길이·손 쪽·테두리를 글로 못 박는다
-const SWORD_LEN = "The sword is long: from the gold crossguard at the hand, the straight blade reaches down to just below the knee — the same sword length in every view. Give the sword a dark outline so it stands out against the grey armour.";
+// 판 2(로키 b87884ee): 앞모습 AI 칼은 발목까지(30칸)인데 "무릎 아래"라 적어 뒤모습이 22칸으로 짧았다 → 앞모습에 맞춰 "발목까지". 옆모습은 AI 가 갑옷을 다시 칠해 떼어 낼 수 없었다 → 갑옷 그대로를 더 세게.
+const SWORD_LEN = "The sword is long: from the gold crossguard at the hand, the straight blade reaches all the way down to the ankles, its tip almost touching the ground — the blade alone is as long as the knight's whole leg from hip to ankle, the same sword length in every view. Give the sword a dark outline so it stands out against the grey armour. Do NOT repaint, recolour, shade or redraw the armour: the knight's pixels must stay identical, only the sword and shield pixels are new.";
 const SIDE_HINT: Record<string, string> = {
   front: "Seen from the front: sword on the LEFT side of the picture, shield on the RIGHT side of the picture.",
   back: "Seen from the back: the hands are swapped compared with the front view — sword on the RIGHT side of the picture, shield on the LEFT side of the picture (we see the back of the shield).",
