@@ -120,14 +120,32 @@ function draw(j: J, sc: number, ox: number, oy: number): Buffer {
   return o;
 }
 const idx = Array.from({ length: N }, (_, k) => start + Math.round((k * bestLag) / N));
+// 옷 입힐 바탕 = **서 있는 자세**: 걷기 한 주기 평균 각(팔은 몸 옆으로 내려옴·허리 자연스럽게) + 다리 뼈 각 0(곧게, 살짝 벌림). 루트 회전은 주기 평균.
+{
+  const avgF = new Map<string, number[]>();
+  for (let t = start; t < start + bestLag; t++) for (const [k, v] of frames[t]) { const a = avgF.get(k) ?? v.map(() => 0); v.forEach((x, j) => (a[j] += x / bestLag)); avgF.set(k, a); }
+  for (const k of ["lfemur", "rfemur", "ltibia", "rtibia", "lfoot", "rfoot", "ltoes", "rtoes"]) if (avgF.has(k)) avgF.set(k, avgF.get(k)!.map(() => 0));
+  // 뼈 각 0 이면 허벅지가 20° 바깥으로(ASF axis 0 0 20) → V 자로 너무 벌어진다. 14° 안으로 모은다(살짝 벌린 서기).
+  const fem = (k: string, rz: number) => { const b = bones.get(k)!, v = b.dof.map((d) => (d === "rz" ? rz : 0)); avgF.set(k, v); };
+  fem("lfemur", Number(process.env.STAND_RZ ?? -14)); fem("rfemur", -Number(process.env.STAND_RZ ?? -14));
+  const root = avgF.get("root")!; avgF.set("root", [0, root[1], 0, root[3], root[4], root[5]]);
+  const stand = fk(avgF);
+  frames.push(avgF); P.push(stand); idx.push(P.length - 1); // 마지막(N번째) 장 = 서기 — 그림·관절표에 같이 남는다
+}
 const dirs: [string, number][] = [["front", 0], ["right", 90], ["back", 180], ["left", 270]];
 // 크기: 앞모습 첫 장 키 → 60칸, 몸 비율에서 머리(5.2 반지름)를 따로 그리니 몸은 키 49칸(머리 위 11칸)
 const j0 = project(P[idx[0]], 0, P[idx[0]].get("root")!);
 const yTop = j0["upperneck"][1], yBot = Math.max(j0["lfoot"][1], j0["rfoot"][1]);
 const sc = 47 / (yBot - yTop), oy = 62 - yBot * sc - 1;
 const sheets: Record<string, Buffer[]> = {};
+// 옷 입히기용: 뷰마다 장마다 2D 관절(칸 좌표·깊이) — cloth.mts 가 뼈를 따라 옷 칸을 옮긴다
+const J2: Record<string, Record<string, [number, number, number]>[]> = {};
+for (const [dn, yaw] of dirs) J2[dn] = idx.map((t) => { const r = P[t].get("root")!, j = project(P[t], yaw, [r[0], 0, r[2]]), o: Record<string, [number, number, number]> = {}; for (const [k, v] of Object.entries(j)) o[k] = [32 + v[0] * sc, oy + v[1] * sc, v[2] * sc]; return o; });
+writeFileSync(`${OUT}/joints.json`, JSON.stringify({ W, H, N, dirs: dirs.map((d) => d[0]), J2 }));
 for (const [dn, yaw] of dirs) {
-  sheets[dn] = idx.map((t) => { const r = P[t].get("root")!; return draw(project(P[t], yaw, [r[0], 0, r[2]]), sc, 32, oy); });
+  const all = idx.map((t) => { const r = P[t].get("root")!; return draw(project(P[t], yaw, [r[0], 0, r[2]]), sc, 32, oy); });
+  sheets[dn] = all.slice(0, N);
+  await sharp(all[N], { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${OUT}/stand-${dn}.png`);
   await sharp({ create: { width: W * N, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(sheets[dn].map((input, i) => ({ input, raw: { width: W, height: H, channels: 4 as const }, left: i * W, top: 0 }))).png().toFile(`${OUT}/walk-${dn}-1x.png`);
   writeFileSync(`${OUT}/walk-${dn}.gif`, await gifOf(sheets[dn], { frames: [], cellW: W, cellH: H, bg: null, how: "grid" } as never, { scale: 6, ms: 110 }));
 }
