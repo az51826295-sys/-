@@ -139,6 +139,34 @@
    "judgeOn": "2026-12-02",
    "status": "사장님이 올릴 차례(크롬에서 레딧 막힘)",
    "pass": "3일 안 GitHub 별·이슈 ≥1, 또는 2·3일째 npm 다운로드가 0.3.0 같은 날(25·18)보다 뚜렷이 많음"
+  },
+  {
+   "date": "2026-11-29",
+   "shape": "도구소개·돈아낌",
+   "product": "rookery-director",
+   "tag": null,
+   "by": "멍쿠",
+   "director": "a8d1a846(자리는 r/mcp — 이건 사장님 지시로 더함)",
+   "judgeOn": "2026-12-02",
+   "pass": "3일 안 GitHub 별·이슈 ≥1, 또는 2·3일째 npm 다운로드가 0.3.0 같은 날(25·18)보다 뚜렷이 많음",
+   "id": "DgTb5K9E2sI",
+   "platform": "threads",
+   "url": "https://www.threads.com/@mungklion/post/DgTb5K9E2sI",
+   "head": "AI 에이전트 돈 아끼는 엔진 만들었어 — 11.8배"
+  },
+  {
+   "date": "2026-11-29",
+   "shape": "도구소개·돈아낌",
+   "product": "rookery-director",
+   "tag": null,
+   "by": "멍쿠",
+   "director": "a8d1a846(자리는 r/mcp — 이건 사장님 지시로 더함)",
+   "judgeOn": "2026-12-02",
+   "pass": "3일 안 GitHub 별·이슈 ≥1, 또는 2·3일째 npm 다운로드가 0.3.0 같은 날(25·18)보다 뚜렷이 많음",
+   "id": "x-2126820237194793299",
+   "platform": "x",
+   "url": "https://x.com/mk31uwhs/status/2126820237194793299",
+   "head": "Built an MCP server that decides which AI gets each task — 11.8x cheaper"
   }
  ]
 }
