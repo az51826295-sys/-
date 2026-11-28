@@ -16,7 +16,7 @@
 import sharp from "sharp";
 import { readdirSync, existsSync, writeFileSync, mkdirSync } from "node:fs";
 const ROOT = "C:/Users/az518/Desktop/두근도트-스레드";
-const PACK = `${ROOT}/itch-pack4`, LPC = `${ROOT}/selflearn/lpc`;
+const PACK = `${ROOT}/${process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "itch-pack4"}`, LPC = `${ROOT}/selflearn/lpc`;
 const SAB = process.argv.includes("--sabotage"), WRITE = process.argv.includes("--write");
 type Img = { d: Buffer; w: number; h: number };
 const load = async (p: string | Buffer): Promise<Img> => { const { data, info } = await sharp(p).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { d: data, w: info.width, h: info.height }; };

@@ -1,0 +1,4 @@
+knight 0f4146fa
+priest 0f12d1ed
+merchant 1e585a4c
+skeleton 20572630
