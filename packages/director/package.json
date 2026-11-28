@@ -1,6 +1,6 @@
 {
   "name": "rookery-director",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Spend less on AI agents: a judgment engine that picks the AI per task. In our test, 11.8x cheaper than one expensive AI on every task, 10/10 vs 9/10 passed. Local MCP server; your keys, your ledger.",
   "homepage": "https://az51826295-sys.github.io/rookery-director/",
   "repository": {

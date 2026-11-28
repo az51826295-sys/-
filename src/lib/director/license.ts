@@ -12,7 +12,7 @@ import { join } from "node:path";
 
 export const PLAN = {
   /** 한 달(UTC 달)에 키 없이 정할 수 있는 판. 엔진이 스스로 연 "올림" 판은 안 센다. */
-  freePerMonth: 100,
+  freePerMonth: 10, // 11-29 사장님 "100번 너무 많다" → 10
   /** Pro 월 값(달러). 문구에만 쓴다 — 실제 값은 결제사 상품이 정한다. */
   proUsdPerMonth: 9,
   /** 확인 결과를 믿는 시간. 그 안엔 결제사에 다시 안 묻는다. */
