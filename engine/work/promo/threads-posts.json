@@ -1,130 +1,144 @@
 {
-  "_": "스레드 글 목록(11-28). shape = 글 모양(로키가 모양별로 센다). tag = 그 글 링크의 ?from= 꼬리표(앞으로는 글마다 고유하게). 날짜는 올린 날.",
-  "posts": [
-    {
-      "id": "DgFqjgVk6se",
-      "date": "2026-11-24",
-      "shape": "제품소개·0명고백",
-      "product": "rookery",
-      "tag": null,
-      "head": "AI 판단 엔진 만들었는데 사용자 0명이야"
-    },
-    {
-      "id": "DgFr3sXk1k7",
-      "date": "2026-11-24",
-      "shape": "제품소개·0명고백",
-      "product": "dot",
-      "tag": "threads",
-      "head": "도트 캐릭터랑 카톡하는 앱도 만들었어"
-    },
-    {
-      "id": "DgFuihvE8e5",
-      "date": "2026-11-24",
-      "shape": "첫인사·맞팔",
-      "product": null,
-      "tag": null,
-      "head": "안녕 스친이들~ 스레드 오늘 처음 시작했어"
-    },
-    {
-      "id": "DgFyE0Nk1Is",
-      "date": "2026-11-24",
-      "shape": "웃긴일상·숫자",
-      "product": null,
-      "tag": null,
-      "head": "비싼 AI랑 싼 AI 코딩 대결 시켰는데"
-    },
-    {
-      "id": "DgG_orDj6zA",
-      "date": "2026-11-24",
-      "shape": "고생일상",
-      "product": null,
-      "tag": null,
-      "head": "npm에 내 패키지 올리려는데 엣지가 열림"
-    },
-    {
-      "id": "DgKw1kPkzrQ",
-      "date": "2026-11-26",
-      "shape": "첫인사·맞팔",
-      "product": null,
-      "tag": null,
-      "head": "스하리 해 준 사람들 고마워"
-    },
-    {
-      "id": "DgK0gT9E5SZ",
-      "date": "2026-11-26",
-      "shape": "질문",
-      "product": null,
-      "tag": null,
-      "head": "1인개발자들 결제 뭐 써?"
-    },
-    {
-      "id": "DgKRkE1E6BT",
-      "date": "2026-11-26",
-      "shape": "제품소개·0명고백",
-      "product": "pixel",
-      "tag": "?",
-      "head": "게임 도트 캐릭터 만드는 거 만들었어"
-    },
-    {
-      "id": "DgMLezOk8Bm",
-      "date": "2026-11-26",
-      "shape": "이벤트·댓글참여",
-      "product": "pixel",
-      "tag": null,
-      "head": "댓글에 캐릭터를 한 줄로 적어 주면 걷는 도트로"
-    },
-    {
-      "id": "DgNRVp-jtDo",
-      "date": "2026-11-27",
-      "shape": "개발기록",
-      "product": "pixel",
-      "tag": "threads",
-      "head": "도트 작업실 개발 기록 1편 — 걷기"
-    },
-    {
-      "id": "DgNcBOvjhaU",
-      "date": "2026-11-27",
-      "shape": "개발기록",
-      "product": "pixel",
-      "tag": "?",
-      "head": "도트 작업실 개발 기록 2편 — 10종 전부"
-    },
-    {
-      "id": "DgSKpTwDkQg",
-      "date": "2026-11-28",
-      "shape": "제품소개·0명고백",
-      "product": "pixel",
-      "tag": "px-th0f1a",
-      "head": "게임 도트 캐릭터 만드는 사이트 만들었는데",
-      "director": "0f1acf3e",
-      "predictedPass": 0.18,
-      "judgeOn": "2026-12-01"
-    },
-    {
-      "id": "DgSVSBoDlL-",
-      "date": "2026-11-28",
-      "shape": "주문제작·가격",
-      "product": "commission",
-      "tag": null,
-      "head": "게임 도트 캐릭터 주문 받아요 · 5,000원",
-      "director": "20ae73fb+c3cf60c0",
-      "predictedPass": 0.38,
-      "judgeOn": "2026-12-12",
-      "pass": "14일 안 남이 낸 실제 결제 ≥1 (주문은 DM, 입금 확인은 사장님)"
-    },
-    {
-      "id": "reddit-aigamedev-1",
-      "platform": "reddit",
-      "date": "2026-11-28",
-      "shape": "레딧·도구소개",
-      "product": "pixel",
-      "tag": "px-rd-ag4a",
-      "head": "[r/aigamedev] one line → 4-direction walking pixel character",
-      "director": "4a3871c2",
-      "predictedPass": 0.3,
-      "judgeOn": "2026-12-01",
-      "status": "사장님이 올릴 차례(크롬에서 레딧 막힘)",
-      "pass": "3일째 꼬리표로 온 사람 ≥3 또는 대화·생성 ≥1"
-    }
-  ]
+ "_": "스레드 글 목록(11-28). shape = 글 모양(로키가 모양별로 센다). tag = 그 글 링크의 ?from= 꼬리표(앞으로는 글마다 고유하게). 날짜는 올린 날.",
+ "posts": [
+  {
+   "id": "DgFqjgVk6se",
+   "date": "2026-11-24",
+   "shape": "제품소개·0명고백",
+   "product": "rookery",
+   "tag": null,
+   "head": "AI 판단 엔진 만들었는데 사용자 0명이야"
+  },
+  {
+   "id": "DgFr3sXk1k7",
+   "date": "2026-11-24",
+   "shape": "제품소개·0명고백",
+   "product": "dot",
+   "tag": "threads",
+   "head": "도트 캐릭터랑 카톡하는 앱도 만들었어"
+  },
+  {
+   "id": "DgFuihvE8e5",
+   "date": "2026-11-24",
+   "shape": "첫인사·맞팔",
+   "product": null,
+   "tag": null,
+   "head": "안녕 스친이들~ 스레드 오늘 처음 시작했어"
+  },
+  {
+   "id": "DgFyE0Nk1Is",
+   "date": "2026-11-24",
+   "shape": "웃긴일상·숫자",
+   "product": null,
+   "tag": null,
+   "head": "비싼 AI랑 싼 AI 코딩 대결 시켰는데"
+  },
+  {
+   "id": "DgG_orDj6zA",
+   "date": "2026-11-24",
+   "shape": "고생일상",
+   "product": null,
+   "tag": null,
+   "head": "npm에 내 패키지 올리려는데 엣지가 열림"
+  },
+  {
+   "id": "DgKw1kPkzrQ",
+   "date": "2026-11-26",
+   "shape": "첫인사·맞팔",
+   "product": null,
+   "tag": null,
+   "head": "스하리 해 준 사람들 고마워"
+  },
+  {
+   "id": "DgK0gT9E5SZ",
+   "date": "2026-11-26",
+   "shape": "질문",
+   "product": null,
+   "tag": null,
+   "head": "1인개발자들 결제 뭐 써?"
+  },
+  {
+   "id": "DgKRkE1E6BT",
+   "date": "2026-11-26",
+   "shape": "제품소개·0명고백",
+   "product": "pixel",
+   "tag": "?",
+   "head": "게임 도트 캐릭터 만드는 거 만들었어"
+  },
+  {
+   "id": "DgMLezOk8Bm",
+   "date": "2026-11-26",
+   "shape": "이벤트·댓글참여",
+   "product": "pixel",
+   "tag": null,
+   "head": "댓글에 캐릭터를 한 줄로 적어 주면 걷는 도트로"
+  },
+  {
+   "id": "DgNRVp-jtDo",
+   "date": "2026-11-27",
+   "shape": "개발기록",
+   "product": "pixel",
+   "tag": "threads",
+   "head": "도트 작업실 개발 기록 1편 — 걷기"
+  },
+  {
+   "id": "DgNcBOvjhaU",
+   "date": "2026-11-27",
+   "shape": "개발기록",
+   "product": "pixel",
+   "tag": "?",
+   "head": "도트 작업실 개발 기록 2편 — 10종 전부"
+  },
+  {
+   "id": "DgSKpTwDkQg",
+   "date": "2026-11-28",
+   "shape": "제품소개·0명고백",
+   "product": "pixel",
+   "tag": "px-th0f1a",
+   "head": "게임 도트 캐릭터 만드는 사이트 만들었는데",
+   "director": "0f1acf3e",
+   "predictedPass": 0.18,
+   "judgeOn": "2026-12-01"
+  },
+  {
+   "id": "DgSVSBoDlL-",
+   "date": "2026-11-28",
+   "shape": "주문제작·가격",
+   "product": "commission",
+   "tag": null,
+   "head": "게임 도트 캐릭터 주문 받아요 · 5,000원",
+   "director": "20ae73fb+c3cf60c0",
+   "predictedPass": 0.38,
+   "judgeOn": "2026-12-12",
+   "pass": "14일 안 남이 낸 실제 결제 ≥1 (주문은 DM, 입금 확인은 사장님)"
+  },
+  {
+   "id": "reddit-aigamedev-1",
+   "platform": "reddit",
+   "date": "2026-11-28",
+   "shape": "레딧·도구소개",
+   "product": "pixel",
+   "tag": "px-rd-ag4a",
+   "head": "[r/aigamedev] one line → 4-direction walking pixel character",
+   "director": "4a3871c2",
+   "predictedPass": 0.3,
+   "judgeOn": "2026-12-01",
+   "status": "사장님이 올릴 차례(크롬에서 레딧 막힘)",
+   "pass": "3일째 꼬리표로 온 사람 ≥3 또는 대화·생성 ≥1"
+  },
+  {
+   "id": "reddit-mcp-director-1",
+   "platform": "reddit",
+   "date": "2026-11-29",
+   "shape": "레딧·도구소개·돈아낌",
+   "product": "rookery-director",
+   "tag": null,
+   "head": "[r/mcp] local MCP server picks the AI per task — 11.8x cheaper in our 10-task test",
+   "director": "a8d1a846",
+   "predictedPass": 0.62,
+   "judgeOn": "2026-12-02",
+   "status": "사장님이 올릴 차례(크롬에서 레딧 막힘)",
+   "pass": "3일 안 GitHub 별·이슈 ≥1, 또는 2·3일째 npm 다운로드가 0.3.0 같은 날(25·18)보다 뚜렷이 많음"
+  }
+ ]
 }
