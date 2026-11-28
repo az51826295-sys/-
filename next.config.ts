@@ -23,6 +23,13 @@ const nextConfig: NextConfig = {
       { source: "/ash/index.html", headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }] },
     ];
   },
+  /* 11-29 사장님 폰 "잿빛원정대 안 들어가짐": 주소창에 dugeundot.com/ash 만 치면 404 — Next 는 폴더의 index.html 을 알아서 안 연다. */
+  async redirects() {
+    return [
+      { source: "/ash", destination: "/ash/index.html", permanent: false },
+      { source: "/ash/", destination: "/ash/index.html", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;
