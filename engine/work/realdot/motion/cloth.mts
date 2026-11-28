@@ -81,7 +81,7 @@ for (const view of views) {
   const EQ = EQUIP ? { ...(JSON.parse(readFileSync(`${D}/${EQUIP}-layer-${view}.json`, "utf8")) as { items: { cells: number; bone: string }[]; owner: number[] }), img: (await sharp(`${D}/${EQUIP}-layer-${view}.png`).ensureAlpha().raw().toBuffer()) } : null;
   // 확인용: 서기 장의 칸 주인 그림(뼈마다 색)
   { const o = Buffer.alloc(W * H * 4); for (let k = 0; k < W * H; k++) if (owner[k] >= 0) { const h = (owner[k] * 67) % 360, c = [Math.round(128 + 120 * Math.cos(h * Math.PI / 180)), Math.round(128 + 120 * Math.cos((h - 120) * Math.PI / 180)), Math.round(128 + 120 * Math.cos((h + 120) * Math.PI / 180))]; o[k * 4] = c[0]; o[k * 4 + 1] = c[1]; o[k * 4 + 2] = c[2]; o[k * 4 + 3] = rigid.has(k) ? 255 : 170; } mkdirSync(`${MO}/${name}`, { recursive: true }); await sharp(o, { raw: { width: W, height: H, channels: 4 } }).resize(384, 384, { kernel: "nearest" }).png().toFile(`${MO}/${name}/owner-${view}.png`); }
-  const frames: Buffer[] = [];
+  const frames: Buffer[] = [], bladeCells: number[][] = [];
   for (let f = 0; f <= N; f++) { // f = N(서기)는 자 점검: 옷 그림이 그대로 나와야 한다
     const J = headFix(JS.J2[view][f]), o = Buffer.alloc(W * H * 4);
     const order = SEGS.map((s, i) => ({ i, z: (jt(J, s.a)[2] + jt(J, s.b)[2]) / 2 })).sort((a, b) => a.z - b.z); // 가까운 것 먼저
@@ -111,14 +111,19 @@ for (const view of views) {
         // 11-28 "방패가 너무 흔들린다": 방패는 팔에 고정해 들고 있다 → **돌리지 않고 손 자리만 따라간다**. 칼은 손 회전을 절반만.
         const kind = (it as { kind?: string }).kind ?? "blade", a0 = Math.atan2(d0y, d0x), a1 = Math.atan2(d1y, d1x);
         let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-        const ang = a0 + (kind === "shield" ? 0 : 0.5 * da);
-        const ux = Math.cos(ang), uy = Math.sin(ang), vx = d0x / L0, vy = d0y / L0;
-        // 기준점 = 손끝(B): 서기 손끝 → 이 장 손끝으로 옮긴 뒤 ang 만큼 돈다
-        const A1r = [B1[0] - ux * L0, B1[1] - uy * L0];
+        const rot = kind === "shield" ? 0 : 0.5 * da, cr = Math.cos(rot), sr = Math.sin(rot);
+        // 11-28 사장님 "방패가 붕 떠 있는데 팔 위치가 아님 · 칼도": 손끝을 기준으로 AI 가 그린 자리(손에서 6~8칸 떨어짐)를 그대로 옮겨 팔에서 떨어졌다.
+        // → **방패는 가운데를 아래팔 위에**(서기에서 가운데가 아래팔 어디쯤인지 t 를 재서 장마다 그 자리로) · **칼은 자루(손에 가장 가까운 칸)를 손에** 꽂는다.
+        const cells: number[] = []; EQ.owner.forEach((o2, k2) => { if (o2 === n && EQ.img[k2 * 4 + 3]) cells.push(k2); });
+        let anc0: number[], anc1: number[];
+        if (kind === "shield") { let cx = 0, cy = 0; for (const k2 of cells) { cx += (k2 % W) + 0.5; cy += ((k2 / W) | 0) + 0.5; } cx /= cells.length || 1; cy /= cells.length || 1;
+          const t = Math.max(0.15, Math.min(0.85, ((cx - A0[0]) * d0x + (cy - A0[1]) * d0y) / (L0 * L0))); anc0 = [cx, cy]; anc1 = [A1[0] + t * d1x, A1[1] + t * d1y]; }
+        else { let bk = cells[0] ?? 0, bd = Infinity; for (const k2 of cells) { const dd = Math.hypot((k2 % W) + 0.5 - Bz[0], ((k2 / W) | 0) + 0.5 - Bz[1]); if (dd < bd) { bd = dd; bk = k2; } } anc0 = [(bk % W) + 0.5, ((bk / W) | 0) + 0.5]; anc1 = [B1[0], B1[1]]; }
         for (let k = 0; k < W * H; k++) {
-          const px = (k % W) + 0.5, py = ((k / W) | 0) + 0.5, u = (px - A1r[0]) * ux + (py - A1r[1]) * uy, v = -(px - A1r[0]) * uy + (py - A1r[1]) * ux;
-          const qx = Math.floor(A0[0] + u * vx - v * vy), qy = Math.floor(A0[1] + u * vy + v * vx); if (qx < 0 || qy < 0 || qx >= W || qy >= H) continue;
+          const ex = (k % W) + 0.5 - anc1[0], ey = ((k / W) | 0) + 0.5 - anc1[1];
+          const qx = Math.floor(anc0[0] + ex * cr + ey * sr), qy = Math.floor(anc0[1] - ex * sr + ey * cr); if (qx < 0 || qy < 0 || qx >= W || qy >= H) continue;
           const q = qy * W + qx; if (EQ.owner[q] !== n || !EQ.img[q * 4 + 3]) continue;
+          if (kind === "blade" && f < N) (bladeCells[f] ??= []).push(k); // 칼 자(blade_ruler.mts)용: 가려지기 전 칼 칸
           if (!front && o[k * 4 + 3]) continue;
           EQ.img.copy(o, k * 4, q * 4, q * 4 + 4);
         }
@@ -129,6 +134,7 @@ for (const view of views) {
   }
   const OD = `${MO}/${name}${EQUIP ? `+${EQUIP}` : ""}`; mkdirSync(OD, { recursive: true });
   await sharp({ create: { width: W * N, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(frames.map((input, i) => ({ input, raw: { width: W, height: H, channels: 4 as const }, left: i * W, top: 0 }))).png().toFile(`${OD}/walk-${view}-1x.png`);
+  if (EQ) writeFileSync(`${OD}/blade-${view}.json`, JSON.stringify({ W, frames: bladeCells }));
   writeFileSync(`${OD}/walk-${view}.gif`, await gifOf(frames, { frames: [], cellW: W, cellH: H, bg: null, how: "grid" } as never, { scale: 6, ms: 110 }));
   const cnt = new Map<number, number>(); for (const v of owner) if (v >= 0) cnt.set(v, (cnt.get(v) ?? 0) + 1);
   console.log(`${view}: 옷 칸 ${[...cnt].reduce((s, [, c]) => s + c, 0)} → 뼈 ${cnt.size}개`);

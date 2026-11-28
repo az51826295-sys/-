@@ -19,9 +19,17 @@ const ref = ONTO ? readFileSync(`C:/Users/az518/Desktop/두근도트-스레드/m
 // --what=armor : 갑옷만(장비 없음) · --what=equip --onto=<이름> : 이미 입힌 그림(<이름>-raw.png)에 칼·방패만 더한다(나머지 그대로) → 차이 = 장비 층
 const ARMOR = "plain grey steel plate armour covering the torso, arms and legs, a closed steel helmet with a visor slit";
 const EQUIP = "a steel sword held in the character's right hand (on the left side of the picture when seen from the front) pointing down, and a kite shield with a gold cross strapped to the character's left forearm";
+// 11-28 칼 둘째 판(로키 판단 c125a215 = regen-dense): 뷰마다 칼 길이가 달랐고(뒤 20칸 vs 앞 28칸) 뒤모습은 손이 뒤바뀌었다 → 길이·손 쪽·테두리를 글로 못 박는다
+const SWORD_LEN = "The sword is long: from the gold crossguard at the hand, the straight blade reaches down to just below the knee — the same sword length in every view. Give the sword a dark outline so it stands out against the grey armour.";
+const SIDE_HINT: Record<string, string> = {
+  front: "Seen from the front: sword on the LEFT side of the picture, shield on the RIGHT side of the picture.",
+  back: "Seen from the back: the hands are swapped compared with the front view — sword on the RIGHT side of the picture, shield on the LEFT side of the picture (we see the back of the shield).",
+  right: "Facing right: the sword hand is the one nearest to us, the shield arm is on the far side, mostly hidden behind the body.",
+  left: "Facing left: the shield arm is the one nearest to us, the sword hand is on the far side, partly hidden behind the body.",
+};
 const prompt = WHAT === "equip" ? [
   "This image is a pixel-art knight. Add ONLY equipment and change nothing else: every existing pixel of the body, armour and helmet must stay exactly the same, same pose, same size, same position, same pixel size.",
-  `Add: ${EQUIP}.`,
+  `Add: ${EQUIP}.`, SWORD_LEN, SIDE_HINT[VIEW] ?? "",
   ...(VIEW === "front" ? [] : [`The knight is seen from the ${VIEW === "back" ? "back" : VIEW === "right" ? "side, facing right" : "side, facing left"} — draw the equipment as seen from that side.`]),
   "Same chunky pixel-art style, crisp square pixels, dark outline. Flat solid background color #B0C4DE everywhere, no shadow, no ground, no text.",
 ].join(" ") : [
