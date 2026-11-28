@@ -1,0 +1,43 @@
+{
+ "at": "2026-11-28T03:11:39.606Z",
+ "TRAIN": [
+  "bones",
+  "farmer",
+  "knight",
+  "paladin",
+  "scout"
+ ],
+ "TEST": [
+  "brute",
+  "goblin",
+  "orc",
+  "ranger",
+  "squire"
+ ],
+ "best": {
+  "p": {
+   "ext": 1,
+   "lift": 1,
+   "arm": 0,
+   "sway": 0,
+   "stance": 1,
+   "bob": 0
+  },
+  "s": 84.42
+ },
+ "testStill": [
+  80.2,
+  81.1,
+  73.5,
+  83.6,
+  77.4
+ ],
+ "testOurs": [
+  85.7,
+  86.8,
+  78.8,
+  87,
+  82
+ ],
+ "delta": 4.900000000000006
+}

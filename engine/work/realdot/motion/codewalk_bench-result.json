@@ -1,0 +1,75 @@
+{
+ "at": "2026-11-28T03:01:38.662Z",
+ "rows": [
+  {
+   "n": "bones",
+   "truth": 100,
+   "still": 78.1,
+   "puppet": 78.1,
+   "rig": 77.6
+  },
+  {
+   "n": "brute",
+   "truth": 100,
+   "still": 80.2,
+   "puppet": 79.6,
+   "rig": 79.8
+  },
+  {
+   "n": "farmer",
+   "truth": 100,
+   "still": 76.7,
+   "puppet": 76,
+   "rig": 76.2
+  },
+  {
+   "n": "goblin",
+   "truth": 100,
+   "still": 81.1,
+   "puppet": 80.2,
+   "rig": 80.5
+  },
+  {
+   "n": "knight",
+   "truth": 100,
+   "still": 78.3,
+   "puppet": 78.3,
+   "rig": 77.8
+  },
+  {
+   "n": "orc",
+   "truth": 100,
+   "still": 73.5,
+   "puppet": 72.9,
+   "rig": 74
+  },
+  {
+   "n": "paladin",
+   "truth": 100,
+   "still": 83.5,
+   "puppet": 84.2,
+   "rig": 83.5
+  },
+  {
+   "n": "ranger",
+   "truth": 100,
+   "still": 83.6,
+   "puppet": 84.2,
+   "rig": 84.5
+  },
+  {
+   "n": "scout",
+   "truth": 100,
+   "still": 83.6,
+   "puppet": 84.2,
+   "rig": 84.4
+  },
+  {
+   "n": "squire",
+   "truth": 100,
+   "still": 77.4,
+   "puppet": 77.2,
+   "rig": 77.7
+  }
+ ]
+}
