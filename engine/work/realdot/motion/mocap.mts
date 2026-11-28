@@ -102,7 +102,12 @@ function draw(j: J, sc: number, ox: number, oy: number): Buffer {
   seg("lhipjoint", "lfemur", 2.9, SK, "legL"); seg("lfemur", "ltibia", 2.3, SK, "legL"); seg("ltibia", "lfoot", 1.8, SK, "legL");
   seg("rhipjoint", "rfemur", 2.9, SK, "legR"); seg("rfemur", "rtibia", 2.3, SK, "legR"); seg("rtibia", "rfoot", 1.8, SK, "legR");
   // 몸통·골반
-  const tor = n; MAT[n] = SK; groups[n] = "body"; { const A = [hipC(0), hipC(1) - 1], B = sh("lowerneck"); capsule(id, zb, n, A[0], A[1], B[0], B[1] + 2, 5.4, B[2] * sc + 0.5); } n++;
+  // 11-28 사장님 "앞 걸음이 좁고 작다" — 몸통이 원통(5.4)이라 어깨가 좁았다 → 어깨(쇄골 끝)·엉덩이 사다리꼴을 1.6칸 부풀려 채우고, 옆모습 두께는 얇은 원통(4.0)으로
+  const tor = n; MAT[n] = SK; groups[n] = "body"; { const A = [hipC(0), hipC(1) - 1], B = sh("lowerneck"); capsule(id, zb, n, A[0], A[1], B[0], B[1] + 2, 4.0, B[2] * sc + 0.5);
+    const poly = [g("lclavicle"), g("rclavicle"), g("rhipjoint"), g("lhipjoint")], dz = B[2] * sc + 0.5;
+    const inside = (px: number, py: number) => { let c = false; for (let a = 0, b2 = poly.length - 1; a < poly.length; b2 = a++) { const [xa, ya] = poly[a], [xb, yb] = poly[b2]; if ((ya > py) !== (yb > py) && px < ((xb - xa) * (py - ya)) / (yb - ya) + xa) c = !c; } return c; };
+    const segd = (px: number, py: number, a: number[], b: number[]) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / L)); return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy)); };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const px = x + 0.5, py = y + 0.5; let ok = inside(px, py); if (!ok) for (let a = 0; a < 4 && !ok; a++) ok = segd(px, py, poly[a], poly[(a + 1) % 4]) <= 1.6; if (ok && dz <= zb[y * W + x]) { id[y * W + x] = n; zb[y * W + x] = dz; } } } n++;
   MAT[n] = SO; groups[n] = "body"; { const A = [hipC(0), hipC(1) + 1]; capsule(id, zb, n, sh("lhipjoint")[0], A[1], sh("rhipjoint")[0], A[1], 3.6, hipC(2) * sc); } n++;
   // 팔
   seg("lclavicle", "lhumerus", 2.1, SK, "armL"); seg("lhumerus", "lradius", 1.8, SK, "armL"); seg("lradius", "lhand", 1.9, SK, "armL");
@@ -137,13 +142,24 @@ const dirs: [string, number][] = [["front", 0], ["right", 90], ["back", 180], ["
 const j0 = project(P[idx[0]], 0, P[idx[0]].get("root")!);
 const yTop = j0["upperneck"][1], yBot = Math.max(j0["lfoot"][1], j0["rfoot"][1]);
 const sc = 47 / (yBot - yTop), oy = 62 - yBot * sc - 1;
+// 앞·뒤: 옆(x) 움직임은 40%만(사람은 발을 가운데 선에 놓아 다리가 한 줄로 겹쳤다 — 화가 걷기는 서기 폭을 지키고 2~3칸만 모은다), 위아래(y)는 1.5배
+const EXAG: Record<string, [number, number]> = { front: [-0.6, 0.5], back: [-0.6, 0.5], right: [0, 0], left: [0, 0] };
+function viewJ(t: number, dn: string, yaw: number): J {
+  const r = P[t].get("root")!, j = project(P[t], yaw, [r[0], 0, r[2]]), [ex, ey] = EXAG[dn] ?? [0, 0];
+  if ((!ex && !ey) || t === idx[N]) return j;
+  const rs = P[idx[N]].get("root")!, js = project(P[idx[N]], yaw, [rs[0], 0, rs[2]]);
+  const hc = (q: J) => [(q.lhipjoint[0] + q.rhipjoint[0]) / 2, (q.lhipjoint[1] + q.rhipjoint[1]) / 2];
+  const h = hc(j), hs = hc(js), o: J = {};
+  for (const k of Object.keys(j)) { const dx = j[k][0] - h[0], dy = j[k][1] - h[1], sx = js[k][0] - hs[0], sy = js[k][1] - hs[1]; o[k] = [h[0] + dx + ex * (dx - sx), h[1] + dy + ey * (dy - sy), j[k][2]]; }
+  return o;
+}
 const sheets: Record<string, Buffer[]> = {};
 // 옷 입히기용: 뷰마다 장마다 2D 관절(칸 좌표·깊이) — cloth.mts 가 뼈를 따라 옷 칸을 옮긴다
 const J2: Record<string, Record<string, [number, number, number]>[]> = {};
-for (const [dn, yaw] of dirs) J2[dn] = idx.map((t) => { const r = P[t].get("root")!, j = project(P[t], yaw, [r[0], 0, r[2]]), o: Record<string, [number, number, number]> = {}; for (const [k, v] of Object.entries(j)) o[k] = [32 + v[0] * sc, oy + v[1] * sc, v[2] * sc]; return o; });
+for (const [dn, yaw] of dirs) J2[dn] = idx.map((t) => { const j = viewJ(t, dn, yaw), o: Record<string, [number, number, number]> = {}; for (const [k, v] of Object.entries(j)) o[k] = [32 + v[0] * sc, oy + v[1] * sc, v[2] * sc]; return o; });
 writeFileSync(`${OUT}/joints.json`, JSON.stringify({ W, H, N, dirs: dirs.map((d) => d[0]), J2 }));
 for (const [dn, yaw] of dirs) {
-  const all = idx.map((t) => { const r = P[t].get("root")!; return draw(project(P[t], yaw, [r[0], 0, r[2]]), sc, 32, oy); });
+  const all = idx.map((t) => draw(viewJ(t, dn, yaw), sc, 32, oy));
   sheets[dn] = all.slice(0, N);
   await sharp(all[N], { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${OUT}/stand-${dn}.png`);
   await sharp({ create: { width: W * N, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(sheets[dn].map((input, i) => ({ input, raw: { width: W, height: H, channels: 4 as const }, left: i * W, top: 0 }))).png().toFile(`${OUT}/walk-${dn}-1x.png`);

@@ -108,9 +108,15 @@ for (const view of views) {
       for (const [n, it] of EQ.items.entries()) {
         const [ba, bb] = it.bone.split(">"), A1 = jt(J, ba), B1 = jt(J, bb), A0 = jt(B0, ba), Bz = jt(B0, bb), front = (A1[2] + B1[2]) / 2 < tz + 2; // 방패는 팔 바깥에 찬다 — 팔이 몸통보다 2칸 넘게 멀 때만 뒤로(앞모습에서 속이 가려져 비어 보였다)
         const d1x = B1[0] - A1[0], d1y = B1[1] - A1[1], L1 = Math.hypot(d1x, d1y) || 1e-6, d0x = Bz[0] - A0[0], d0y = Bz[1] - A0[1], L0 = Math.hypot(d0x, d0y) || 1e-6;
-        const ux = d1x / L1, uy = d1y / L1, vx = d0x / L0, vy = d0y / L0;
+        // 11-28 "방패가 너무 흔들린다": 방패는 팔에 고정해 들고 있다 → **돌리지 않고 손 자리만 따라간다**. 칼은 손 회전을 절반만.
+        const kind = (it as { kind?: string }).kind ?? "blade", a0 = Math.atan2(d0y, d0x), a1 = Math.atan2(d1y, d1x);
+        let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+        const ang = a0 + (kind === "shield" ? 0 : 0.5 * da);
+        const ux = Math.cos(ang), uy = Math.sin(ang), vx = d0x / L0, vy = d0y / L0;
+        // 기준점 = 손끝(B): 서기 손끝 → 이 장 손끝으로 옮긴 뒤 ang 만큼 돈다
+        const A1r = [B1[0] - ux * L0, B1[1] - uy * L0];
         for (let k = 0; k < W * H; k++) {
-          const px = (k % W) + 0.5, py = ((k / W) | 0) + 0.5, u = (px - A1[0]) * ux + (py - A1[1]) * uy, v = -(px - A1[0]) * uy + (py - A1[1]) * ux;
+          const px = (k % W) + 0.5, py = ((k / W) | 0) + 0.5, u = (px - A1r[0]) * ux + (py - A1r[1]) * uy, v = -(px - A1r[0]) * uy + (py - A1r[1]) * ux;
           const qx = Math.floor(A0[0] + u * vx - v * vy), qy = Math.floor(A0[1] + u * vy + v * vx); if (qx < 0 || qy < 0 || qx >= W || qy >= H) continue;
           const q = qy * W + qx; if (EQ.owner[q] !== n || !EQ.img[q * 4 + 3]) continue;
           if (!front && o[k * 4 + 3]) continue;
