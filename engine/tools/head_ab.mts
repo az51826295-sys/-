@@ -42,7 +42,11 @@ type SourceFile = { path: string; language: string; contents: string };
 type Seat = { id: string; outPerMTok?: number; sees?: boolean; note?: string };
 type LedgerEntry = Parameters<typeof scorecard>[0][number];
 
-const OUT = "engine/work/head-ab";
+const argOf = (k: string) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
+/* 11-29 셋째 판(돈 아낌 판): --off <자리> 로 끔 팔을 "비싼 AI 만 쓰는 사람"으로, --judge 로 판단자를 운영 값(luna)으로, --out 으로 결과 자리를 가른다.
+   고침 과제 원본·자리 목록은 첫 판 것(engine/work/head-ab)을 그대로 쓴다 — 같은 과제여야 견줄 수 있다. */
+const OUT = argOf("--out") ?? "engine/work/head-ab";
+const BASE = "engine/work/head-ab";
 mkdirSync(OUT, { recursive: true });
 const args = process.argv.slice(2);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
@@ -56,8 +60,8 @@ const 모든자리: Seat[] = [
   { id: "gpt-5.6-terra", outPerMTok: 12, sees: true, note: "gpt-5 와 값이 비슷한 새 판." },
   { id: "gpt-5.3-codex", outPerMTok: 14, note: "코드 전용. 그림 못 봄." },
 ];
-const 끔자리 = "gpt-5.6-luna";   // 부록 2: 이 기계에서 DeepSeek 이 막혀 있다(DNS 가 127.0.0.1)
-const 판단자 = "gpt-5";        // 엔진의 머리 자체. 그 값도 켬 팔에 들어간다.
+const 끔자리 = argOf("--off") ?? "gpt-5.6-luna";   // 부록 2: 이 기계에서 DeepSeek 이 막혀 있다(DNS 가 127.0.0.1)
+const 판단자 = argOf("--judge") ?? "gpt-5";        // 엔진의 머리 자체. 그 값도 켬 팔에 들어간다.
 const 고리심판 = "gpt-5.6-luna"; // 운영 기본(LOOP_JUDGE_MODEL). 두 팔 같다.
 
 /* ─────────────── 계량 — 판마다 돈을 센다 ─────────────── */
@@ -324,7 +328,7 @@ async function 한판(task: Task, 팔: "켬" | "끔", 장부: LedgerEntry[], 원
 
 /* ─────────────── 자리 살피기 ─────────────── */
 let 살아있는자리: Seat[] = 모든자리;
-const 자리파일 = `${OUT}/seats.json`;
+const 자리파일 = `${BASE}/seats.json`;
 if (args.includes("--seats") || !existsSync(자리파일)) {
   const { z } = await import("zod");
   살아있는자리 = [];
@@ -341,7 +345,7 @@ if (args.includes("--seats") || !existsSync(자리파일)) {
 if (!살아있는자리.some((s) => s.id === 끔자리)) { console.log(`끔 팔 자리 ${끔자리} 가 죽어 있다 — 실험이 성립 안 한다`); await browser.close(); process.exit(1); }
 
 /* ─────────────── 원본 만들기(고침 과제용) ─────────────── */
-const 원본파일 = `${OUT}/originals.json`;
+const 원본파일 = `${BASE}/originals.json`;
 let 원본들: Record<string, SourceFile[] | null> = existsSync(원본파일) ? JSON.parse(readFileSync(원본파일, "utf8")) : {};
 if (args.includes("--setup") || !existsSync(원본파일)) {
   원본들 = {};
@@ -390,7 +394,7 @@ const 팔값 = (팔: "켬" | "끔") => { const xs = 결과.filter((r) => r.팔 =
 const 켬 = 팔값("켬"), 끔 = 팔값("끔");
 const 기본고른수 = 결과.filter((r) => r.팔 === "켬" && r.seat === 끔자리).length;
 let 판정: string;
-if (!only && 기본고른수 >= Math.ceil(켬.n * 0.8)) 판정 = `판정 안 냄 — 엔진이 ${켬.n}판 중 ${기본고른수}판을 기본 자리로 골랐다(두 팔이 사실상 같다)`;
+if (!only && !argOf("--off") && 기본고른수 >= Math.ceil(켬.n * 0.8)) 판정 = `판정 안 냄 — 엔진이 ${켬.n}판 중 ${기본고른수}판을 기본 자리로 골랐다(두 팔이 사실상 같다)`;
 else if (켬.통과 - 끔.통과 >= 2) 판정 = "판단이 일을 한다(통과 2건 이상 많다)";
 else if (켬.통과 - 끔.통과 >= -1 && 켬.평균달러 <= 끔.평균달러 * 0.85) 판정 = "판단이 일을 한다(통과는 비슷하고 15% 이상 싸다)";
 else if (끔.통과 - 켬.통과 >= 2) 판정 = "판단이 해를 끼친다(통과 2건 이상 적다)";
