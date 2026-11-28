@@ -11,6 +11,7 @@
     { "id": "DgKRkE1E6BT", "date": "2026-11-26", "shape": "제품소개·0명고백", "product": "pixel", "tag": "?", "head": "게임 도트 캐릭터 만드는 거 만들었어" },
     { "id": "DgMLezOk8Bm", "date": "2026-11-26", "shape": "이벤트·댓글참여", "product": "pixel", "tag": null, "head": "댓글에 캐릭터를 한 줄로 적어 주면 걷는 도트로" },
     { "id": "DgNRVp-jtDo", "date": "2026-11-27", "shape": "개발기록", "product": "pixel", "tag": "threads", "head": "도트 작업실 개발 기록 1편 — 걷기" },
-    { "id": "DgNcBOvjhaU", "date": "2026-11-27", "shape": "개발기록", "product": "pixel", "tag": "?", "head": "도트 작업실 개발 기록 2편 — 10종 전부" }
+    { "id": "DgNcBOvjhaU", "date": "2026-11-27", "shape": "개발기록", "product": "pixel", "tag": "?", "head": "도트 작업실 개발 기록 2편 — 10종 전부" },
+    { "id": "DgSKpTwDkQg", "date": "2026-11-28", "shape": "제품소개·0명고백", "product": "pixel", "tag": "px-th0f1a", "head": "게임 도트 캐릭터 만드는 사이트 만들었는데", "director": "0f1acf3e", "predictedPass": 0.18, "judgeOn": "2026-12-01" }
   ]
 }
