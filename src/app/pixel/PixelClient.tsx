@@ -119,6 +119,8 @@ export default function PixelClient({ en, paid }: { en: boolean; paid: string | 
 
   const add = (it: Omit<Item, "id">) => { const id = nextId.current++; setItems((xs) => [{ ...it, id }, ...xs].slice(0, HIST_MAX)); setCur(id); return id; };
   const shown = items.find((x) => x.id === cur) ?? null;
+  // 루프(11-29): 서버가 만들기 전에 잠근 예측과 기계 판정을 같이 돌려준다 — 정보 줄 끝에 붙인다
+  const loopNote = (l?: { p: number; n: number; ok: boolean } | null) => (l ? " · " + t(`루프 예측 ${Math.round(l.p * 100)}%(지난 ${l.n}판) → 판정 ${l.ok ? "통과" : "아쉬움"}`, `Loop predicted ${Math.round(l.p * 100)}% (last ${l.n} runs) → check ${l.ok ? "passed" : "fell short"}`) : "");
   const net = () => setErr(t("인터넷을 확인해 주세요.", "Check your connection."));
 
   // ── 도트 변환 상태(참조를 바꾸면 비운다)
@@ -189,7 +191,7 @@ export default function PixelClient({ en, paid }: { en: boolean; paid: string | 
     if (g) { for (const u of g.imgs) fd.append("game", await blobOf(u), "game.png"); if (snap) fd.append("snap", "1"); }
     const j = await post("/api/pixel/create", fd, "create");
     if (!j) return;
-    add({ kind: "create", title: cDesc.slice(0, 40), view: j.big, info: (j.facts as string[]).join(" · "), refable: j.big,
+    add({ kind: "create", title: cDesc.slice(0, 40), view: j.big, info: (j.facts as string[]).join(" · ") + loopNote(j.loop), refable: j.big,
       downloads: [{ href: j.png, name: `character-${j.size}px.png`, label: t(`게임용 PNG ${j.size}×${j.size}`, `Game PNG ${j.size}×${j.size}`) }, { href: j.big, name: `character-${j.size}px-x8.png`, label: t("8배 PNG", "8× PNG") }] });
     await refFromUrl(j.big);
   };
@@ -205,7 +207,7 @@ export default function PixelClient({ en, paid }: { en: boolean; paid: string | 
     const j = await post("/api/pixel/motion", fd, m === "turn" ? "rotate" : "animate");
     if (!j) return;
     const name = m === "turn" ? t("4방향", "4 directions") : m === "custom" ? aAction.slice(0, 30) : m;
-    add({ kind: m === "turn" ? "rotate" : "animate", title: name, view: m === "turn" ? j.sheet : j.gif, info: t(`${j.count}프레임 · ${j.cell[0]}×${j.cell[1]}`, `${j.count} frames · ${j.cell[0]}×${j.cell[1]}`),
+    add({ kind: m === "turn" ? "rotate" : "animate", title: name, view: m === "turn" ? j.sheet : j.gif, info: t(`${j.count}프레임 · ${j.cell[0]}×${j.cell[1]}`, `${j.count} frames · ${j.cell[0]}×${j.cell[1]}`) + loopNote(j.loop),
       downloads: [{ href: j.sheet, name: `${m}-frames-1x.png`, label: t("프레임 시트 PNG (1배·투명)", "Frame sheet PNG (1×, transparent)") }, { href: j.gif, name: `${m}.gif`, label: "GIF" }] });
   };
 

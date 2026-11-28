@@ -4,6 +4,7 @@ import { PIXEL_COST, pixelBalance, refundPixelShot, spendPixelShot } from "@/lib
 import { dataUrl } from "@/lib/pixel/serve";
 import { SIZES, cleanDesc, makeCharacter, type CanvasSize } from "@/lib/pixel/create";
 import { gameImages } from "@/lib/pixel/serve";
+import { loopPredict, loopRecord } from "@/lib/loop/ledger";
 
 /**
  * 글로 캐릭터 만들기(11-25). 그림 AI 값이 드니 미리보기가 없다 — 장을 먼저 쓰고 그린다.
@@ -33,12 +34,16 @@ export async function POST(request: Request) {
   const spent = await spendPixelShot(db, userId, `create ${size}${game.bufs.length ? " game" + game.bufs.length : ""} (그리는 중) ${new Date().toISOString()}`, PIXEL_COST.create);
   if (!spent) return Response.json({ error: "토큰이 모자라요.", need: true }, { status: 402 });
 
+  // 루프(11-29): 만들기 전에 예측을 잠그고, 기계 판정과 같이 적는다
+  const pr = await loopPredict(db, "create");
   const r = await makeCharacter(desc, size, { colors, game: game.bufs, snap });
+  await loopRecord(db, userId, { kind: "create", m: String(size), p: pr.p, n: pr.n, ok: r.ok, t: 1, usd: r.usd });
+  const loop = { p: pr.p, n: pr.n, ok: r.ok };
   console.log(`[pixel/create] ${userId.slice(0, 8)} ${size} ok=${r.ok} usd=${r.usd.toFixed(4)} ${r.facts.join(" · ")}${r.ok ? "" : " · " + r.reason}`);
   if (!r.ok) {
     await refundPixelShot(db, userId, spent);
-    return Response.json({ error: `캐릭터를 못 만들었어요 — 토큰은 돌려드렸어요. (${r.reason.slice(0, 120)})`, refunded: true }, { status: 422 });
+    return Response.json({ error: `캐릭터를 못 만들었어요 — 토큰은 돌려드렸어요. (${r.reason.slice(0, 120)})`, refunded: true, loop }, { status: 422 });
   }
   await db.from("dot_purchases").update({ ref: `create ${size} $${r.usd.toFixed(4)} ${new Date().toISOString()}`.slice(0, 120) }).eq("id", spent);
-  return Response.json({ ok: true, size, drawn: r.drawn, facts: r.facts, png: dataUrl(r.png), big: dataUrl(r.big), raw: dataUrl(r.raw), left: await pixelBalance(db, userId) });
+  return Response.json({ ok: true, size, drawn: r.drawn, facts: r.facts, png: dataUrl(r.png), big: dataUrl(r.big), raw: dataUrl(r.raw), left: await pixelBalance(db, userId), loop });
 }

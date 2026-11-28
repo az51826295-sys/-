@@ -6,6 +6,7 @@ import { MOTIONS, makeMotion, gifOf, sheetOf, type MotionKey } from "@/lib/pixel
 import { makeWalk, spriteOf } from "@/lib/pixel/walk";
 import { fitTurn } from "@/lib/pixel/fitturn";
 import { rigWalk } from "@/lib/pixel/rigwalk";
+import { loopPredict, loopRecord, walkMaxTries } from "@/lib/loop/ledger";
 
 /**
  * AI 동작 생성 — 그림 AI 값이 드니 **미리보기가 없다**(무료로 그리면 우리 돈이 샌다). 장을 먼저 쓰고 그린다.
@@ -44,20 +45,27 @@ export async function POST(request: Request) {
   if (u.motion === "walk") {
     const sprite = await spriteOf(u.buf).catch(() => null);
     if (sprite) {
-      const w = await makeWalk(sprite);
+      // 루프(11-29): 예측을 잠그고, 배운 최대 시도 횟수로 돌리고, 판정(다리 문 통과)을 적는다. 다리 틈이 없어 코드만 돈 판(시도 0)은 안 적는다
+      const pr = await loopPredict(db, "walk");
+      const w = await makeWalk(sprite, { maxTries: await walkMaxTries(db) });
+      const wok = w.how === "hybrid" && !w.facts.some((f) => f.includes("못 넘음"));
+      if (w.tries > 0) await loopRecord(db, userId, { kind: "walk", m: w.how, p: pr.p, n: pr.n, ok: wok, t: w.tries, usd: w.usd });
       console.log(`[pixel/motion] ${userId.slice(0, 8)} walk(${w.how}) tries=${w.tries} usd=${w.usd.toFixed(4)} ${w.facts.join(" · ").slice(0, 400)}`);
       const set = { frames: [], cellW: w.cellW, cellH: w.cellH, bg: null, how: "grid" as const };
       await db.from("dot_purchases").update({ ref: `motion walk ${w.how} ${w.frames.length}f tries${w.tries} $${w.usd.toFixed(4)} ${new Date().toISOString()}`.slice(0, 120) }).eq("id", spent);
       const scale = Math.max(1, Math.min(8, Math.floor(512 / Math.max(w.cellW, w.cellH))));
       const [gif, sheet] = await Promise.all([gifOf(w.frames, set, { scale, ms: Math.min(u.ms, 180) }), sheetOf(w.frames, set)]);
-      return Response.json({ ok: true, count: w.frames.length, cell: [w.cellW, w.cellH], check: w.facts, gif: "data:image/gif;base64," + gif.toString("base64"), sheet: dataUrl(sheet), raw: dataUrl(sheet), left: await pixelBalance(db, userId) });
+      return Response.json({ ok: true, count: w.frames.length, cell: [w.cellW, w.cellH], check: w.facts, gif: "data:image/gif;base64," + gif.toString("base64"), sheet: dataUrl(sheet), raw: dataUrl(sheet), left: await pixelBalance(db, userId), loop: w.tries > 0 ? { p: pr.p, n: pr.n, ok: wok } : null });
     }
   }
+  const lk = `motion-${u.motion}`, pr = await loopPredict(db, lk);
   const r = await makeMotion(u.buf, u.motion as MotionKey, { colors: u.colors, action: u.action });
+  await loopRecord(db, userId, { kind: lk, m: "ai", p: pr.p, n: pr.n, ok: r.ok, t: r.tries, usd: r.usd });
+  const loop = { p: pr.p, n: pr.n, ok: r.ok };
   console.log(`[pixel/motion] ${userId.slice(0, 8)} ${u.motion} ok=${r.ok} tries=${r.tries} usd=${r.usd.toFixed(4)} ${r.ok ? r.check.facts.join(" · ") : r.reason}`);
   if (!r.ok) {
     await refundPixelShot(db, userId, spent);
-    return Response.json({ error: `같은 캐릭터로 움직임을 못 그렸어요 — 토큰은 돌려드렸어요. (${r.reason.slice(0, 120)})`, refunded: true }, { status: 422 });
+    return Response.json({ error: `같은 캐릭터로 움직임을 못 그렸어요 — 토큰은 돌려드렸어요. (${r.reason.slice(0, 120)})`, refunded: true, loop }, { status: 422 });
   }
   await db.from("dot_purchases").update({ ref: `motion ${u.motion} ${r.set.frames.length}f tries${r.tries} $${r.usd.toFixed(4)} ${new Date().toISOString()}`.slice(0, 120) }).eq("id", spent);
   // 11-26 4방향 키 맞추기: 그림 AI 가 4방향을 기본 그림보다 8~19% 작게 그린다(10종 중 8종) → 정면 = 기본 그림, 나머지는 기본 키로(1배 투명 도트일 때만)
@@ -72,6 +80,6 @@ export async function POST(request: Request) {
   const [gif, sheet] = await Promise.all([gifOf(r.cuts, r.set, { scale, ms: u.ms }), sheetOf(r.cuts, r.set)]);
   return Response.json({
     ok: true, count: r.set.frames.length, cell: [r.set.cellW, r.set.cellH], check: r.check.facts,
-    gif: "data:image/gif;base64," + gif.toString("base64"), sheet: dataUrl(sheet), raw: dataUrl(r.raw), left: await pixelBalance(db, userId),
+    gif: "data:image/gif;base64," + gif.toString("base64"), sheet: dataUrl(sheet), raw: dataUrl(r.raw), left: await pixelBalance(db, userId), loop,
   });
 }
