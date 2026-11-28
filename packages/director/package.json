@@ -1,7 +1,25 @@
 {
   "name": "rookery-director",
-  "version": "0.3.0",
-  "description": "AI makes. Machines check. Director decides. A judgment engine for AI agents: picks the AI per task, runs machine checks first, locks a pass prediction, scores itself, escalates on failure. Local MCP server; your keys, your ledger.",
+  "version": "0.3.1",
+  "description": "Spend less on AI agents: a judgment engine that picks the AI per task. In our test, 11.8x cheaper than one expensive AI on every task, 10/10 vs 9/10 passed. Local MCP server; your keys, your ledger.",
+  "homepage": "https://az51826295-sys.github.io/rookery-director/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/az51826295-sys/rookery-director.git"
+  },
+  "bugs": {
+    "url": "https://github.com/az51826295-sys/rookery-director/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "ai-agents",
+    "llm",
+    "cost",
+    "model-routing",
+    "claude-code",
+    "judgment"
+  ],
   "type": "module",
   "bin": {
     "rookery-director": "dist/cli.mjs"

@@ -2,6 +2,8 @@
 
 **AI makes. Machines check. Director decides.**
 
+**Spend less on your agents.** In our test (10 small web-game and tool tasks, one run), letting Director pick the AI for each task cost **11.8x less** than sending every task to one expensive AI — and passed **10/10** hidden tests vs **9/10**. The judge's own cost is included.
+
 Agents will do the work. Someone has to judge the agents.
 
 - **Agents are becoming the default.** Each one picks an AI, hands off work, and takes back a result — and nobody checks whether that result is right. Director is that check.
