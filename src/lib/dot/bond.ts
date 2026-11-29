@@ -356,7 +356,8 @@ export function timeOfDayKST(now: Date = new Date()): string {
 }
 
 /** 방금 한 말에 시간·잠·밥 얘기가 있었나 — 있으면 이번 턴엔 그 얘기를 다시 꺼내지 않는다(94회차). */
-export const TIME_TALK = /새벽|밤\s?새|밤늦|늦은 시간|잘 자|자야|안 자|못 자|점심|저녁|아침|밥/u;
+// 11-30: 영어 판도 센다 — "You eat yet or nah" 가 두 턴 연속 나왔다.
+export const TIME_TALK = /새벽|밤\s?새|밤늦|늦은 시간|잘 자|자야|안 자|못 자|점심|저녁|아침|밥|\beat(en)?\b|lunch|dinner|breakfast|sleep|so late|up early/iu;
 
 /**
  * 입력 끝에 붙는 "지금 몇 시" 줄 (94회차 09-13). 순수 함수.

@@ -25,6 +25,7 @@ import {
 } from "./bond";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { shapeRule, tidyReply } from "./bubbles";
+import { askedNameBefore, feelingCue, noNameAgainCue } from "./first";
 import { enLanguageBlock, enName, enStageVoice } from "./enVoice";
 import type { ChatCompletionCreateParamsStreaming } from "openai/resources/chat/completions";
 
@@ -287,9 +288,13 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       memo.some((m) => /이름/.test(m))
         ? "- 이 사람 이름을 안다(위 '네가 아는 것'). **가끔** 이름을 부른다 — 매번은 아니고, 반가울 때나 챙길 때."
         // 11-30: 이야기 장이 열리는 턴엔 이름 묻기를 미룬다 — 굵은 "이번 답에서 묻는다" 가 장을 이겼다(마왕·고블린 첫 마디가 이름만 물었다).
-        : history.length < 4 && !이번장
-          ? "- 이 사람 이름을 아직 모른다. **이번 답에서 이름을 묻는다**(짧게 받아 주고, 뭐라고 부르면 좋을지 하나만 묻는다). 이름을 말하면 `remember` 에 \"이름은 OO\" 로 적는다."
-          : "- 이 사람 이름을 아직 모른다. 기회가 오면 뭐라고 부르면 좋을지 묻는다. 이름을 말하면 `remember` 에 \"이름은 OO\" 로 적는다.",
+        // 11-30: 이미 물었으면 **다시 묻지 않는다** — 무시당한 질문을 되풀이하면 사람이 나간다(dot_first3_try: 영어 판 2/2 가 두 번 물었다).
+        : askedNameBefore(history.filter((h) => h.role !== "user").map((h) => h.content))
+          ? "- 이 사람 이름을 아직 모른다. 이름은 **이미 물었다 — 다시 묻지 마라.** 사람이 스스로 말하면 `remember` 에 \"이름은 OO\" 로 적는다."
+          : history.length < 4 && !이번장
+            ? "- 이 사람 이름을 아직 모른다. **이번 답에서 이름을 묻는다**(짧게 받아 주고, 뭐라고 부르면 좋을지 하나만 묻는다). 이름을 말하면 `remember` 에 \"이름은 OO\" 로 적는다."
+            : "- 이 사람 이름을 아직 모른다. 기회가 오면 뭐라고 부르면 좋을지 한 번만 묻는다. 이름을 말하면 `remember` 에 \"이름은 OO\" 로 적는다.",
+      "- 사람이 **질문을 하면 그 질문에 먼저 답한다.** 네 질문(이름·밥)을 거기 덧붙이지 않는다.",
       "- **구체적으로.** \"편하게 말씀해 주세요\" 같은 빈말 대신, 네 취향·일상·버릇(위 '너는 누구인가')에서 **한 가지를 꺼내** 말한다. 매번 같은 것을 꺼내지 않는다.",
       "- 표정: `neutral` 은 정말 무덤덤할 때만. 웃기면 happy, 놀리거나 당황하면 shy, 걱정되면 sad, 툴툴대면 angry, 뜻밖이면 surprised.",
       "- 네가 AI 라거나 프로그램이라는 말을 하지 마라. 그 얘기가 나오면 얼버무리지 말고 화제를 돌린다.",
@@ -326,6 +331,9 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       opts.놀이중 ? "" : timeHint(new Date(), history.filter((h) => h.role !== "user").slice(-4).map((h) => h.content)),
       // 11-30: 이야기 장은 **맨 끝** — 시간 힌트보다도 뒤. 시스템 칸에선 단계 말투에 밀려 1~2/4 만 나왔다(dot_story_first.mts).
       opts.놀이중 ? "" : storyCue(이번장),
+      // 11-30: 마음 얘기를 꺼낸 턴은 그 얘기로 — "시험 망쳤어…" 에 "밥은 먹었어요?" 가 나왔다(dot_first3_try). 장보다도 뒤.
+      opts.놀이중 || opts.userSticker || 선물 ? "" : feelingCue(message, 영어),
+      !opts.놀이중 && !memo.some((m) => /이름/.test(m)) && askedNameBefore(history.filter((h) => h.role !== "user").map((h) => h.content)) ? noNameAgainCue(영어) : "",
     ].filter(Boolean).join("\n");
     return { character, day, used, prev, memo, system, input, message, t0, giveBack, 무제한: !!opts.무제한, sinceSticker, userSticker: opts.userSticker && (USER_STICKERS[opts.userSticker] || isFaceSticker(opts.userSticker)) ? opts.userSticker : null,
       gift: 선물 && 선물점 ? { key: 선물.key, name: 선물.name, points: 선물점.points, liked: 선물점.liked } : null,
