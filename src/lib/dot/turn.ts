@@ -3,6 +3,7 @@ import { z } from "zod";
 import { defaultProviders } from "@/lib/execution/shared";
 import { createDeepSeekProvider } from "@/lib/providers/deepseek";
 import { mergeMemo } from "./memo";
+import { awaitingName, chapterToTell, joinMemo, splitMemo, storyBlock, takeGivenName, type Chapter } from "./story";
 import { eunNeun } from "./josa";
 import { balanceFor } from "./money";
 import { faceEmotion, faceStage, faceTell, isFaceSticker, USER_STICKERS } from "./stickers";
@@ -103,6 +104,10 @@ export type Prepared = {
   userSticker: string | null;
   /** 09-30: 선물이면 그 이름·점수·좋아하는 것인지. applyTurn 이 얹는다. */
   gift: { key: string; name: string; points: number; liked: boolean } | null;
+  /** 11-29 이야기(story.ts): 이번 턴에 여는 장, 지금까지 연 장, 사람이 지어 준 이름. 이야기 없는 캐릭터는 null·0·null. */
+  story: Chapter | null;
+  told: number;
+  givenName: string | null;
 };
 
 export type TurnOpts = {
@@ -204,7 +209,8 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       streakDays: (bondRow?.streak_days as number) ?? 0,
       lastTalkedOn: (bondRow?.last_talked_on as string) ?? null,
     };
-    const memo: string[] = Array.isArray(bondRow?.memo) ? (bondRow!.memo as string[]) : [];
+    // 11-29: memo 안의 이야기 표식(§…)은 사실이 아니다 — 갈라서 사실만 프롬프트·기억 문에 넣는다(story.ts).
+    const { facts: memo, told, givenName } = splitMemo(Array.isArray(bondRow?.memo) ? (bondRow!.memo as string[]) : []);
     /**
      * **이모티콘은 표정마다 제 단계가 있다** (11-10 사장님 "이모티콘을 해금 방식으로 바꾸라니까").
      *
@@ -224,6 +230,9 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
     const 선물 = giftFor(opts.gift);
     if (opts.gift && !선물) { await giveBack(); return { ok: false, reason: "failed", message: "그런 선물은 없어요." }; }
     const 선물점 = 선물 ? giftPoints(선물, character.persona ?? "") : null;
+    // 11-29 이야기: 이 턴이 끝난 뒤 점수로 다음 장이 열리나 본다(applyTurn 은 순수 함수라 미리 돌려도 된다). 놀이 중엔 안 연다.
+    const 이번장 = opts.놀이중 ? null : chapterToTell(character.slug, told,
+      applyTurn(prev, day, message, 선물 && 선물점 ? { name: 선물.name, points: 선물점.points, liked: 선물점.liked } : null).next.points);
     if (선물) {
       /**
        * **하트를 값만큼 가져간다** (11-10 사장님 "선물의 단위를 하트로 바꿔").
@@ -288,6 +297,8 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       // 94회차: "…밥은 먹었어." — 물음표가 빠지면 네가 먹었다는 말로 읽힌다.
       "- 물을 땐 **물음표(?)** 를 붙인다. \"밥은 먹었어.\" 는 네가 먹었다는 말이고, \"밥은 먹었어?\" 가 묻는 말이다.",
       "- 사람이 \"음\", \"응\" 처럼 짧게만 답하면 새 화제를 억지로 꺼내지 말고, 하던 얘기를 한 발 더 가거나 짧게 받아 준다.",
+      // 11-29 이야기 칸 — 이야기 있는 캐릭터만. 장이 열리는 턴엔 "이번 답에서 꺼낸다" 가 붙는다.
+      opts.놀이중 ? "" : storyBlock(character.slug, 이번장, told, givenName),
       "", "## 답의 모양 (json)",
       `- **\`emotion\` 을 첫 번째 칸에** — 먼저 표정을 정하고 그 표정으로 말한다. 반드시 이 중 하나: ${EMOTIONS.join(", ")}. neutral 은 여섯 번에 한 번꼴이면 많다.`,
       "- `reply` 그 표정으로 하는 말. 화면이 이 칸을 글자 나오는 대로 보여 준다.",
@@ -314,7 +325,8 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       opts.놀이중 ? "" : timeHint(new Date(), history.filter((h) => h.role !== "user").slice(-4).map((h) => h.content)),
     ].filter(Boolean).join("\n");
     return { character, day, used, prev, memo, system, input, message, t0, giveBack, 무제한: !!opts.무제한, sinceSticker, userSticker: opts.userSticker && (USER_STICKERS[opts.userSticker] || isFaceSticker(opts.userSticker)) ? opts.userSticker : null,
-      gift: 선물 && 선물점 ? { key: 선물.key, name: 선물.name, points: 선물점.points, liked: 선물점.liked } : null };
+      gift: 선물 && 선물점 ? { key: 선물.key, name: 선물.name, points: 선물점.points, liked: 선물점.liked } : null,
+      story: 이번장, told, givenName };
   } catch (e) {
     await giveBack();
     return { ok: false, reason: "failed", message: e instanceof Error ? e.message : String(e) };
@@ -334,11 +346,17 @@ export async function finishTurn(
   // 무표정 그림이 아니라 시큰둥 그림이다 — 인물별 기본 표정으로 바꿔 보여 준다(글은 안 건드린다).
   if (emotion === "neutral" && p.character.default_emotion && p.character.default_emotion !== "neutral") emotion = toEmotion(p.character.default_emotion);
   const gain = applyTurn(p.prev, p.day, p.message, p.gift);
+  // 11-29: 장이 열렸으면 친밀도 알림 자리에 같이 뜬다 — 사람이 "이야기가 있구나" 를 안다.
+  if (p.story) gain.reasons.push(`${p.character.name}의 이야기 ${p.story.n}장 · ${p.story.title}`);
   // 기억은 **문을 거친다**(memo.ts): 방금 말에 없는 낱말로 된 것은 버리고, 같은 얘기는 갈아 끼운다.
   // 09-11 운영 표에서 지어낸 기억("RPG 를 좋아한다")과 같은 말 세 번을 봤다.
-  const decided = mergeMemo(p.memo, said.remember, p.message);
-  if (said.remember.trim() && !decided.accepted) console.log(`[dot] 기억 버림(${decided.why}): "${said.remember.trim()}"`);
-  const nextMemo = decided.memo;
+  // 11-29 이야기: 이름을 지어 달라고 한 뒤면 "내 이름 OO" 를 먼저 받는다 — 받으면 사실 기억엔 안 넣는다
+  // (넣으면 "이름" 낱말 때문에 사람 이름을 아는 걸로 읽힌다).
+  const 기다림 = !!p.story?.asksName || awaitingName(p.character.slug, p.told, p.givenName);
+  const 받은이름 = 기다림 ? takeGivenName(said.remember, p.message) : null;
+  const decided = mergeMemo(p.memo, 받은이름 ? "" : said.remember, p.message);
+  if (said.remember.trim() && !받은이름 && !decided.accepted) console.log(`[dot] 기억 버림(${decided.why}): "${said.remember.trim()}"`);
+  const nextMemo = joinMemo(decided.memo, p.story ? p.story.n : p.told, p.givenName ?? 받은이름);
 
   const sticker: Emotion | null = emotion !== "neutral" && said.reply.length <= 60 && p.sinceSticker >= 8 ? emotion : null;
   const tSave0 = Date.now();

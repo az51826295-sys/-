@@ -47,7 +47,9 @@ export function minuteKST(now: Date = new Date()): number {
 /** 창 안의 무작위 분. 같은 날 같은 사람은 한 번만 뽑는다. */
 /** 오늘 건드릴 기억 하나 — 날짜로 돌아가며 고른다. 매일 같은 기억을 건드리면 "그 얘기 또" 가 된다(73회차). */
 export function memoForToday(memo: string[], now: Date = new Date()): string | null {
-  if (!Array.isArray(memo) || memo.length === 0) return null;
+  if (!Array.isArray(memo)) return null;
+  memo = memo.filter((m) => !String(m).startsWith("§"));   // 11-29 이야기 표식(story.ts)은 기억이 아니다
+  if (memo.length === 0) return null;
   const dayIndex = Math.floor((now.getTime() + 9 * 3_600_000) / 86_400_000);
   return memo[dayIndex % memo.length] ?? null;
 }
