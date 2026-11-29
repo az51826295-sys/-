@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { entryPath, visitorKind } from "@/lib/dot/visitor";
 import { createClient } from "@/lib/supabase/server";
 import { FROM_COOKIE, cleanFrom } from "@/lib/dot/from";
 
@@ -30,7 +31,16 @@ export async function POST() {
 
   // 11-22: 홍보 꼬리표(FromTag 가 남긴 쿠키)를 계정 정보에 같이 적는다 — 어디서 온 사람이 대화까지 갔나를 센다.
   const cameFrom = cleanFrom((await cookies()).get(FROM_COOKIE)?.value);
-  const { data, error } = await supabase.auth.signInAnonymously(cameFrom ? { options: { data: { came_from: cameFrom } } } : undefined);
+  /* 11-30: 누가 열었나(봇·앱 안 브라우저·폰·PC)와 들어온 화면을 같이 적는다 — 새 계정 284개 중 대화 13명이
+     "사람이 말을 안 한다" 인지 "봇이 섞였다" 인지 못 읽었다. 봇이면 계정을 만들지 않는다. 원문 UA 는 안 남긴다. */
+  const h = await headers();
+  const kind = visitorKind(h.get("user-agent"));
+  if (kind === "bot") return Response.json({ ok: false, 봇: true });
+  const meta: Record<string, string> = { ua_kind: kind };
+  if (cameFrom) meta.came_from = cameFrom;
+  const entry = entryPath(h.get("referer"));
+  if (entry) meta.entry = entry;
+  const { data, error } = await supabase.auth.signInAnonymously({ options: { data: meta } });
   if (error || !data.user) {
     /* **오류를 그대로 전한다.** 10-28 에 이 설정이 꺼져 있어서(`anonymous_provider_disabled`)
        앱 전체가 말없이 죽어 있었다 — 삼키면 다음에도 못 찾는다. */

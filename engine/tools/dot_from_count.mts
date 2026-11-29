@@ -40,3 +40,17 @@ for (const u of recent) {
 }
 console.log(`최근 ${days}일 새 계정 ${recent.length}명 (전체 ${users.length}명) — 꼬리표별 [온 사람 · 대화까지 간 사람]`);
 for (const [k, g] of [...groups].sort((a, b) => b[1].n - a[1].n)) console.log(`  ${k.padEnd(12)} ${String(g.n).padStart(4)}명 · 대화 ${g.talked}명`);
+
+// 11-30: 누가 열었나(ua_kind)·들어온 화면(entry) 별로도 — 11-30 배포 전 계정엔 칸이 없어 "(안 적힘)" 이다(0 이 아니라 못 봄).
+for (const [칸, 이름] of [["ua_kind", "누가 열었나"], ["entry", "들어온 화면"]] as const) {
+  const g2 = new Map<string, { n: number; talked: number }>();
+  for (const u of recent) {
+    if (u.user_metadata?.came_from === "selftest") continue;
+    const k = String(u.user_metadata?.[칸] ?? "(안 적힘)");
+    const g = g2.get(k) ?? { n: 0, talked: 0 };
+    g.n++; if (talked.has(u.id)) g.talked++;
+    g2.set(k, g);
+  }
+  console.log(`\n${이름}별 [온 사람 · 대화까지 간 사람]`);
+  for (const [k, g] of [...g2].sort((a, b) => b[1].n - a[1].n).slice(0, 12)) console.log(`  ${k.padEnd(14)} ${String(g.n).padStart(4)}명 · 대화 ${g.talked}명`);
+}

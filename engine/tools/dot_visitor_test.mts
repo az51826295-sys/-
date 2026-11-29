@@ -1,0 +1,20 @@
+/** visitorKind 시험 (11-30) — 모델 0 · DB 0.  npx tsx engine/tools/dot_visitor_test.mts */
+import { visitorKind, entryPath } from "../../src/lib/dot/visitor";
+let ok = 0, bad = 0;
+const t = (ua: string, want: string) => { const got = visitorKind(ua); got === want ? ok++ : bad++; console.log(`${got === want ? "✅" : "❌"} ${want.padEnd(9)} ← ${got} | ${ua.slice(0, 70)}`); };
+t("facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)", "bot");
+t("meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)", "bot");
+t("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "bot");
+t("Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "bot");
+t("Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "bot");
+t("TelegramBot (like TwitterBot)", "bot");
+t("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/124.0 Safari/537.36", "headless");
+t("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Barcelona 330.0.0.0", "threads");
+t("Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0 Mobile Safari/537.36 Instagram 330.0.0.0 Android", "instagram");
+t("Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36;KAKAOTALK 10.6.0", "kakao");
+t("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1", "mobile");
+t("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36", "mobile");
+t("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "desktop");
+t("", "unknown");
+const e = entryPath("https://dugeundot.com/dot/goblin?from=th-goblin"); e === "/dot/goblin" ? ok++ : bad++; console.log(`${e === "/dot/goblin" ? "✅" : "❌"} 경로 ${e}`);
+console.log(`\n${ok}/${ok + bad} 통과`); process.exit(bad ? 1 : 0);
