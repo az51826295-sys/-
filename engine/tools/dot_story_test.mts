@@ -21,6 +21,8 @@ t("1장 뒤 19점이면 안 연다", chapterToTell("goblin", 1, 19) === null);
 t("1장 뒤 20점이면 2장", chapterToTell("goblin", 1, 20)?.n === 2);
 t("한 턴에 한 장만(0장인데 500점이어도 1장)", chapterToTell("goblin", 0, 500)?.n === 1);
 t("끝난 이야기는 더 없다", chapterToTell("goblin", 5, 9999) === null);
+t("마왕도 첫 대화에 1장", chapterToTell("maou", 0, 6)?.n === 1);
+t("마왕 3장은 이름 부탁", awaitingName("maou", 3, null));
 t("이야기 없는 캐릭터(유나)는 null", chapterToTell("yuna", 0, 50) === null);
 t("유나는 프롬프트 칸도 비어 있다", storyBlock("yuna", null, 0, null) === "");
 
