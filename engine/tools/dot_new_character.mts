@@ -53,6 +53,15 @@ const spec = JSON.parse(readFileSync(specPath, "utf8")) as {
   slug: string; name: string; tagline: string; look: string; persona: string; speech: string; greeting: string;
   chips?: string[]; formal_start?: boolean; default_emotion?: string; voice_ladder?: string;
 };
+/**
+ * **보라 계열 옷·몸은 막는다** (11-30 드래곤). 시트 배경이 마젠타(#FF00FF)라 배경 지우기가 연보라 후드티를
+ * 배경으로 읽고 **몸통을 통째로 지웠다.** 자 7개는 전부 통과했다(빈 칸·같은 사람·테두리 어느 것도 "몸통이 없다" 를 안 본다).
+ * 머리 장식 정도의 작은 보라는 괜찮지만 넓은 면(옷·피부)은 안 된다 — 그림값을 쓰기 전에 멈춘다.
+ */
+if (/\b(purple|lavender|violet|magenta|lilac|mauve|plum|orchid)\b/i.test(spec.look) && !args.includes("--allow-purple")) {
+  console.error(`생김새에 보라 계열이 있다: "${spec.look}"\n  배경(마젠타)과 같이 지워진다(11-30 드래곤 몸통). 다른 색으로 바꾸거나, 아주 작은 장식이면 --allow-purple`);
+  process.exit(1);
+}
 /** **그림값을 쓰기 전에** 칸을 본다 — 윗주석의 까닭. 짐작해 메우지 않고 멈춘다. */
 {
   const { VOICE_LADDERS } = await import("../../src/lib/dot/bond");
