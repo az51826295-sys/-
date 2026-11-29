@@ -70,8 +70,8 @@ try {
     }
     await sleep(800);
   }
-  // 떠 있는 안내(출석 판 등)가 있으면 닫는다
-  await 안내닫기();
+  // 떠 있는 안내(출석 판 등)가 있으면 닫는다 — 안내는 답 뒤에 늦게 뜰 때가 있어 기다렸다 한 번 더
+  await 안내닫기(); await sleep(2000); await 안내닫기();
   await page.keyboard.press("Escape").catch(() => {});
   await sleep(500);
   await page.screenshot({ path: out });
