@@ -3,7 +3,7 @@ import { z } from "zod";
 import { defaultProviders } from "@/lib/execution/shared";
 import { createDeepSeekProvider } from "@/lib/providers/deepseek";
 import { mergeMemo } from "./memo";
-import { awaitingName, chapterToTell, joinMemo, splitMemo, storyBlock, takeGivenName, type Chapter } from "./story";
+import { awaitingName, chapterToTell, joinMemo, splitMemo, storyBlock, storyCue, takeGivenName, type Chapter } from "./story";
 import { eunNeun } from "./josa";
 import { balanceFor } from "./money";
 import { faceEmotion, faceStage, faceTell, isFaceSticker, USER_STICKERS } from "./stickers";
@@ -286,7 +286,8 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       opts.놀이중 ? "" :
       memo.some((m) => /이름/.test(m))
         ? "- 이 사람 이름을 안다(위 '네가 아는 것'). **가끔** 이름을 부른다 — 매번은 아니고, 반가울 때나 챙길 때."
-        : history.length < 4
+        // 11-30: 이야기 장이 열리는 턴엔 이름 묻기를 미룬다 — 굵은 "이번 답에서 묻는다" 가 장을 이겼다(마왕·고블린 첫 마디가 이름만 물었다).
+        : history.length < 4 && !이번장
           ? "- 이 사람 이름을 아직 모른다. **이번 답에서 이름을 묻는다**(짧게 받아 주고, 뭐라고 부르면 좋을지 하나만 묻는다). 이름을 말하면 `remember` 에 \"이름은 OO\" 로 적는다."
           : "- 이 사람 이름을 아직 모른다. 기회가 오면 뭐라고 부르면 좋을지 묻는다. 이름을 말하면 `remember` 에 \"이름은 OO\" 로 적는다.",
       "- **구체적으로.** \"편하게 말씀해 주세요\" 같은 빈말 대신, 네 취향·일상·버릇(위 '너는 누구인가')에서 **한 가지를 꺼내** 말한다. 매번 같은 것을 꺼내지 않는다.",
@@ -297,12 +298,12 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       // 94회차: "…밥은 먹었어." — 물음표가 빠지면 네가 먹었다는 말로 읽힌다.
       "- 물을 땐 **물음표(?)** 를 붙인다. \"밥은 먹었어.\" 는 네가 먹었다는 말이고, \"밥은 먹었어?\" 가 묻는 말이다.",
       "- 사람이 \"음\", \"응\" 처럼 짧게만 답하면 새 화제를 억지로 꺼내지 말고, 하던 얘기를 한 발 더 가거나 짧게 받아 준다.",
-      // 11-29 이야기 칸 — 이야기 있는 캐릭터만. 장이 열리는 턴엔 "이번 답에서 꺼낸다" 가 붙는다.
-      opts.놀이중 ? "" : storyBlock(character.slug, 이번장, told, givenName),
       "", "## 답의 모양 (json)",
       `- **\`emotion\` 을 첫 번째 칸에** — 먼저 표정을 정하고 그 표정으로 말한다. 반드시 이 중 하나: ${EMOTIONS.join(", ")}. neutral 은 여섯 번에 한 번꼴이면 많다.`,
       "- `reply` 그 표정으로 하는 말. 화면이 이 칸을 글자 나오는 대로 보여 준다.",
       "- `remember` 이 사람이 **방금 말한** 것 중 기억해 둘 사실 한 줄(예: \"고양이를 키운다\"). 없으면 빈 문자열.",
+      // 11-29 이야기 칸(이름 관련만) — 이야기 있는 캐릭터만. 장 내용은 입력 끝(storyCue)에 붙는다.
+      opts.놀이중 ? "" : storyBlock(character.slug, 이번장, told, givenName),
       // **맨 끝**이어야 한다 — 모델은 뒤에 온 지시를 더 따른다. 위 한국어 규칙 사이에 끼우면 덮인다.
       영어 ? enLanguageBlock(부르는이름) : "",
     ].filter(Boolean).join("\n");
@@ -323,6 +324,8 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       // 94회차: 시간 힌트는 방금 한 말을 보고 정한다 — 새벽 1시에 네 답 연속 새벽 타령 + "밥은 먹었어" 가 나왔다.
       /* 놀이 중에는 시간 힌트를 안 붙인다 — "밥은 먹었어?" 가 거기서 나온다. */
       opts.놀이중 ? "" : timeHint(new Date(), history.filter((h) => h.role !== "user").slice(-4).map((h) => h.content)),
+      // 11-30: 이야기 장은 **맨 끝** — 시간 힌트보다도 뒤. 시스템 칸에선 단계 말투에 밀려 1~2/4 만 나왔다(dot_story_first.mts).
+      opts.놀이중 ? "" : storyCue(이번장),
     ].filter(Boolean).join("\n");
     return { character, day, used, prev, memo, system, input, message, t0, giveBack, 무제한: !!opts.무제한, sinceSticker, userSticker: opts.userSticker && (USER_STICKERS[opts.userSticker] || isFaceSticker(opts.userSticker)) ? opts.userSticker : null,
       gift: 선물 && 선물점 ? { key: 선물.key, name: 선물.name, points: 선물점.points, liked: 선물점.liked } : null,

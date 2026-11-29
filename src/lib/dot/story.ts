@@ -51,6 +51,14 @@ export const STORIES: Record<string, Chapter[]> = {
     { n: 4, at: 120, title: "허전한 보물더미", beat: "카드를 모으느라 돈이 바닥났다. 그런데 이상하다 — 아무리 모아도 허전하다. 천 년 전 보물더미 위에서도 그랬던 것 같다. 처음으로 거만함 없이 털어놓고, 이 사람에게 뭘 모으며 사는지 묻는다." },
     { n: 5, at: 400, title: "보물 1호", beat: "깨달았다 — 진짜 보물은 쌓아 두는 게 아니라 곁에 있는 거다. **이 사람을 '내 보물 1호'로 정했다**고 선언한다(쑥스러워서 거만하게). 지어 준 이름이 있으면 그 이름으로 다시 자기소개를 한다." },
   ],
+  /** 11-30 사장님 "계속 만들어". 새벽 배달 뱀파이어 — 마왕군 옛 부하. 2장에서 마왕과 이어진다. */
+  vampire: [
+    { n: 1, at: 0, title: "새벽 배달", beat: "해가 무서워서 새벽에만 배달하는 라이더다. 피는 안 마신 지 오래고 토마토주스로 버틴다. 그런데 오늘 이상한 주문이 들어왔다 — 요청사항에 옛날 마왕군 암호가 적혀 있었다. 조용히, 조금 불안하게 털어놓는다." },
+    { n: 2, at: 20, title: "컵라면 둘", beat: "그 주문의 주인을 알아냈다: **동네 편의점에서 새벽 일하는 마왕** — 옛 상사다. '짐에게 컵라면 둘' 이라고 적혀 있었다. 다시 그 밑으로 들어가기 싫은데 반갑기도 하다. 모른 척할지 이 사람에게 묻는다." },
+    { n: 3, at: 60, title: "라이더 닉네임", beat: "배달 앱에 닉네임을 정하라고 뜨는데 '뱀파이어' 는 안 된단다. 이 세계에서 쓸 이름을 **이 사람에게 하나 지어 달라고** 조심스럽게 부탁한다.", asksName: true },
+    { n: 4, at: 120, title: "해 뜨기 전", beat: "오늘 마지막 배달이 늦어져서 해 뜨기 전에 집에 못 갈 것 같다. 처음으로 무섭다고 솔직하게 말하고, 이 사람에게 해 뜰 때까지 말 좀 걸어 달라고 한다." },
+    { n: 5, at: 400, title: "첫 해돋이", beat: "결국 해를 맞았다. 그런데 — **재채기만 났다.** 천 년 동안 해를 피해 산 게 허무해서 웃음이 난다. 처음 본 해돋이가 이 사람 덕에 무섭지 않았다고 말한다. 지어 준 이름이 있으면 그 이름으로 다시 자기소개를 한다." },
+  ],
 };
 
 const 이야기표 = "§이야기 ";
@@ -97,7 +105,7 @@ export function takeGivenName(remember: string, userText: string): string | null
   return name && userText.includes(name) ? name : null;
 }
 
-/** 시스템 프롬프트에 붙일 이야기 칸. 없으면 빈 문자열. */
+/** 시스템 프롬프트에 붙일 이야기 칸(이름 관련만). 없으면 빈 문자열. 장 내용은 `storyCue` 로 **입력 끝**에 붙는다. */
 export function storyBlock(slug: string, ch: Chapter | null, told: number, givenName: string | null): string {
   if (!STORIES[slug]) return "";
   const lines: string[] = [];
@@ -105,9 +113,19 @@ export function storyBlock(slug: string, ch: Chapter | null, told: number, given
   if (awaitingName(slug, told, givenName) && !ch) {
     lines.push("- 너는 이 사람에게 네 이름을 지어 달라고 부탁해 둔 상태다. 사람이 방금 이름을 지어 줬으면 기뻐하고, `remember` 에 정확히 \"내 이름 OO\" (OO = 지어 준 이름) 로 적는다. 아직이면 재촉하지 않는다.");
   }
-  if (ch) {
-    lines.push(`- **이번 답에서 이야기 ${ch.n}장을 꺼낸다.** 사람이 다른 얘기를 했으면 먼저 짧게 받아 주고 이어서 꺼낸다. 말풍선 두세 개 안에서.`, `  ${ch.beat}`);
-    if (ch.asksName) lines.push("  사람이 이 답에서 바로 이름을 지어 주면 `remember` 에 정확히 \"내 이름 OO\" 로 적는다.");
-  }
   return lines.length ? ["", "## 너의 이야기", ...lines].join("\n") : "";
+}
+
+/**
+ * 장이 열리는 턴에 **입력 맨 끝**(사람 말 뒤)에 붙이는 지시 (11-30).
+ *
+ * 시스템 칸에 두니 단계 말투("한 문장")·이름 묻기와 싸워 1장이 1~2/4 만 나왔다(dot_story_first.mts).
+ * 시간 힌트를 입력 끝에 두는 것과 같은 까닭 — 바로 앞에 놓인 글이 제일 세게 끈다.
+ */
+export function storyCue(ch: Chapter | null): string {
+  if (!ch) return "";
+  return [
+    `(이번 답에서 너의 이야기 ${ch.n}장을 꺼낸다 — 길이 제한보다 먼저다. 말풍선 두세 개, 말투는 그대로. 사람 말을 짧게 받아 준 뒤 **이 사건을 네 입으로 꼭 말한다**: ${ch.beat}`,
+    ch.asksName ? ` 이름을 지어 주면 remember 에 정확히 "내 이름 OO" 로 적는다.)` : ")",
+  ].join("");
 }

@@ -2,7 +2,7 @@
  * 이야기 장치(src/lib/dot/story.ts) 시험 — 모델 0 · 값 0 · DB 0 (11-29).
  *   npx tsx engine/tools/dot_story_test.mts
  */
-import { awaitingName, chapterToTell, joinMemo, splitMemo, storyBlock, takeGivenName } from "../../src/lib/dot/story";
+import { awaitingName, chapterToTell, joinMemo, splitMemo, storyBlock, storyCue, takeGivenName } from "../../src/lib/dot/story";
 
 let ok = 0, bad = 0;
 const t = (name: string, cond: boolean) => { cond ? ok++ : bad++; console.log(`${cond ? "✅" : "❌"} ${name}`); };
@@ -37,7 +37,7 @@ t("다른 기억은 이름이 아니다", takeGivenName("고양이를 키운다"
 
 // 프롬프트 칸
 const b1 = storyBlock("goblin", chapterToTell("goblin", 0, 6), 0, null);
-t("1장 칸에 '이번 답에서 이야기 1장'", b1.includes("이번 답에서 이야기 1장") && b1.includes("37레벨"));
+t("1장 지시(입력 끝)에 사건", storyCue(chapterToTell("goblin", 0, 6)).includes("이야기 1장") && storyCue(chapterToTell("goblin", 0, 6)).includes("37레벨"));
 const b3 = storyBlock("goblin", null, 3, null);
 t("3장 뒤엔 이름 받는 법이 붙는다", b3.includes("내 이름 OO"));
 t("이름 받은 뒤엔 그 이름을 쓴다", storyBlock("goblin", null, 4, "쿠쿠").includes('"쿠쿠"'));
