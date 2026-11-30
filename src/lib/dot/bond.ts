@@ -150,9 +150,12 @@ export function giftPoints(gift: Gift, persona: string): { points: number; liked
  * 09-30: 안 온 날만큼 **먼저 깎고**(decayFor), 선물이면 **얹는다**. 이유는 전부 reasons 에 남긴다 —
  * 화면이 "3일 만이에요 −5" 를 보여 줘야 사람이 왜 줄었는지 안다. 말없이 줄면 고장으로 읽힌다.
  */
-export function applyTurn(prev: BondState, today: string, userText: string, gift?: { name: string; points: number; liked: boolean } | null): BondGain {
+export function applyTurn(prev: BondState, today: string, userText: string, gift?: { name: string; points: number; liked: boolean } | null,
+  /** 11-30 친밀도 판별(bondJudge.ts) — 주면 "말 한 번 +1, 길면 +1" 대신 이 점수를 쓴다. 안 주면 옛 셈(미리 보기용). */
+  chat?: { delta: number; reason?: string } | null): BondGain {
   const reasons: string[] = [];
-  let gained = 1;
+  let gained = chat ? chat.delta : 1;
+  if (chat?.reason) reasons.push(chat.reason);
   const 멀어짐 = prev.lastTalkedOn !== today ? decayFor(prev.lastTalkedOn, today) : { lost: 0, daysAway: 0 };
   if (멀어짐.lost > 0) reasons.push(`${멀어짐.daysAway}일 만이에요 −${멀어짐.lost}`);
   if (gift) reasons.push(`${gift.name} 선물${gift.liked ? "(좋아하는 거!)" : ""} +${gift.points}`);
@@ -172,7 +175,7 @@ export function applyTurn(prev: BondState, today: string, userText: string, gift
   }
 
   // 성의. 한 글자짜리 "ㅇㅇ" 로도 친밀도가 오르면 숫자가 아무 뜻이 없어진다.
-  if (userText.trim().length >= 15) {
+  if (!chat && userText.trim().length >= 15) {
     gained += 1;
     reasons.push("길게 말해 줌 +1");
   }
@@ -180,7 +183,7 @@ export function applyTurn(prev: BondState, today: string, userText: string, gift
   if (gift) gained += gift.points;
   // 깎는 것은 **얹기 전에** 0 밑으로 안 가게 — 멀어진 뒤에 오늘 온 만큼은 온전히 받는다.
   const 남은 = Math.max(0, prev.points - 멀어짐.lost);
-  const points = 남은 + gained;
+  const points = Math.max(0, 남은 + gained);   // 11-30: 판별이 깎을 수 있어 0 밑을 막는다
   const stage = stageFor(points);
   if (stage > prev.stage) reasons.push(`${stage}단계가 됐어요`);
   // 내려간 것도 말한다. 하트가 말없이 한 칸 줄면 사람은 고장인 줄 안다.

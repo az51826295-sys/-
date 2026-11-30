@@ -26,6 +26,7 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { shapeRule, tidyReply } from "./bubbles";
 import { askedNameBefore, feelingCue, noNameAgainCue } from "./first";
+import { BOND_RULE, chatPoints, machineGate, toVerdict } from "./bondJudge";
 import { UNLIMITED_DAILY_CAP, unlimitedActive, unlimitedJustLapsed } from "./unlimited";
 import { readUnlimitedUntil, syncUnlimited } from "./polar";
 import { enLanguageBlock, enName, enStageVoice } from "./enVoice";
@@ -77,6 +78,8 @@ export const answer = z.object({
   emotion: z.string(),
   /** 사용자가 방금 말한 것 중 **기억해 둘 사실** 한 줄. 없으면 "". 지어낸 기억은 관계를 깬다. */
   remember: z.string(),
+  /** 11-30 친밀도 판별 — up / keep / down(bondJudge.ts). 같은 호출이 같이 낸다(따로 부르면 한 턴 약 1원 더). 없거나 이상하면 keep. */
+  bond: z.string().optional(),
 });
 type Answer = z.infer<typeof answer>;
 
@@ -111,6 +114,8 @@ export type Prepared = {
   story: Chapter | null;
   told: number;
   givenName: string | null;
+  /** 11-30 친밀도 판별의 기계 거름에 쓰는 사람의 최근 말(오래된 것부터). */
+  recentUser: string[];
 };
 
 export type TurnOpts = {
@@ -327,6 +332,8 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
       `- **\`emotion\` 을 첫 번째 칸에** — 먼저 표정을 정하고 그 표정으로 말한다. 반드시 이 중 하나: ${EMOTIONS.join(", ")}. neutral 은 여섯 번에 한 번꼴이면 많다.`,
       "- `reply` 그 표정으로 하는 말. 화면이 이 칸을 글자 나오는 대로 보여 준다.",
       "- `remember` 이 사람이 **방금 말한** 것 중 기억해 둘 사실 한 줄(예: \"고양이를 키운다\"). 없으면 빈 문자열.",
+      // 11-30 친밀도 판별 — 같은 호출이 같이 낸다(bondJudge.ts). 놀이 중엔 안 붙인다(말이 아니라 판이다).
+      opts.놀이중 ? "" : BOND_RULE,
       // 11-29 이야기 칸(이름 관련만) — 이야기 있는 캐릭터만. 장 내용은 입력 끝(storyCue)에 붙는다.
       opts.놀이중 ? "" : storyBlock(character.slug, 이번장, told, givenName),
       // **맨 끝**이어야 한다 — 모델은 뒤에 온 지시를 더 따른다. 위 한국어 규칙 사이에 끼우면 덮인다.
@@ -357,7 +364,7 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
     ].filter(Boolean).join("\n");
     return { character, day, used, prev, memo, system, input, message, t0, giveBack, 무제한: !!opts.무제한, sinceSticker, userSticker: opts.userSticker && (USER_STICKERS[opts.userSticker] || isFaceSticker(opts.userSticker)) ? opts.userSticker : null,
       gift: 선물 && 선물점 ? { key: 선물.key, name: 선물.name, points: 선물점.points, liked: 선물점.liked } : null,
-      story: 이번장, told, givenName };
+      story: 이번장, told, givenName, recentUser: history.filter((h) => h.role === "user").map((h) => h.content).slice(-5) };
   } catch (e) {
     await giveBack();
     return { ok: false, reason: "failed", message: e instanceof Error ? e.message : String(e) };
@@ -376,7 +383,12 @@ export async function finishTurn(
   // 67회차: 시큰둥이 기본인 인물(린)은 모델이 neutral 을 자주 낸다(15턴 중 8). 그 인물의 "무표정" 은
   // 무표정 그림이 아니라 시큰둥 그림이다 — 인물별 기본 표정으로 바꿔 보여 준다(글은 안 건드린다).
   if (emotion === "neutral" && p.character.default_emotion && p.character.default_emotion !== "neutral") emotion = toEmotion(p.character.default_emotion);
-  const gain = applyTurn(p.prev, p.day, p.message, p.gift);
+  /* 11-30 친밀도 판별: 기계가 먼저(같은 말·뜻 없는 짧은 말은 0), 남은 것은 모델의 bond 칸. 선물 턴은 선물 점수가 따로 있어 판별 안 함.
+     놀이 중·스티커 턴도 판별 없이 옛 셈 그대로(말이 아니다). */
+  const 판별 = p.gift || p.userSticker ? null
+    : chatPoints(toVerdict(said.bond), machineGate(p.message, p.recentUser), p.used);
+  if (said.bond && toVerdict(said.bond) !== "keep") console.log(`[dot] 친밀도 판별 ${said.bond} → ${판별?.delta ?? "-"}`);
+  const gain = applyTurn(p.prev, p.day, p.message, p.gift, 판별);
   // 11-29: 장이 열렸으면 친밀도 알림 자리에 같이 뜬다 — 사람이 "이야기가 있구나" 를 안다.
   if (p.story) gain.reasons.push(`${p.character.name}의 이야기 ${p.story.n}장 · ${p.story.title}`);
   // 기억은 **문을 거친다**(memo.ts): 방금 말에 없는 낱말로 된 것은 버리고, 같은 얘기는 갈아 끼운다.
@@ -478,7 +490,7 @@ export async function streamDotTurn(
       response_format: { type: "json_object" as const },
       thinking: { type: "disabled" },
       messages: [
-        { role: "system", content: p.system + `\n\n---\n답은 **오직 JSON 하나**로 낸다. 키 순서는 emotion, reply, remember. 이 JSON Schema 를 그대로 따른다 (dot_reply):\n` + JSON.stringify(z.toJSONSchema(answer)) },
+        { role: "system", content: p.system + `\n\n---\n답은 **오직 JSON 하나**로 낸다. 키 순서는 emotion, reply, remember, bond. 이 JSON Schema 를 그대로 따른다 (dot_reply):\n` + JSON.stringify(z.toJSONSchema(answer)) },
         { role: "user", content: p.input },
       ],
     } satisfies Record<string, unknown>;
