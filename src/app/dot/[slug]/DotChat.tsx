@@ -335,6 +335,11 @@ export default function DotChat({
    */
   const 놀이 = findLive(lines.map((l) => ({ role: l.role, content: l.content })));
   const [놀이판열림, set놀이판열림] = useState(false);
+  /* 11-30 게임 알림을 닫았나 — 캐릭터 방마다 이 기기에만(로그인과 상관없는 편의값). 저장이 막힌 브라우저면 매번 뜬다. */
+  const 알림키 = `dot_gamehint_${who?.id ?? ""}`;
+  const [게임알림닫힘, set게임알림닫힘] = useState(true);
+  useEffect(() => { try { set게임알림닫힘(localStorage.getItem(알림키) === "1"); } catch { set게임알림닫힘(false); } }, [알림키]);
+  const 게임알림닫기 = () => { set게임알림닫힘(true); try { localStorage.setItem(알림키, "1"); } catch { /* 저장 막힘 */ } };
 
   /**
    * **타로도 같은 서랍에** (11-10 사장님 "그 게임에 타로도 올려").
@@ -692,6 +697,17 @@ export default function DotChat({
             <img src={replyTo.image} alt="" />
             <div className="kk-quote-text"><b>{who.name}의 게시물을 보고</b><span>{replyTo.caption}</span></div>
             <button onClick={() => setReplyTo(null)} aria-label="답장 취소">×</button>
+          </div>
+        )}
+        {/* 11-30 사장님 "채팅에서 게임 하도록 만들었는데 아무도 안 씀 · 존재를 모를 수 있음" — 이 방에서 세 마디 넘게 했고
+            놀이를 한 번도 안 했으면 한 번 알려 준다. 누르면 놀이판이 열리고, ×로 닫으면 이 캐릭터 방에선 다시 안 뜬다. 돈 0. */}
+        {mounted && signedIn && !놀이 && !놀이판열림 && !게임알림닫힘
+          && lines.filter((l) => l.role === "user").length >= 3 && !lines.some((l) => parseGameHead(l.content)) && (
+          <div className="kk-gamehint">
+            <button className="kk-gamehint-go" onClick={() => { set놀이판열림(true); 게임알림닫기(); }}>
+              {lang === "en" ? `🎮 You can play games with ${who.name} too — word chain, 20 questions…` : `🎮 ${who.name}랑 게임도 할 수 있어요 · 끝말잇기, 스무고개…`}
+            </button>
+            <button className="kk-gamehint-x" onClick={게임알림닫기} aria-label={lang === "en" ? "Close" : "닫기"}>×</button>
           </div>
         )}
         {놀이판열림 && !놀이 && (
@@ -1425,6 +1441,10 @@ const CSS = `
 .kk-foot-ad:active { background:rgba(0,0,0,.05); }
 .kk-foot-ad:disabled { opacity:.6; cursor:default; }
 .kk-foot-buy { text-align:center; text-decoration:none; box-sizing:border-box; }
+.kk-gamehint { display:flex; align-items:stretch; gap:6px; margin:0 10px 8px; }
+.kk-gamehint-go { flex:1; min-height:44px; padding:10px 12px; background:#f1edff; color:#3d2f8f; border:1px solid #d9d0ff; border-radius:12px;
+  font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+.kk-gamehint-x { min-width:44px; min-height:44px; background:transparent; border:0; color:#8a8f98; font-size:18px; cursor:pointer; }
 
 .kk-toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:rgba(20,24,30,.92); color:#fff; padding:10px 16px; font-size:13px; border-radius:999px;
   box-shadow:0 6px 20px rgba(0,0,0,.25); }
