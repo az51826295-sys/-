@@ -184,7 +184,28 @@
    "product": "dot",
    "tag": "th-goblin",
    "head": "37레벨 고블린 출시함",
-   "note": "채팅 화면 사진 + 링크 /dot/goblin?from=th-goblin (사진 없던 DgVI0GNEyqh 는 사장님 OK 로 지우고 다시 올림)"
+   "note": "채팅 화면 사진 + 링크 /dot/goblin?from=th-goblin (사진 없던 DgVI0GNEyqh 는 사장님 OK 로 지우고 다시 올림)",
+   "outcome": {
+    "at": "2026-11-30T01:35:57.327Z",
+    "ageHours": 10,
+    "ripe": true,
+    "labeled": {
+     "came": 0,
+     "talked": 0,
+     "past3": 0,
+     "paid": 0
+    },
+    "unlabeled": {
+     "came": 0,
+     "talked": 0,
+     "past3": 0,
+     "paid": 0
+    },
+    "botsSkipped": 4,
+    "previews": 4,
+    "kinds": {}
+   },
+   "postedAt": "2026-11-30T00:20:20+09:00"
   },
   {
    "id": "DgVNvjhk-Gd",
@@ -193,7 +214,28 @@
    "product": "dot",
    "tag": "th-maou,th-dragon,th-vampire",
    "head": "고블린 다음 타자 셋 출시함",
-   "note": "마왕·드래곤·뱀파이어 채팅 화면 3장 + 링크 3개"
+   "note": "마왕·드래곤·뱀파이어 채팅 화면 3장 + 링크 3개",
+   "outcome": {
+    "at": "2026-11-30T01:35:57.331Z",
+    "ageHours": 10,
+    "ripe": true,
+    "labeled": {
+     "came": 0,
+     "talked": 0,
+     "past3": 0,
+     "paid": 0
+    },
+    "unlabeled": {
+     "came": 0,
+     "talked": 0,
+     "past3": 0,
+     "paid": 0
+    },
+    "botsSkipped": 7,
+    "previews": 7,
+    "kinds": {}
+   },
+   "postedAt": "2026-11-30T01:03:25+09:00"
   },
   {
    "id": "DgWFR9nEwkQ",
@@ -202,7 +244,28 @@
    "product": "dot",
    "tag": "th-name3",
    "head": "고블린이 나한테 이름 지어 달래 ㅋㅋ",
-   "by": "로키 판단(haiku 초안, df042049)"
+   "by": "로키 판단(haiku 초안, df042049)",
+   "postedAt": "2026-11-30T09:08:00+09:00",
+   "outcome": {
+    "at": "2026-11-30T01:35:57.331Z",
+    "ageHours": 1,
+    "ripe": true,
+    "labeled": {
+     "came": 0,
+     "talked": 0,
+     "past3": 0,
+     "paid": 0
+    },
+    "unlabeled": {
+     "came": 0,
+     "talked": 0,
+     "past3": 0,
+     "paid": 0
+    },
+    "botsSkipped": 1,
+    "previews": 1,
+    "kinds": {}
+   }
   }
  ]
 }
