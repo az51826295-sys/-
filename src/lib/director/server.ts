@@ -13,7 +13,7 @@ import { randomBytes } from "node:crypto";
 import { createInterface } from "node:readline";
 import type { AIProvider } from "../providers/types";
 import { gate, usedThisMonth, type LicenseConfig } from "./license";
-import { decide, scorecard, tally, roundsOf, EFFORTS, escalate, checkGate, normalizeEntry, type Seat, type LedgerEntry } from "./index";
+import { decide, scorecard, tally, roundsOf, EFFORTS, escalate, checkGate, normalizeEntry, outcomeLines, type Seat, type LedgerEntry } from "./index";
 
 type Row = LedgerEntry & { id: string };
 type Meter = (u: { model: string; inputTokens: number; outputTokens: number }) => number;
@@ -125,6 +125,17 @@ const TOOLS = [
     }, required: ["id"] },
   },
   {
+    name: "director_outcome",
+    description: "Attach a real-world result to a past decision, measured after the work (e.g. 48 hours later): visitors, sign-ups, sales, people who replied. " +
+      "pass/fail only says the output passed its checks; this says whether it did its job. Later director_decide calls for the same kind show these results, so the next brief can learn from them.",
+    inputSchema: { type: "object", properties: {
+      id: { type: "string" },
+      metric: { type: "string", description: "What was counted, one word (e.g. visitors, talked, sales)" },
+      value: { type: "number" },
+      note: { type: "string", description: "Short detail (optional)" },
+    }, required: ["id", "metric", "value"] },
+  },
+  {
     name: "director_scorecard",
     description: "Scorecard: how accurate the decisions were (Brier), what judging cost and its share, runs decided straight from the ledger, money saved vs. your usual AI (estimate), and results per AI × kind.",
     inputSchema: { type: "object", properties: {
@@ -170,6 +181,7 @@ async function 부르기(name: string, a: Record<string, unknown>) {
       d.risk ? `If wrong: ${d.risk}` : "",
       d.guard ? `Guard: ${d.guard}` : "",
       종류알림(rows, kind),
+      outcomeLines(rows, kind) ? `\nReal-world results for "${kind}" so far (use them when writing the brief):\n${outcomeLines(rows, kind)}` : "",
       "", `When done, record the result with director_record (id ${id}).`,
     ].filter(Boolean).join("\n"));
   }
@@ -216,6 +228,15 @@ async function 부르기(name: string, a: Record<string, unknown>) {
     쓰기(장부파일, rows);
     return 글([`Escalate (id ${r.id}).`, g.why, "", `Redo as id ${nid}`, 줄AI(up), "",
       `Record both: id ${r.id} with what the first result turned out to be (if you check it), and id ${nid} with director_record.`].join("\n"));
+  }
+  if (name === "director_outcome") {
+    const rows = 장부(), r = rows.find((x) => x.id === String(a.id));
+    if (!r) throw new Error(`id ${a.id} is not in the ledger`);
+    const metric = String(a.metric ?? "").trim(), value = Number(a.value);
+    if (!metric || !Number.isFinite(value)) throw new Error("metric and a numeric value are required");
+    r.outcome = { metric, value, at: new Date().toISOString(), ...(a.note ? { note: String(a.note).slice(0, 200) } : {}) };
+    쓰기(장부파일, rows);
+    return 글(`Outcome recorded: ${r.kind} → ${r.seat} · ${metric} = ${value}${r.passed === undefined ? " (pass/fail not recorded yet)" : ""}`);
   }
   if (name === "director_scorecard") {
     const seats = 자리(), rows = 장부();

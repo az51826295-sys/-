@@ -4,6 +4,7 @@
  *
  *   npx tsx engine/tools/director_cli.mts decide "<일>" <종류>
  *   npx tsx engine/tools/director_cli.mts record <id> pass|fail [outTokens=N] [usd=N] [sec=N] [met=N total=N] [seat=X]
+ *   npx tsx engine/tools/director_cli.mts outcome <id> <metric> <value> [note]
  *   npx tsx engine/tools/director_cli.mts scorecard [baseline]
  */
 import { spawn } from "node:child_process";
@@ -16,8 +17,9 @@ if (cmd === "decide") { name = "director_decide"; args = { task: rest[0], kind: 
 else if (cmd === "record") {
   name = "director_record"; args = { id: rest[0], passed: rest[1] === "pass" };
   for (const kv of rest.slice(2)) { const [k, v] = kv.split("="); args[k] = k === "seat" ? v : Number(v); }
-} else if (cmd === "scorecard") { name = "director_scorecard"; args = rest[0] ? { baseline: rest[0] } : {}; }
-else { console.error("decide | record | scorecard"); process.exit(2); }
+} else if (cmd === "outcome") { name = "director_outcome"; args = { id: rest[0], metric: rest[1], value: Number(rest[2]), ...(rest[3] ? { note: rest.slice(3).join(" ") } : {}) }; }
+else if (cmd === "scorecard") { name = "director_scorecard"; args = rest[0] ? { baseline: rest[0] } : {}; }
+else { console.error("decide | record | outcome | scorecard"); process.exit(2); }
 
 const 서버 = join(dirname(fileURLToPath(import.meta.url)), "director_mcp.mts");
 const p = spawn(process.execPath, ["--import", "tsx", 서버], { stdio: ["pipe", "pipe", "inherit"] });

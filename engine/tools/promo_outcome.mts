@@ -85,7 +85,10 @@ for (const post of doc.posts) {
 
   const did = decisionId(post.by);
   const row = did ? ledger.find((r) => r.id === did) : undefined;
-  if (row) row.outcome = { post: post.id, tag: post.tag, ...outcome };
+  // 로키 엔진의 outcome 칸 모양(src/lib/director/index.ts LedgerEntry.outcome)에 맞춘다 — 대표 숫자는 "말한 사람".
+  const 합 = (k: "came" | "talked" | "past3" | "paid") => outcome.labeled[k] + outcome.unlabeled[k];
+  if (row) row.outcome = { metric: "talked", value: 합("talked"), at: outcome.at,
+    note: `${post.id} ${post.tag} · came ${합("came")} · past3 ${합("past3")} · paid ${합("paid")} · previews ${outcome.previews} · ${outcome.ageHours}h${ripe ? "" : " (early)"}` };
 
   const L = outcome.labeled, U = outcome.unlabeled;
   console.log(`${post.id} ${post.tag.padEnd(12)} ${Math.round(ageH)}h${ripe ? "" : "(덜 익음)"} · 온 ${L.came}(+가림없음 ${U.came}) · 말함 ${L.talked + U.talked} · 3턴↑ ${L.past3 + U.past3} · 결제 ${L.paid + U.paid} · 봇 뺌 ${outcome.botsSkipped}${row ? ` → 로키 ${did}` : ""}`);

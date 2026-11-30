@@ -58,6 +58,12 @@ export type LedgerEntry = {
   confidence?: number;
   /** 부른 쪽이 돌린 기계 확인(테스트·기계 눈)의 결과. AI 판정 앞에 선다. */
   machine?: "pass" | "fail" | "unsure";
+  /**
+   * **일 바깥의 결과** (11-30). 통과/실패는 "결과물이 확인을 넘었나" 뿐이다 — 홍보 글이 규칙을 다 지켜도 사람이 안 오면
+   * 그 일은 목적을 못 한 것이다. 부른 쪽이 나중에(예: 48시간 뒤) 잰 숫자를 `director_outcome` 으로 붙인다.
+   * 자리 고르기(통과율)는 아직 이 값을 안 쓴다 — 판단자와 부른 쪽이 **읽는** 사실로만 쓴다.
+   */
+  outcome?: { metric: string; value: number; at: string; note?: string };
 };
 
 /** 누가 정했나. 11-22 영어로 바꿨다(손님에게 보이는 값) — 옛 장부의 한국어 값은 `normalizeEntry` 가 옮긴다. */
@@ -133,7 +139,15 @@ export function ledgerFacts(seats: Seat[], ledger: LedgerEntry[], kind: string):
     const 최근 = 끝난.slice(-5).map((e) => `  · ${e.kind} → ${e.seat}/${e.effort}: predicted ${Math.round(e.predictedPass * 100)}% · result ${e.passed ? "pass" : "fail"}${e.score ? ` (${e.score.met}/${e.score.total})` : ""}`);
     rows.push("- recent:\n" + 최근.join("\n"));
   }
+  const 결과 = outcomeLines(ledger, kind);
+  if (결과) rows.push(`\n### Real-world results for "${kind}" (measured after the work, not pass/fail)\n${결과}`);
   return rows.join("\n");
+}
+
+/** 같은 종류에서 바깥 결과가 붙은 판(최근 5개). 없으면 빈 문자열. */
+export function outcomeLines(ledger: LedgerEntry[], kind: string): string {
+  const xs = ledger.filter((e) => e.kind === kind && e.outcome).slice(-5);
+  return xs.map((e) => `  · ${e.seat}/${e.effort} · ${e.passed === undefined ? "not recorded" : e.passed ? "pass" : "fail"} · ${e.outcome!.metric} = ${e.outcome!.value}${e.outcome!.note ? ` (${e.outcome!.note})` : ""} · "${e.task.slice(0, 50)}"`).join("\n");
 }
 
 /**
