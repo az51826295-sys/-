@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import { claimCheckout, claimUnlimitedCheckout, polarOpen, unlimitedPayOpen, POLAR_COOKIE } from "@/lib/dot/polar";
 import { unlimitedOffer } from "@/lib/dot/unlimited";
 import UnlimitedCard from "./UnlimitedCard";
+import InviteButton from "../InviteButton";
 import PayClient from "./PayClient";
 import { langFromCookie } from "@/lib/dot/langServer";
 
@@ -76,6 +77,9 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
           <UnlimitedCard open={unlimitedPayOpen()} onSale={o.onSale} price={o.plan.price} listPrice={o.listPrice} usd={o.plan.usd}
             saleEnds={en ? o.saleEndsLabelEn : o.saleEndsLabel} until={구독까지} trial={체험} lang={en ? "en" : "ko"} />
         ); })()}
+
+        {/* 11-30 친구 초대 — 돈 대신 사람으로 무제한을 버는 길. 로그인 없는 손님도 된다(계정만 있으면). */}
+        <InviteButton lang={en ? "en" : "ko"} />
 
         <PayClient packs={HEART_PACKS} open={{ play: heartBillingOpen(), web: polarOpen() }} lang={en ? "en" : "ko"} />
 

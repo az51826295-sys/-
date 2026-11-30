@@ -15,6 +15,7 @@ import { splitBubbles } from "@/lib/dot/bubbles";
 import { parseReading } from "@/lib/dot/tarotCards";
 import { TarotSpread } from "../TarotSpread";
 import { GAME_LABEL, findLive, parseGameHead, type GameKey } from "@/lib/dot/games";
+import InviteButton from "../InviteButton";
 import { GameBand, GamePicker } from "../GameTray";
 
 /**
@@ -342,6 +343,9 @@ export default function DotChat({
   const 알림키 = `dot_gamehint_${who?.id ?? ""}`;
   const [게임알림닫힘, set게임알림닫힘] = useState(true);
   useEffect(() => { try { set게임알림닫힘(localStorage.getItem(알림키) === "1"); } catch { set게임알림닫힘(false); } }, [알림키]);
+  const [초대알림닫힘, set초대알림닫힘] = useState(true);
+  useEffect(() => { try { set초대알림닫힘(localStorage.getItem("dot_invitehint") === "1"); } catch { set초대알림닫힘(false); } }, []);
+  const 초대알림닫기 = () => { set초대알림닫힘(true); try { localStorage.setItem("dot_invitehint", "1"); } catch { /* 저장 막힘 */ } };
   const 게임알림닫기 = () => { set게임알림닫힘(true); try { localStorage.setItem(알림키, "1"); } catch { /* 저장 막힘 */ } };
 
   /**
@@ -712,6 +716,14 @@ export default function DotChat({
               {lang === "en" ? `🎮 You can play games with ${who.name} too — word chain, 20 questions…` : `🎮 ${who.name}랑 게임도 할 수 있어요 · 끝말잇기, 스무고개…`}
             </button>
             <button className="kk-gamehint-x" onClick={게임알림닫기} aria-label={lang === "en" ? "Close" : "닫기"}>×</button>
+          </div>
+        )}
+        {/* 11-30 친구 초대 — 이 방에서 여덟 마디 넘게 했으면(좋아하는 사람) 한 번. 게임 알림과 겹치지 않게 그게 끝난 뒤. ×면 다시 안 뜸. */}
+        {mounted && signedIn && !놀이 && !놀이판열림 && !초대알림닫힘 && (게임알림닫힘 || lines.some((l) => parseGameHead(l.content)))
+          && lines.filter((l) => l.role === "user").length >= 8 && (
+          <div className="kk-gamehint">
+            <div style={{ flex: 1 }} onClick={초대알림닫기}><InviteButton name={who.name} lang={lang === "en" ? "en" : "ko"} /></div>
+            <button className="kk-gamehint-x" onClick={초대알림닫기} aria-label={lang === "en" ? "Close" : "닫기"}>×</button>
           </div>
         )}
         {놀이판열림 && !놀이 && (

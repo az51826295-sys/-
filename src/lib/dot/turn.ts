@@ -27,6 +27,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { shapeRule, tidyReply } from "./bubbles";
 import { askedNameBefore, feelingCue, noNameAgainCue } from "./first";
 import { BOND_RULE, chatPoints, machineGate, toVerdict } from "./bondJudge";
+import { INVITE_TURN, grantInviteReward } from "./invite";
 import { UNLIMITED_DAILY_CAP, unlimitedActive, unlimitedJustLapsed } from "./unlimited";
 import { readUnlimitedUntil, syncUnlimited } from "./polar";
 import { enLanguageBlock, enName, enStageVoice } from "./enVoice";
@@ -422,6 +423,10 @@ export async function finishTurn(
     db.from("dot_follows").upsert({ user_id: userId, character_id: p.character.id }, { onConflict: "user_id,character_id" }).then(() => {}, () => {}),
     // 회사 원장이 아니라 **사람 한 명이 하루에 얼마를 쓰는가** — 무료 한도가 여기서 나온다.
     db.rpc("dot_add_tokens", { p_user: userId, p_day: p.day, p_in: meta.inputTokens, p_out: meta.outputTokens }).then(() => {}, () => {}),
+    // 11-30 친구 초대: 초대받은 사람이 그날 3턴째를 말하면 보낸 사람에게 무제한 +1일(invite.ts). 하루 한 번만 확인한다.
+    p.used === INVITE_TURN && !p.무제한
+      ? grantInviteReward(db, userId).then((r) => { if (r.startsWith("줌")) console.log(`[dot] 초대 보상 ${r}`); }, () => {})
+      : Promise.resolve(),
   ]);
   const total = Date.now() - p.t0;
   // 35회차: 턴마다 걸린 시간을 **표에** 남긴다(dot_turns). 실패해도 턴은 성공이다 — 기록이 대화를 막으면 안 된다.
