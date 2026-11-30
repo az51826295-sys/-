@@ -61,7 +61,8 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
           <div className="py-title">{en ? "Get hearts" : "하트 사기"}</div>
         </header>
 
-        <div className="py-now"><b>♥</b> {en ? `You have ${hearts} hearts` : `지금 하트 ${hearts}개`}</div>
+        {/* 11-30: 무제한(체험·구독) 중이면 300 은 하루 상한일 뿐이라 숫자 대신 "무제한" 이라고 쓴다. */}
+        <div className="py-now"><b>♥</b> {구독까지 ? (en ? "Unlimited is on" : "지금 무제한") : en ? `You have ${hearts} hearts` : `지금 하트 ${hearts}개`}</div>
 
         {/* 11-22: 손님 계정에 산 하트는 브라우저를 지우면 같이 사라진다 — 사기 전에 말해 준다. */}
         {손님 && (
