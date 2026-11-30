@@ -855,6 +855,10 @@ export default function DotChat({
         {mounted && signedIn && adOpen && balance.adLeft > 0 && remaining > 0 && remaining <= AD_NUDGE_AT && (
           <AdNudge adLeft={balance.adLeft} adBusy={adBusy} onAd={watchAd} lang={lang} />
         )}
+        {/* 11-30: "하트 사기" 도 벽 앞에서 — 지금까지는 하트가 0 이 된 카드 안에만 있었는데, 30일 동안
+            한도에 닿은 날이 0~1일이라 **아무도 못 보는 단추**였다(engine/work/promo/dot-pay-ideas.md 2번).
+            광고 단추와 같은 문턱(AD_NUDGE_AT)에서 같이 보인다. 웹 결제가 열려 있을 때만(shop). */}
+        {mounted && signedIn && shop && remaining > 0 && remaining <= AD_NUDGE_AT && <BuyNudge remaining={remaining} lang={lang} />}
       </div>
 
       {toast && <div className="kk-toast">{toast}</div>}
@@ -1068,6 +1072,16 @@ export function AdNudge({ adLeft, adBusy, onAd, lang = "ko" }: { adLeft: number;
     <button className="kk-foot-ad" onClick={onAd} disabled={adBusy}>
       {adBusy ? (en ? "Loading ad…" : "광고를 불러오는 중…") : en ? `Watch an ad for +${AD_REFILL_TURNS} heart (${adLeft} left today)` : `광고 보고 하트 +${AD_REFILL_TURNS} (오늘 ${adLeft}번 더)`}
     </button>
+  );
+}
+
+/** 하트가 얼마 안 남았을 때 방 안에 보이는 "하트 사기" (11-30). 광고 단추 옆자리, 같은 생김새. */
+export function BuyNudge({ remaining, lang = "ko" }: { remaining: number; lang?: Lang }) {
+  const en = lang === "en";
+  return (
+    <a className="kk-foot-ad kk-foot-buy" href="/dot/pay">
+      {en ? `${remaining} heart${remaining === 1 ? "" : "s"} left · Get more hearts` : `하트 ${remaining}개 남음 · 하트 사기`}
+    </a>
   );
 }
 
@@ -1407,6 +1421,7 @@ const CSS = `
   border:1px solid rgba(0,0,0,.12); border-radius:12px; padding:12px 14px; font:inherit; font-size:13px; line-height:1.3; cursor:pointer; }
 .kk-foot-ad:active { background:rgba(0,0,0,.05); }
 .kk-foot-ad:disabled { opacity:.6; cursor:default; }
+.kk-foot-buy { text-align:center; text-decoration:none; box-sizing:border-box; }
 
 .kk-toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:rgba(20,24,30,.92); color:#fff; padding:10px 16px; font-size:13px; border-radius:999px;
   box-shadow:0 6px 20px rgba(0,0,0,.25); }
