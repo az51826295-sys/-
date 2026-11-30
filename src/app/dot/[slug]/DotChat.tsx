@@ -1080,7 +1080,8 @@ export function BuyNudge({ remaining, lang = "ko" }: { remaining: number; lang?:
   const en = lang === "en";
   return (
     <a className="kk-foot-ad kk-foot-buy" href="/dot/pay">
-      {en ? `${remaining} heart${remaining === 1 ? "" : "s"} left · Get more hearts` : `하트 ${remaining}개 남음 · 하트 사기`}
+      {/* 남은 개수는 바로 위 줄("하트 N개 남았어요")이 이미 말한다 — 두 번 쓰지 않는다. */}
+      {en ? "Get more hearts" : "하트 더 사기"}
     </a>
   );
 }
