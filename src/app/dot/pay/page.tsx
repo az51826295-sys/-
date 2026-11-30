@@ -26,6 +26,7 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
   let hearts = 0;
   let 손님 = true;
   let 구독까지: string | null = null;
+  let 체험 = false;
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -41,6 +42,11 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
       const b = await balanceFor(createServiceClient(), user.id, todayKST());
       hearts = Number.isFinite(b.remaining) ? b.remaining : 0;
       구독까지 = b.구독까지 ?? null;
+      /* 11-30 무료 체험인지: 돈 낸 무제한 줄(polar)이 없으면 체험이다. */
+      if (구독까지) {
+        const { count } = await createServiceClient().from("dot_purchases").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("source", "polar").eq("sku", "unlimited");
+        체험 = !count;
+      }
     }
   } catch { /* 장부를 못 읽어도 가게는 열린다 — 숫자만 0 으로 보인다 */ }
 
@@ -68,7 +74,7 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
         {/* 11-30 무제한 구독 — 하트 묶음 위. 값은 날짜가 고른다(unlimited.ts). */}
         {(() => { const o = unlimitedOffer(); return (
           <UnlimitedCard open={unlimitedPayOpen()} onSale={o.onSale} price={o.plan.price} listPrice={o.listPrice} usd={o.plan.usd}
-            saleEnds={en ? o.saleEndsLabelEn : o.saleEndsLabel} until={구독까지} lang={en ? "en" : "ko"} />
+            saleEnds={en ? o.saleEndsLabelEn : o.saleEndsLabel} until={구독까지} trial={체험} lang={en ? "en" : "ko"} />
         ); })()}
 
         <PayClient packs={HEART_PACKS} open={{ play: heartBillingOpen(), web: polarOpen() }} lang={en ? "en" : "ko"} />

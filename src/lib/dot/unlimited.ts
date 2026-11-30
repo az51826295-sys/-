@@ -17,6 +17,9 @@
 /** 하루 상한 — 사람은 거의 안 닿고, 자동 반복은 막는다. 한 턴 약 0.46원 → 하루 최대 약 140원. */
 export const UNLIMITED_DAILY_CAP = 300;
 
+/** 처음 온 사람의 무료 체험 일수(11-30 사장님 "일단 다 해봐" — 첫날 5턴 벽을 낮춘다). */
+export const UNLIMITED_TRIAL_DAYS = 3;
+
 /** 출시 기념가가 끝나는 순간: 2026-12-31 24:00 한국 시간. */
 export const LAUNCH_SALE_ENDS = Date.parse("2027-01-01T00:00:00+09:00");
 

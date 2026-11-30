@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 export default function UnlimitedCard(p: {
   open: boolean; onSale: boolean; price: string; listPrice: string; saleEnds: string; usd: string;
   until: string | null; lang?: "ko" | "en";
+  /** 11-30 처음 온 사람의 무료 체험 중인가(돈 낸 줄이 없다). 체험이면 "다음 결제일" 대신 끝나는 날과 구독 단추. */
+  trial?: boolean;
 }) {
   const en = p.lang === "en";
   const [앱안, set앱안] = useState(false);
@@ -21,7 +23,7 @@ export default function UnlimitedCard(p: {
   // 상품이 아직 안 걸렸으면(Polar·Railway 설정 전) 카드를 안 보인다 — 누르면 "곧 열려요" 만 하는 단추는 막다른 길이다.
   if (!p.open && !p.until) return null;
 
-  if (p.until) {
+  if (p.until && !p.trial) {
     const d = new Date(p.until);
     const 날 = `${d.getMonth() + 1}월 ${d.getDate()}일`;
     return (
@@ -47,9 +49,11 @@ export default function UnlimitedCard(p: {
   }
   function 알림(s: string) { set말(s); setTimeout(() => set말(null), 2600); }
 
+  const 체험끝 = p.until && p.trial ? new Date(p.until) : null;
   return (
     <div className="ul-card">
       <style>{CSS}</style>
+      {체험끝 && <div className="ul-trial">{en ? `Free trial · until ${체험끝.toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : `무료 체험 중 · ${체험끝.getMonth() + 1}월 ${체험끝.getDate()}일까지`}</div>}
       {p.onSale && <div className="ul-badge">{en ? `Launch price · until ${p.saleEnds}` : `출시 기념가 · ${p.saleEnds}까지`}</div>}
       <div className="ul-top"><b>{en ? "Unlimited chat" : "무제한 대화"}</b><span className="ul-per">{en ? "/ month" : "/ 한 달"}</span></div>
       <div className="ul-price">
@@ -72,6 +76,7 @@ export default function UnlimitedCard(p: {
 const CSS = `
 .ul-card { position:relative; margin-bottom:14px; padding:16px 14px 14px; background:#fff; border:2px solid #6a5acd; border-radius:16px; }
 .ul-on { border-color:#2e9e6a; }
+.ul-trial { margin-bottom:8px; font-size:12px; font-weight:700; color:#2e9e6a; }
 .ul-badge { display:inline-block; margin-bottom:8px; padding:3px 8px; background:#6a5acd; color:#fff; font-size:11px; font-weight:700; border-radius:999px; }
 .ul-top { display:flex; align-items:baseline; gap:6px; font-size:17px; color:#141414; }
 .ul-per { font-size:12px; color:#8a8f98; }
