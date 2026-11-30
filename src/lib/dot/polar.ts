@@ -165,6 +165,19 @@ export async function claimUnlimitedCheckout(db: SupabaseClient, userId: string,
   if (meta.pack !== UNLIMITED_PLANS.sale.key && meta.pack !== UNLIMITED_PLANS.full.key) return { ok: false, reason: "없음", note: `pack ${meta.pack}` };
   if (r.body.status !== "succeeded") return { ok: false, reason: "아직", note: String(r.body.status) };
   const s = await syncUnlimited(db, userId);
+  if (!s.ok && s.reason === "못물어봄") {
+    /* 구독을 못 읽어도(열쇠 권한·Polar 장애) **돈은 이미 냈다** — 결제창 확인만으로 31일을 먼저 켠다.
+       "돈은 빠졌는데 무제한이 안 켜졌다" 가 제일 나쁜 고장이다. 갱신은 권한이 생긴 뒤 syncUnlimited 가 잡는다. */
+    const until = new Date(Date.now() + 31 * 86_400_000).toISOString();
+    const 지금 = await readUnlimitedUntil(db, userId);
+    const 늦은쪽 = 지금 && Date.parse(지금) > Date.parse(until) ? 지금 : until;
+    const { error } = await db.from("dot_entitlements").upsert({ user_id: userId, menhera_until: 늦은쪽, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    if (error) return { ok: false, reason: "못줌", note: error.message };
+    const { data: 있던 } = await db.from("dot_purchases").select("id").eq("ref", checkoutId).eq("source", "polar").maybeSingle();
+    if (!있던) await db.from("dot_purchases").insert({ user_id: userId, sku: "unlimited", credits: 0, menhera_days: 31, source: "polar", ref: checkoutId });
+    console.log(`[dot] 무제한: 구독을 못 읽어 결제창 확인만으로 31일 켬(${s.note})`);
+    return { ok: true, until: 늦은쪽 };
+  }
   if (!s.ok) return { ok: false, reason: s.reason, note: s.note };
   if (!s.until) return { ok: false, reason: "아직", note: "결제는 됐는데 구독이 아직 active 가 아니다" };
   return { ok: true, until: s.until };
