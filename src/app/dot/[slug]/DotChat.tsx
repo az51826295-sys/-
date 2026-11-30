@@ -701,7 +701,8 @@ export default function DotChat({
         )}
         {/* 11-30 사장님 "채팅에서 게임 하도록 만들었는데 아무도 안 씀 · 존재를 모를 수 있음" — 이 방에서 세 마디 넘게 했고
             놀이를 한 번도 안 했으면 한 번 알려 준다. 누르면 놀이판이 열리고, ×로 닫으면 이 캐릭터 방에선 다시 안 뜬다. 돈 0. */}
-        {mounted && signedIn && !놀이 && !놀이판열림 && !게임알림닫힘
+        {/* 하트 0(출석 카드가 떠 있을 때)엔 안 띄운다 — 놀이도 하트를 쓰고, 카드와 겹친다(11-30 화면 확인). */}
+        {mounted && signedIn && remaining > 0 && !놀이 && !놀이판열림 && !게임알림닫힘
           && lines.filter((l) => l.role === "user").length >= 3 && !lines.some((l) => parseGameHead(l.content)) && (
           <div className="kk-gamehint">
             <button className="kk-gamehint-go" onClick={() => { set놀이판열림(true); 게임알림닫기(); }}>
