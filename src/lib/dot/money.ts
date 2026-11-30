@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { AUTO_HEARTS_PER_DAY, CHECKIN_HEARTS } from "./bond";
+import { UNLIMITED_DAILY_CAP, unlimitedActive } from "./unlimited";
 
 /**
  * 돈 — **10-25 사장님 확정: 턴 상품을 버리고 멘헤라 구독 하나로 간다.**
@@ -145,6 +146,8 @@ export type Balance = {
   출석함: boolean;
   /** 개발자 링크로 들어왔나(11-13). 참이면 `remaining` 은 **세어서 나온 수가 아니다**. */
   무제한?: boolean;
+  /** 11-30 무제한 구독 중이면 끝나는 때(ISO). 화면은 하트 대신 "무제한" 을 보인다. 하루 상한은 unlimited.ts. */
+  구독까지?: string;
 };
 
 /**
@@ -157,10 +160,14 @@ export const DEV_HEARTS = 9999;
 /** 오늘 이 사람의 잔고 — 화면·API 가 다 이걸로 센다. 두 표를 나란히 읽는다(왕복 1).
  *  11-11: 멘헤라를 빼면서 `dot_entitlements` 를 안 읽는다 — 읽을 까닭이 사라졌다(왕복도 하나 준다). */
 export async function balanceFor(db: SupabaseClient, userId: string, day: string, 무제한 = false): Promise<Balance> {
-  const [{ data: u }, { data: w }] = await Promise.all([
+  const [{ data: u }, { data: w }, { data: ent }] = await Promise.all([
     db.from("dot_usage").select("turns, bonus_turns, ad_refills").eq("user_id", userId).eq("day", day).maybeSingle(),
     db.from("dot_wallet").select("credits").eq("user_id", userId).maybeSingle(),
+    // 11-30 무제한 구독(unlimited.ts) — 11-11 에 안 읽게 된 칸을 "무제한 끝나는 때" 로 다시 읽는다.
+    db.from("dot_entitlements").select("menhera_until").eq("user_id", userId).maybeSingle(),
   ]);
+  const 구독까지 = (ent?.menhera_until as string | null | undefined) ?? null;
+  const 구독 = unlimitedActive(구독까지);
   const turns = Number(u?.turns ?? 0), bonus = Number(u?.bonus_turns ?? 0);
   const adsSeen = Number(u?.ad_refills ?? 0);
   const credits = Number(w?.credits ?? 0);
@@ -181,7 +188,7 @@ export async function balanceFor(db: SupabaseClient, userId: string, day: string
    * 그래서 남은 횟수는 따로 더하지 않는다 — 더하면 **두 번 세는 것**이다.
    * 11-06: 자동 지급(`AUTO_HEARTS_PER_DAY`)은 0 이다. 하트는 출석·광고로만 들어온다.
    */
-  const freeLeft = Math.max(0, AUTO_HEARTS_PER_DAY + bonus - turns);
+  const freeLeft = Math.max(0, (구독 ? UNLIMITED_DAILY_CAP : AUTO_HEARTS_PER_DAY) + bonus - turns);
   const adLeft = Math.max(0, AD_REFILLS_PER_DAY - adsSeen);
   return {
     /* 11-13 개발자 링크: 센 값은 그대로 두고 **쓸 수 있는 수**만 올린다 —
@@ -191,8 +198,9 @@ export async function balanceFor(db: SupabaseClient, userId: string, day: string
     credits,
     adLeft,
     /* 개발자 모드면 출석 판을 안 띄운다 — 받을 까닭이 없는 자리다. */
-    출석함: 무제한 ? true : 출석함,
+    출석함: 무제한 || 구독 ? true : 출석함,
     ...(무제한 ? { 무제한: true } : {}),
+    ...(구독 && 구독까지 ? { 구독까지 } : {}),
   };
 }
 

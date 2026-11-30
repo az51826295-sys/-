@@ -4,7 +4,9 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { todayKST, CHECKIN_HEARTS } from "@/lib/dot/bond";
 import { balanceFor, HEART_PACKS, heartBillingOpen, AD_REFILLS_PER_DAY, AD_REFILL_TURNS } from "@/lib/dot/money";
 import { cookies } from "next/headers";
-import { claimCheckout, polarOpen, POLAR_COOKIE } from "@/lib/dot/polar";
+import { claimCheckout, claimUnlimitedCheckout, polarOpen, unlimitedPayOpen, POLAR_COOKIE } from "@/lib/dot/polar";
+import { unlimitedOffer } from "@/lib/dot/unlimited";
+import UnlimitedCard from "./UnlimitedCard";
 import PayClient from "./PayClient";
 import { langFromCookie } from "@/lib/dot/langServer";
 
@@ -23,6 +25,7 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
   const en = (await langFromCookie()) === "en";
   let hearts = 0;
   let 손님 = true;
+  let 구독까지: string | null = null;
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -30,9 +33,14 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
     if (user) {
       /* 11-22 웹 결제: 결제창을 열어 두고 안 돌아온 사람 — 여기서 한 번 더 Polar 에 묻는다(몇 번 물어도 한 번만 준다). */
       const 열어둔 = (await cookies()).get(POLAR_COOKIE)?.value;
-      if (열어둔 && polarOpen()) await claimCheckout(createServiceClient(), user.id, 열어둔).catch(() => null);
+      if (열어둔 && polarOpen()) {
+        const c = await claimCheckout(createServiceClient(), user.id, 열어둔).catch(() => null);
+        /* 11-30: 무제한 결제창이었으면 그쪽으로 한 번 더 */
+        if (c && !c.ok && c.reason === "없음") await claimUnlimitedCheckout(createServiceClient(), user.id, 열어둔).catch(() => null);
+      }
       const b = await balanceFor(createServiceClient(), user.id, todayKST());
       hearts = Number.isFinite(b.remaining) ? b.remaining : 0;
+      구독까지 = b.구독까지 ?? null;
     }
   } catch { /* 장부를 못 읽어도 가게는 열린다 — 숫자만 0 으로 보인다 */ }
 
@@ -55,7 +63,13 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
           </Link>
         )}
 
-        {paid && <div className={/^\d+$/.test(paid) ? "py-ok" : "py-wait"}>{결과글(paid, en)}</div>}
+        {paid && <div className={/^\d+$/.test(paid) || paid === "unlimited" ? "py-ok" : "py-wait"}>{결과글(paid, en)}</div>}
+
+        {/* 11-30 무제한 구독 — 하트 묶음 위. 값은 날짜가 고른다(unlimited.ts). */}
+        {(() => { const o = unlimitedOffer(); return (
+          <UnlimitedCard open={unlimitedPayOpen()} onSale={o.onSale} price={o.plan.price} listPrice={o.listPrice} usd={o.plan.usd}
+            saleEnds={en ? o.saleEndsLabelEn : o.saleEndsLabel} until={구독까지} lang={en ? "en" : "ko"} />
+        ); })()}
 
         <PayClient packs={HEART_PACKS} open={{ play: heartBillingOpen(), web: polarOpen() }} lang={en ? "en" : "ko"} />
 
@@ -71,6 +85,8 @@ export default async function HeartStore({ searchParams }: { searchParams: Promi
 }
 
 function 결과글(p: string, en = false) {
+  if (p === "unlimited") return en ? "Unlimited is on. Talk as much as you like!" : "무제한이 켜졌어요. 마음껏 이야기해요!";
+  if (p === "portal") return en ? "Couldn't open the subscription page. Try again in a moment." : "구독 관리 화면을 못 열었어요. 잠시 뒤 다시 눌러 주세요.";
   if (/^\d+$/.test(p)) return en ? `${p} hearts added. Thank you!` : `하트 ${p}개가 들어왔어요. 고마워요!`;
   if (p === "wait") return en ? "Your payment isn't finished yet. Come back to this page once it is." : "결제가 아직 끝나지 않았어요. 끝나면 이 화면에 다시 오면 들어와요.";
   if (p === "login") return en ? "Open any chat once, then come back — your hearts will be added." : "대화방에 한 번 들어갔다 오면 하트가 들어와요.";

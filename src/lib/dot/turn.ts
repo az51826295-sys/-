@@ -26,6 +26,8 @@ import {
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { shapeRule, tidyReply } from "./bubbles";
 import { askedNameBefore, feelingCue, noNameAgainCue } from "./first";
+import { UNLIMITED_DAILY_CAP, unlimitedActive, unlimitedJustLapsed } from "./unlimited";
+import { readUnlimitedUntil, syncUnlimited } from "./polar";
 import { enLanguageBlock, enName, enStageVoice } from "./enVoice";
 import type { ChatCompletionCreateParamsStreaming } from "openai/resources/chat/completions";
 
@@ -151,12 +153,29 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
   // 왕복했기 때문(서버↔DB 가 먼 날은 한 번에 0.5초). 넷을 **나란히** 묻는다(왕복 1).
   // 턴 세기가 먼저여야 하는 것은 **모델 호출**보다 먼저라는 뜻이지, 사이를 읽는 것보다 먼저일
   // 필요는 없다 — 한도에 걸리면 읽은 것을 버리면 된다.
+  /**
+   * 11-30 무제한 구독: 한도를 **턴을 세기 전에** 알아야 한다(한도가 세는 함수의 인자다). 다른 읽기와 나란히 두되
+   * 이 줄 안에서만 차례로(구독 읽기 → 턴 세기) — 왕복은 1 → 2 가 되지만 다른 넷과 겹친다.
+   * 끝난 직후 7일 안이면 Polar 에 갱신 결제를 묻는다(드물다 — 한 달에 한 번).
+   */
+  let 구독 = false;
+  const 한도정하기 = async (): Promise<number> => {
+    let until = await readUnlimitedUntil(db, userId).catch(() => null);
+    if (unlimitedJustLapsed(until)) {
+      const s = await syncUnlimited(db, userId).catch(() => null);
+      if (s?.ok) until = s.until;
+    }
+    구독 = unlimitedActive(until);
+    return 구독 ? UNLIMITED_DAILY_CAP : AUTO_HEARTS_PER_DAY;
+  };
+  let 한도 = AUTO_HEARTS_PER_DAY;
   const [chRes, takeRes, bondRes, recentRes, countRes, usageRes] = await Promise.all([
     db.from("dot_characters").select("id, slug, name, persona, speech, sprites, formal_start, default_emotion, voice_ladder").eq("id", characterId).maybeSingle(),
     // 11-10 사장님 "선물의 단위를 하트로 바꿔" — 선물은 **아래 선물 자리에서** 하트를 값만큼 가져간다.
     // 여기서 한 개만 먼저 떼면 모자랄 때 되돌릴 것이 늘어난다. 대화만 여기서 한 개.
     /* 11-13 개발자 링크: 가져가지 않는다. `data: 1` 은 "한 턴 썼다" 는 뜻이라 아래가 그대로 흐른다. */
-    opts.gift || opts.무제한 ? Promise.resolve({ data: 1, error: null }) : db.rpc("dot_take_turn", { p_user: userId, p_day: day, p_limit: AUTO_HEARTS_PER_DAY }),
+    opts.gift || opts.무제한 ? Promise.resolve({ data: 1, error: null })
+      : 한도정하기().then((n) => { 한도 = n; return db.rpc("dot_take_turn", { p_user: userId, p_day: day, p_limit: n }); }),
     db.from("dot_bonds").select("points, stage, streak_days, last_talked_on, memo, last_gift_on").eq("user_id", userId).eq("character_id", characterId).maybeSingle(),
     db.from("dot_messages").select("role, content, sticker").eq("user_id", userId).eq("character_id", characterId).order("id", { ascending: false }).limit(HISTORY_TURNS * 2 + HISTORY_BLOCK),
     db.from("dot_messages").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("character_id", characterId),
@@ -175,7 +194,7 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
     const n = 돌려줄하트;
     돌려줄하트 = 0;
     for (let i = 0; i < n; i++) {
-      await db.rpc("dot_give_back_turn", { p_user: userId, p_day: day, p_limit: AUTO_HEARTS_PER_DAY }).then(() => {}, () => {});
+      await db.rpc("dot_give_back_turn", { p_user: userId, p_day: day, p_limit: 한도 }).then(() => {}, () => {});
     }
   };
 
@@ -197,7 +216,8 @@ export async function prepareTurn(db: SupabaseClient, userId: string, characterI
   const 줄없었다 = !usageRes.data;   // 오늘 줄이 아예 없었다 = 출석도 광고도 없었다
   const 받은하트 = AUTO_HEARTS_PER_DAY + Number((usageRes.data as { bonus_turns?: number } | null)?.bonus_turns ?? 0);
   /* 11-10: 선물도 하트로 사므로 이 구멍은 **선물에도 막아야 한다.** 전에는 선물이 크레딧이라 뺐었다. */
-  if (줄없었다 && 받은하트 <= 0 && !opts.무제한) {
+  // 무제한 구독은 이 구멍과 상관없다 — 한도(300)를 인자로 넘겼다.
+  if (줄없었다 && 받은하트 <= 0 && !opts.무제한 && !구독) {
     await giveBack();
     return { ok: false, reason: "limit", remaining: 0, resetsAt: `${day} 자정(한국 시간)` };
   }

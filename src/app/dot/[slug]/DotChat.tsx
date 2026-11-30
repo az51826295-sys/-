@@ -836,6 +836,8 @@ export default function DotChat({
           */}
         {mounted && signedIn && remaining > 0 && (
           <div className="kk-foot">{balance.무제한 ? (lang === "en" ? "Dev link · hearts ∞" : "개발자 링크 · 하트 ∞")
+            /* 11-30 무제한 구독: 하루 300 은 상한일 뿐 — 화면엔 "무제한" 만. */
+            : balance.구독까지 ? (lang === "en" ? "Unlimited" : "무제한 대화 중")
             : lang === "en"
             ? `${remaining} ${remaining === 1 ? "heart" : "hearts"} left today${bond.streakDays >= 2 ? ` · ${bond.streakDays}-day streak` : ""}`
             : `하트 ${remaining}개 남았어요${bond.streakDays >= 2 ? ` · ${bond.streakDays}일 연속` : ""}`}</div>
@@ -858,7 +860,7 @@ export default function DotChat({
         {/* 11-30: "하트 사기" 도 벽 앞에서 — 지금까지는 하트가 0 이 된 카드 안에만 있었는데, 30일 동안
             한도에 닿은 날이 0~1일이라 **아무도 못 보는 단추**였다(engine/work/promo/dot-pay-ideas.md 2번).
             광고 단추와 같은 문턱(AD_NUDGE_AT)에서 같이 보인다. 웹 결제가 열려 있을 때만(shop). */}
-        {mounted && signedIn && shop && remaining > 0 && remaining <= AD_NUDGE_AT && <BuyNudge remaining={remaining} lang={lang} />}
+        {mounted && signedIn && shop && !balance.구독까지 && remaining > 0 && remaining <= AD_NUDGE_AT && <BuyNudge remaining={remaining} lang={lang} />}
       </div>
 
       {toast && <div className="kk-toast">{toast}</div>}
