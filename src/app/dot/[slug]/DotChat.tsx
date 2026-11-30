@@ -113,6 +113,9 @@ export default function DotChat({
   // 계정 연결 — 익명 계정에 이메일을 붙인다. 로그인 화면은 없앴지만(09-11) 잃기 전에 붙일 문은 있어야 한다.
   const [account, setAccount] = useState(account0);
   const [balance, setBalance] = useState(balance0);
+  /* 11-30: 서버가 다시 그리면(처음 온 사람 → GuestSession 이 자리를 만들고 router.refresh) 새 하트 수를 따른다.
+     useState 는 첫 값만 보므로, 처음 온 사람은 무제한 체험을 받고도 새로고침 전까지 "하트를 받아 가세요" 카드를 봤다. */
+  useEffect(() => { setBalance(balance0); setRemaining(remaining0); }, [balance0, remaining0]);
   const [replyTo, setReplyTo] = useState(replyTo0);
   /**
    * 광고 보고 +1회 — **11-04 되살렸다.** (10-25 에 "본 사람 0명" 으로 걷어냈는데, 그때는
