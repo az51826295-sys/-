@@ -97,19 +97,21 @@ def generate(tests: list, adapter: str | None = None):
 
 
 @app.local_entrypoint()
-def main():
+def main(tag: str = "chat-v1", epochs: int = 1, base: bool = True, train_file: str = "engine/data/distill/chat-train1.jsonl"):
+    # 12-01 2판: 한 번에 하나만 바꾼다(반복 1→2). 바탕 답은 1판 것을 다시 쓴다(base=False).
     rd = lambda p: [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
-    train_rows = rd("engine/data/distill/chat-train1.jsonl")
+    train_rows = rd(train_file)
     tests = rd("engine/data/distill/chat-test1.jsonl")
-    print(f"학습 {len(train_rows)}줄 · 시험 {len(tests)}줄", flush=True)
-    t_job = train.spawn(train_rows)
-    base_job = generate.spawn(tests, None)
-    base = base_job.get()
-    json.dump(base, open("engine/data/student/chat-v1-base.json", "w", encoding="utf-8"), ensure_ascii=False)
-    print(f"바탕 답 뽑음 · {base['minutes']:.1f}분", flush=True)
+    print(f"{tag} · 학습 {len(train_rows)}줄 × {epochs}번 · 시험 {len(tests)}줄", flush=True)
+    out_dir = f"/vol/rookery-student-{tag}"
+    t_job = train.spawn(train_rows, out_dir, epochs)
+    if base:
+        b = generate.spawn(tests, None).get()
+        json.dump(b, open("engine/data/student/chat-v1-base.json", "w", encoding="utf-8"), ensure_ascii=False)
+        print(f"바탕 답 뽑음 · {b['minutes']:.1f}분", flush=True)
     tr = t_job.get()
     print("학습:", json.dumps(tr, ensure_ascii=False), flush=True)
-    after = generate.remote(tests, f"/vol/rookery-student-{TAG}")
+    after = generate.remote(tests, out_dir)
     after["train"] = tr
-    json.dump(after, open("engine/data/student/chat-v1-after.json", "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump(after, open(f"engine/data/student/{tag}-after.json", "w", encoding="utf-8"), ensure_ascii=False)
     print(f"학생 답 뽑음 · {after['minutes']:.1f}분", flush=True)

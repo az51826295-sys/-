@@ -12,7 +12,9 @@ const EMO = new Set(["neutral", "happy", "shy", "sad", "angry", "surprised"]);
 type Row = { messages: { role: string; content: string }[]; meta: { slug: string } };
 const tests: Row[] = readFileSync("engine/data/distill/chat-test1.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 const base = JSON.parse(readFileSync("engine/data/student/chat-v1-base.json", "utf8")).outs as { text: string; cut: boolean }[];
-const after = JSON.parse(readFileSync("engine/data/student/chat-v1-after.json", "utf8")).outs as { text: string; cut: boolean }[];
+// 12-01 2판: 판 이름을 인자로(기본 chat-v1). 바탕은 늘 1판에서 뽑은 것.
+const TAG = process.argv[2] ?? "chat-v1";
+const after = JSON.parse(readFileSync(`engine/data/student/${TAG}-after.json`, "utf8")).outs as { text: string; cut: boolean }[];
 
 const 읽기 = (t: string) => { const s = t.replace(/<think>[\s\S]*?<\/think>/g, ""); const a = s.indexOf("{"), b = s.lastIndexOf("}"); if (a < 0 || b < a) return null; try { return JSON.parse(s.slice(a, b + 1)) as Record<string, unknown>; } catch { return null; } };
 const 문장들 = (r: string) => r.split(/[\n.!?…~]+/).map((x) => x.trim()).filter((x) => x.length >= 4);
@@ -55,14 +57,16 @@ async function 심판(t: Row, 다른: string): Promise<"student" | "teacher" | "
 }
 
 const out: Record<string, unknown> = { 중앙길이: 중앙, n: tests.length };
-for (const [이름, outs] of [["바탕", base], ["학생", after]] as const) {
+for (const [이름, outs] of (TAG === "chat-v1" ? [["바탕", base], ["학생", after]] : [["학생", after]]) as [string, { text: string; cut: boolean }[]][]) {
   const m = 기계(outs);
   const tally = { student: 0, teacher: 0, tie: 0 };
-  for (let i = 0; i < tests.length; i++) tally[await 심판(tests[i], outs[i].text)]++;
+  const 낱낱: { i: number; slug: string; 결: string; 판정: string }[] = [];   // 2판부터: 진 곳(캐릭터·사람 결)을 골라 다음 재료를 만든다
+  for (let i = 0; i < tests.length; i++) { const v = await 심판(tests[i], outs[i].text); tally[v]++; 낱낱.push({ i, slug: tests[i].meta.slug, 결: (tests[i].meta as { 결?: string }).결 ?? "", 판정: v }); }
+  (out as Record<string, unknown>)[`${이름}_낱낱`] = 낱낱;
   const 승무 = (tally.student + tally.tie) / tests.length;
   const 기계통과 = m.json >= 0.95 && m.emo >= 0.95 && m.rep >= 0.95;
   const 판정 = !기계통과 ? "못 씀(기계 자 미달)" : 승무 >= 0.4 ? "쓸 만함" : 승무 >= 0.25 ? "애매" : "못 씀";
   out[이름] = { 기계: m, 심판: tally, 승무, 판정 };
   console.log(`${이름}: JSON ${(m.json * 100).toFixed(0)}% · 표정 ${(m.emo * 100).toFixed(0)}% · 되풀이없음 ${(m.rep * 100).toFixed(0)}% · 길이 ${(m.len * 100).toFixed(0)}% | 심판 vs 선생 승 ${tally.student} 무 ${tally.tie} 패 ${tally.teacher} (승+무 ${(승무 * 100).toFixed(0)}%) → ${판정}`);
 }
-writeFileSync("engine/data/student/chat-v1-verdict.json", JSON.stringify(out, null, 1));
+writeFileSync(`engine/data/student/${TAG}-verdict.json`, JSON.stringify(out, null, 1));
