@@ -140,11 +140,14 @@ def generate_many(tests: list, adapters: list):
 
 
 @app.local_entrypoint()
-def eval2():
+def eval2(tags: str = "base,chat-v1,chat-v2"):
+    # 12-01 3판: 뽑을 판을 인자로(예: --tags chat-v3). base 는 어댑터 없음.
     rd = lambda p: [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
     tests = rd("engine/data/distill/chat-test-all.jsonl")
-    print(f"추가 판정 v2 · 시험 {len(tests)}줄", flush=True)
-    res = generate_many.remote(tests, [None, "/vol/rookery-student-chat-v1", "/vol/rookery-student-chat-v2"])
-    for key, name in [("base", "base"), ("/vol/rookery-student-chat-v1", "chat-v1"), ("/vol/rookery-student-chat-v2", "chat-v2")]:
-        json.dump({"outs": res[key]}, open(f"engine/data/student/eval2-{name}.json", "w", encoding="utf-8"), ensure_ascii=False)
-    print("저장: eval2-base · eval2-chat-v1 · eval2-chat-v2", flush=True)
+    names = [t.strip() for t in tags.split(",") if t.strip()]
+    print(f"추가 판정 v2 · 시험 {len(tests)}줄 · {names}", flush=True)
+    paths = [None if n == "base" else f"/vol/rookery-student-{n}" for n in names]
+    res = generate_many.remote(tests, paths)
+    for n, pth in zip(names, paths):
+        json.dump({"outs": res[pth or "base"]}, open(f"engine/data/student/eval2-{n}.json", "w", encoding="utf-8"), ensure_ascii=False)
+    print("저장:", ", ".join(f"eval2-{n}" for n in names), flush=True)

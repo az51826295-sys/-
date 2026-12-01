@@ -32,7 +32,12 @@ if (mode === "teacher2") {
 
 if (mode !== "judge") { console.error("teacher2 | judge"); process.exit(1); }
 const load = (n: string) => (JSON.parse(readFileSync(`engine/data/student/eval2-${n}.json`, "utf8")).outs as { text: string }[]).map((o) => o.text);
-const 후보: Record<string, string[]> = { 선생: tests.map((t) => t.messages[2].content), 선생2: load("teacher2"), 바탕: load("base"), v1: load("chat-v1"), v2: load("chat-v2") };
+// 12-01 3판: --학생 chat-v3 이면 v1 대신 그 판을 넣고 A/B 도 그 판으로(절대 점수는 다섯 답을 한 번에 다시 매겨 같은 잣대로 견준다).
+const si = process.argv.indexOf("--학생"); const 새판 = si > 0 ? process.argv[si + 1] : null;
+const 후보: Record<string, string[]> = 새판
+  ? { 선생: tests.map((t) => t.messages[2].content), 선생2: load("teacher2"), 바탕: load("base"), v2: load("chat-v2"), [새판.replace("chat-", "")]: load(새판) }
+  : { 선생: tests.map((t) => t.messages[2].content), 선생2: load("teacher2"), 바탕: load("base"), v1: load("chat-v1"), v2: load("chat-v2") };
+const 대상 = 새판 ? 새판.replace("chat-", "") : "v2";
 const 설정 = (t: Row) => t.messages[0].content.split("## 어떻게 답하나")[0].slice(0, 2500);
 const 흐름 = (t: Row) => t.messages[1].content.slice(-1500);
 
@@ -59,7 +64,7 @@ async function 점수(t: Row, i: number): Promise<Record<string, number>> {
 }
 
 const 결과: Record<string, unknown> = { n: tests.length };
-for (const 이름 of ["v2", "선생2"]) {
+for (const 이름 of 새판 ? [대상] : ["v2", "선생2"]) {
   const 셈 = await 동시(tests, 8, async (t, i) => {
     const s = 후보[이름][i], o = 후보.선생[i];
     const r1 = await ab(t, 답(s), 답(o));   // 후보가 A
@@ -75,8 +80,8 @@ const 요약: Record<string, { 평균: number; 셋이상: number }> = {};
 for (const n of Object.keys(후보)) { const xs = 점수들.map((s) => s[n]).filter((x) => x > 0); 요약[n] = { 평균: xs.reduce((a, b) => a + b, 0) / xs.length, 셋이상: xs.filter((x) => x >= 3).length / xs.length }; }
 결과.절대 = 요약;
 for (const [n, s] of Object.entries(요약)) console.log(`절대 ${n.padEnd(3)} 평균 ${s.평균.toFixed(2)} · 3점 이상 ${(s.셋이상 * 100).toFixed(0)}%`);
-const v2 = 요약.v2, t0 = 요약.선생;
-결과.v2_절대_쓸만함 = v2.셋이상 >= 0.8 && t0.평균 - v2.평균 <= 0.5;
-console.log(`v2 절대 판정(3점↑ ≥80% 그리고 선생과 차 ≤0.5): ${결과.v2_절대_쓸만함 ? "쓸 만함" : "아님"} (차 ${(t0.평균 - v2.평균).toFixed(2)})`);
+const v2 = 요약[대상], t0 = 요약.선생;
+결과[`${대상}_절대_쓸만함`] = v2.셋이상 >= 0.8 && t0.평균 - v2.평균 <= 0.5;
+console.log(`${대상} 절대 판정(3점↑ ≥80% 그리고 선생과 차 ≤0.5): ${결과[`${대상}_절대_쓸만함`] ? "쓸 만함" : "아님"} (차 ${(t0.평균 - v2.평균).toFixed(2)})`);
 결과.낱낱 = 점수들.map((s, i) => ({ i, slug: tests[i].meta.slug, 결: tests[i].meta.결 ?? "", ...s }));
-writeFileSync("engine/data/student/eval2-verdict.json", JSON.stringify(결과, null, 1));
+writeFileSync(`engine/data/student/eval2-verdict${새판 ? "-" + 새판 : ""}.json`, JSON.stringify(결과, null, 1));

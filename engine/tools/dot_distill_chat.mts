@@ -35,6 +35,10 @@ const 사람결 = [
   "게임·애니 좋아함, 덕질 얘기", "무례하게 굴다가 사과함", "영어 섞어 씀",
 ];
 const pick = <X,>(xs: X[]) => xs[Math.floor(Math.random() * xs.length)];
+// 12-01 3판: --결 "장난|영어" 처럼 주면 그 낱말이 든 사람 결만 쓴다(심판에게 진 약한 상황만 재료로 — 로키 고리의 "배우기").
+const gi = args.indexOf("--결");
+const 결들 = gi >= 0 ? 사람결.filter((x) => args[gi + 1].split("|").some((w) => x.includes(w))) : 사람결;
+if (!결들.length) { console.error("--결 에 맞는 사람 결이 없다"); process.exit(1); }
 
 async function 사용자말(결: string, 캐릭터: string, 지난: { who: string; text: string }[]): Promise<string> {
   const r = await ds.chat.completions.create({
@@ -53,7 +57,7 @@ let 줄 = 0, 실패 = 0, 원 = 0;
 for (let d = 0; d < N; d++) {
   const slug = SLUGS[d % SLUGS.length];
   const { data: ch } = await db.from("dot_characters").select("id, name").eq("slug", slug).single();
-  const 결 = pick(사람결);
+  const 결 = pick(결들);
   const U = (await db.auth.admin.createUser({ email: `distill-${Date.now()}-${d}@dugeun.local`, password: `t-${Math.random().toString(36).slice(2)}!`, email_confirm: true, user_metadata: { ua_kind: "headless", came_from: "selftest" } })).data!.user!.id;
   await db.from("dot_entitlements").upsert({ user_id: U, menhera_until: new Date(Date.now() + 3600e3).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   const 지난: { who: string; text: string }[] = [];
