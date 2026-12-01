@@ -27,6 +27,7 @@ export default async function HeartBadgeServer() {
       <HeartBadge
         hearts={Number.isFinite(b.remaining) ? b.remaining : 0}
         무제한={!!b.무제한}
+        구독={!!b.구독까지}
         /* 11-22: 웹(Polar)이 열려도 입구를 그린다 — 전에는 Play 스위치만 봐서 웹 사람에겐 "하트 사기" 가 안 보였다. */
         파는중={heartBillingOpen() || polarOpen()}
         en={(await langFromCookie()) === "en"}
