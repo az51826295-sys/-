@@ -29,6 +29,8 @@ const dur = (f: string) => { const m = (spawnSync(ffmpeg, ["-i", f], { encoding:
 const 원본길이 = dur(src);
 if (!원본길이) { console.error("원본 길이를 못 읽음:", src); process.exit(1); }
 
+// 받침 있으면 "이랑"(고블린이랑·마왕이랑), 없으면 "랑"(유나랑) — 12-01 "고블린랑" 으로 찍혔다.
+const 랑 = (w: string) => { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? "이랑" : "랑"; };
 // 1) 끝 화면
 const 얼굴 = resolve(`public/dot-sprites/${slug}/face/happy.png`);
 const 글꼴 = resolve("public/fonts/Galmuri11-ko.woff2");
@@ -43,7 +45,7 @@ img { width:420px; height:420px; image-rendering:pixelated; border-radius:48px; 
 .sub { font-size:48px; color:#9aa0a8; }
 </style><div class="wrap">
 <img src="file:///${얼굴.replace(/\\/g, "/")}">
-<div class="talk">${이름}랑 대화하기</div>
+<div class="talk">${이름}${랑(이름)} 대화하기</div>
 <div class="url">dugeundot.com</div>
 <div class="sub">프로필 링크에서 바로 · 무료</div>
 </div>`;
