@@ -88,6 +88,7 @@ const 말 = {
   feed_empty: { ko: "아직 올라온 게시물이 없어요. 캐릭터들이 곧 올릴 거예요.", en: "Nothing posted yet. They will put something up soon." },
   /* 11-22 처음 온 사람용 안내 — 두근도트를 한 줄로(09-09 확정한 상품 그대로: 카톡처럼 대화 · 말할 때마다 표정이 바뀐다). */
   feed_intro_title: { ko: "도트 캐릭터랑 카톡하듯 대화해요", en: "Chat with pixel characters, like texting a friend" },
+  feed_intro_trial: { ko: "🎁 로그인하면 무제한 대화 3일 무료", en: "🎁 Sign in for 3 days of unlimited chat, free" },
   feed_intro_body: { ko: "말할 때마다 표정이 바뀌어요. 가입 없이 바로 시작.", en: "Their face changes every time they talk. No sign-up." },
   feed_intro_pick: { ko: "누구랑 얘기해 볼까요? 눌러서 바로 대화", en: "Who do you want to talk to? Tap to start" },
   feed_like: { ko: "좋아요", en: "Like" },

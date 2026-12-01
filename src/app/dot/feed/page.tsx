@@ -115,6 +115,8 @@ export default async function DotFeed({ searchParams }: { searchParams: Promise<
             <section className="fd-intro">
               <h1 className="fd-intro-title">{t("feed_intro_title", lang)}</h1>
               <p className="fd-intro-body">{t("feed_intro_body", lang)}</p>
+              {/* 12-01 사장님 "3일 무료체험이라고 알려줘야지 처음 온 사람한테" — 로그인하면 준다(lib/dot/trial.ts) */}
+              <Link href="/dot/login" className="fd-intro-trial">{t("feed_intro_trial", lang)} ›</Link>
               <p className="fd-intro-pick">{t("feed_intro_pick", lang)}</p>
               <div className="fd-intro-row">
                 {((인물들 ?? []) as { slug: string; name: string; photos: { url: string }[] | null }[]).map((c) => (
@@ -137,6 +139,8 @@ export default async function DotFeed({ searchParams }: { searchParams: Promise<
             <section className="fd-intro">
               <h2 className="fd-intro-title">{t("feed_intro_title", lang)}</h2>
               <p className="fd-intro-body">{t("feed_intro_body", lang)}</p>
+              {/* 12-01 사장님 "3일 무료체험이라고 알려줘야지 처음 온 사람한테" — 로그인하면 준다(lib/dot/trial.ts) */}
+              <Link href="/dot/login" className="fd-intro-trial">{t("feed_intro_trial", lang)} ›</Link>
             </section>
           )}
           <p className="fd-side-title">{t("feed_intro_pick", lang)}</p>
@@ -175,6 +179,8 @@ const CSS = `
 .fd-intro { margin:0 12px 12px; padding:16px 14px 12px; background:#f4f1ff; border-radius:16px; }
 .fd-intro-title { font-size:18px; font-weight:800; color:#1c1640; margin:0 0 6px; letter-spacing:-.3px; line-height:1.35; }
 .fd-intro-body { font-size:14px; color:#3d3566; margin:0 0 12px; line-height:1.5; }
+.fd-intro-trial { display:inline-flex; align-items:center; min-height:44px; margin:-4px 0 10px; padding:0 14px; background:#fff8e6; color:#6b4a00;
+  border:1px solid #f1dca6; border-radius:999px; font-size:13px; font-weight:700; text-decoration:none; }
 .fd-intro-pick { font-size:13px; font-weight:700; color:#6b5bd2; margin:0 0 8px; }
 .fd-intro-row { display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
 .fd-intro-row::-webkit-scrollbar { display:none; }

@@ -1,7 +1,5 @@
 import { cookies, headers } from "next/headers";
 import { entryPath, visitorKind } from "@/lib/dot/visitor";
-import { createServiceClient } from "@/lib/supabase/service";
-import { UNLIMITED_TRIAL_DAYS } from "@/lib/dot/unlimited";
 import { createClient } from "@/lib/supabase/server";
 import { FROM_COOKIE, cleanFrom } from "@/lib/dot/from";
 
@@ -48,12 +46,6 @@ export async function POST() {
        앱 전체가 말없이 죽어 있었다 — 삼키면 다음에도 못 찾는다. */
     return Response.json({ ok: false, error: error?.message ?? "자리를 못 만들었어요." }, { status: 503 });
   }
-  /* 11-30 처음 온 사람은 무제한 3일 체험 — 11-28 진짜 손님 9명이 대부분 출석 하트 5개에서 끝났다(고민상담이 끊김).
-     표식: dot_purchases sku `unlimited_trial` · source `trial`(결제 세기는 polar·play 만 센다). 실패해도 자리는 그대로 준다. */
-  try {
-    const db = createServiceClient();
-    await db.from("dot_entitlements").upsert({ user_id: data.user.id, menhera_until: new Date(Date.now() + UNLIMITED_TRIAL_DAYS * 86_400_000).toISOString(), updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-    await db.from("dot_purchases").insert({ user_id: data.user.id, sku: "unlimited_trial", credits: 0, menhera_days: UNLIMITED_TRIAL_DAYS, source: "trial", ref: `trial:${data.user.id}` });
-  } catch (e) { console.log(`[dot] 체험 못 줌: ${(e as Error).message}`); }
+  /* 12-01: 무제한 3일 체험은 이제 **로그인할 때** 준다(lib/dot/trial.ts, 사장님 "로그인 한 사람만"). 손님 자리에선 안 준다. */
   return Response.json({ ok: true, 새로만듦: true });
 }

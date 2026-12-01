@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { publicOrigin } from "@/lib/http/origin";
 import { AUTH_NEXT_COOKIE, safeNext } from "@/lib/dot/authNext";
+import { createServiceClient } from "@/lib/supabase/service";
+import { grantLoginTrial } from "@/lib/dot/trial";
 
 /**
  * OAuth 돌아오는 자리(구글 로그인·구글 연결). 구글이 `?code=` 를 붙여 여기로 보내면 세션으로 바꾸고 앱으로 보낸다.
@@ -41,5 +43,12 @@ export async function GET(request: Request) {
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return go(`${loginPage}?error=${encodeURIComponent(error.message)}`);
+  // 12-01 두근도트: 로그인(구글)하면 무제한 3일 무료 — 한 사람에 한 번(lib/dot/trial.ts). 실패해도 로그인은 그대로 간다.
+  if (dot) {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user && !user.is_anonymous) await grantLoginTrial(createServiceClient(), user.id);
+    } catch { /* 체험은 덤이다 */ }
+  }
   return go(home);
 }

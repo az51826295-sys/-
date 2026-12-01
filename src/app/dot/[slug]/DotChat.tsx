@@ -893,6 +893,12 @@ export default function DotChat({
             한도에 닿은 날이 0~1일이라 **아무도 못 보는 단추**였다(engine/work/promo/dot-pay-ideas.md 2번).
             광고 단추와 같은 문턱(AD_NUDGE_AT)에서 같이 보인다. 웹 결제가 열려 있을 때만(shop). */}
         {mounted && signedIn && shop && !balance.구독까지 && remaining > 0 && remaining <= AD_NUDGE_AT && <BuyNudge remaining={remaining} lang={lang} />}
+        {/* 12-01 사장님 "3일 무료체험이라고 알려줘야지 처음 온 사람한테" — 로그인 안 한 손님에게만, 무제한 중이 아닐 때. 로그인하면 준다(lib/dot/trial.ts). */}
+        {mounted && signedIn && !account.linked && !balance.구독까지 && (
+          <a className="kk-foot-ad kk-foot-buy" href="/dot/login">
+            {lang === "en" ? "🎁 Sign in — 3 days of unlimited chat, free" : "🎁 로그인하면 무제한 대화 3일 무료"}
+          </a>
+        )}
       </div>
 
       {toast && <div className="kk-toast">{toast}</div>}
