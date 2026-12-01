@@ -115,3 +115,36 @@ def main(tag: str = "chat-v1", epochs: int = 1, base: bool = True, train_file: s
     after["train"] = tr
     json.dump(after, open(f"engine/data/student/{tag}-after.json", "w", encoding="utf-8"), ensure_ascii=False)
     print(f"학생 답 뽑음 · {after['minutes']:.1f}분", flush=True)
+
+
+@app.function(gpu=GPU, image=image, volumes={"/vol": vol}, timeout=2 * 3600, single_use_containers=True)
+def generate_many(tests: list, adapters: list):
+    """12-01 추가 판정 v2: 한 그릇에서 바탕·여러 어댑터 답을 차례로(모델 한 번만 띄운다 — 값·시간 아낌)."""
+    from vllm import LLM, SamplingParams
+    from vllm.lora.request import LoRARequest
+    t0 = time.time()
+    try:
+        vol.reload()
+    except RuntimeError as e:
+        print("vol.reload 건너뜀:", str(e)[:120], flush=True)
+    llm = LLM(model=BASE, dtype="half", enable_lora=True, max_lora_rank=16, max_model_len=6144, gpu_memory_utilization=0.9, seed=0)
+    sp = SamplingParams(temperature=0.7, top_p=0.9, max_tokens=500, seed=0)
+    prompts = [prompt(t["messages"][0]["content"], t["messages"][1]["content"]) for t in tests]
+    res = {}
+    for k, ad in enumerate(adapters):
+        lr = LoRARequest(f"s{k}", k + 1, ad) if ad else None
+        outs = llm.generate(prompts, sp, lora_request=lr)
+        res[ad or "base"] = [{"i": i, "text": o.outputs[0].text, "cut": o.outputs[0].finish_reason == "length"} for i, o in enumerate(outs)]
+        print(f"{ad or 'base'} 답 {len(outs)}줄 · {(time.time()-t0)/60:.1f}분", flush=True)
+    return res
+
+
+@app.local_entrypoint()
+def eval2():
+    rd = lambda p: [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
+    tests = rd("engine/data/distill/chat-test-all.jsonl")
+    print(f"추가 판정 v2 · 시험 {len(tests)}줄", flush=True)
+    res = generate_many.remote(tests, [None, "/vol/rookery-student-chat-v1", "/vol/rookery-student-chat-v2"])
+    for key, name in [("base", "base"), ("/vol/rookery-student-chat-v1", "chat-v1"), ("/vol/rookery-student-chat-v2", "chat-v2")]:
+        json.dump({"outs": res[key]}, open(f"engine/data/student/eval2-{name}.json", "w", encoding="utf-8"), ensure_ascii=False)
+    print("저장: eval2-base · eval2-chat-v1 · eval2-chat-v2", flush=True)
