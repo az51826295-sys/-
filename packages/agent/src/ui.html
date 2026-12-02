@@ -2,103 +2,120 @@
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rookery</title>
 <style>
-/* 12-03 UI v3 — 사장님이 고른 조합: Bolt/v0 의 좌우 분할(대화 | 결과) · Devin/Jules 의 작업 단계 체크리스트 · Raycast 의 깔끔한 입력과 즉각적인 상태 표시 */
-:root{--bg:#141416;--pane:#19191c;--card:#202024;--card2:#26262b;--line:#2c2c32;--ink:#ededf0;--dim:#8d8c96;--faint:#5e5d66;--acc:#7c6cf0;--acc2:#2c2840;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--r:10px}
+/* 12-03 UI v4 — 사장님이 고른 생김새: Devin(흰 바탕·얇은 줄·접히는 › 단계 줄·떠 있는 결과 카드). 배치는 v3 그대로(왼쪽 목록 | 대화 | 결과) */
+:root{--bg:#f6f6f5;--pane:#ffffff;--card:#ffffff;--card2:#f3f3f2;--hov:#efefee;--line:#ebebea;--line2:#e0e0de;--ink:#1d1d1f;--dim:#6e6e73;--faint:#a3a3a8;--acc:#1d1d1f;--blue:#2563eb;--ok:#15a34a;--bad:#dc2626;--warn:#b45309;--r:12px}
 *{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI","Malgun Gothic",system-ui,sans-serif;display:grid;grid-template-columns:232px 440px minmax(0,1fr);overflow:hidden}
-body.home{grid-template-columns:232px minmax(0,1fr)}body.home #ws{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI Variable Text","Segoe UI","Malgun Gothic",system-ui,sans-serif;display:grid;grid-template-columns:248px minmax(400px,.9fr) minmax(0,1.1fr);overflow:hidden;-webkit-font-smoothing:antialiased}
+body.home{grid-template-columns:248px minmax(0,1fr)}body.home #ws{display:none}
 button{font:inherit;color:inherit;cursor:pointer}
-code,pre{font-family:Consolas,"D2Coding",monospace}
-code{background:#111114;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
-pre{white-space:pre-wrap;word-break:break-word;background:#111114;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;max-height:240px;overflow:auto;margin:8px 0 0}
+code,pre{font-family:"Cascadia Code",Consolas,"D2Coding",monospace}
+code{background:var(--card2);border-radius:5px;padding:1px 5px;font-size:12.5px}
+pre{white-space:pre-wrap;word-break:break-word;background:#fafaf9;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;max-height:240px;overflow:auto;margin:8px 0 0;color:#3a3a3c}
 .p{color:var(--ok)}.f{color:var(--bad)}.w{color:var(--warn)}.dim{color:var(--dim)}.small{font-size:12.5px}
-.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}@keyframes sp{to{transform:rotate(360deg)}}
-.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--dim);font-weight:400;white-space:nowrap}
-.tag.ai{border-color:#4a3f7a;color:#b9aef5}.tag.m{border-color:#2f4a36;color:#86d9a0}.tag.pg{border-color:#24506b;color:#8fc8ef}.tag.danger{border-color:#6b2b2b;color:#ff9b98}.tag.risky{border-color:#5a4a20;color:var(--warn)}
-.b{background:var(--acc);border:0;border-radius:8px;padding:7px 14px;font-weight:700;color:#fff;font-size:13px}.b.g{background:var(--card2);color:var(--ink)}.b.r{background:#3a1d20;color:#ffb3b0}.b:disabled{opacity:.4;cursor:default}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #cfcfd2;border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}@keyframes sp{to{transform:rotate(360deg)}}
+.tag{font-size:11px;border:1px solid var(--line2);border-radius:999px;padding:0 7px;color:var(--dim);font-weight:400;white-space:nowrap;background:#fafaf9}
+.tag.ai{border-color:#e9d5ff;color:#7c3aed;background:#faf5ff}.tag.m{border-color:#bbf7d0;color:#15803d;background:#f0fdf4}.tag.pg{border-color:#bfdbfe;color:#1d4ed8;background:#eff6ff}.tag.danger{border-color:#fecaca;color:#b91c1c;background:#fef2f2}.tag.risky{border-color:#fde68a;color:#92400e;background:#fffbeb}
+.b{background:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:6px 14px;font-weight:600;color:#fff;font-size:13px}.b.g{background:#fff;color:var(--ink);border-color:var(--line2)}.b.g:hover{background:var(--card2)}.b.r{background:#fff;color:var(--bad);border-color:#fecaca}.b:disabled{opacity:.4;cursor:default}
 .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 /* ── 왼쪽 ── */
-.l{background:var(--pane);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.logo{font-weight:800;font-size:16px;padding:16px 14px 10px;display:flex;align-items:baseline;gap:6px}.logo span{font-size:11px;color:var(--faint);font-weight:400}
-.new{margin:0 10px 8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:left;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
-.new:hover{border-color:#3a3a42}.new kbd{font:11px Consolas,monospace;color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:0 5px}
-.list{flex:1;overflow:auto;padding:0 6px}
-.grp{font-size:11px;color:var(--faint);padding:10px 10px 4px}
-.item{display:flex;gap:6px;align-items:center;padding:7px 10px;border-radius:7px;color:var(--dim);font-size:13px;cursor:pointer}
-.item:hover{background:#202024}.item.on{background:var(--card2);color:var(--ink)}
-.item .tx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item b{font-weight:700;font-size:11.5px}.item .ago{font-size:11px;color:var(--faint);white-space:nowrap}
-.foot{border-top:1px solid var(--line);padding:10px 12px;font-size:12px;color:var(--dim);display:grid;gap:8px}
-.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-top:4px}.seg button{flex:1;background:none;border:0;padding:4px 0;color:var(--dim);font-size:11.5px}.seg .on{background:var(--acc2);color:var(--ink)}
-.foot a{color:var(--acc);cursor:pointer}
+.l{background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.logo{font-weight:700;font-size:15px;padding:16px 16px 12px;display:flex;align-items:center;gap:8px}.logo i{width:22px;height:22px;border-radius:6px;background:var(--ink);color:#fff;font:700 12px/22px "Segoe UI",sans-serif;text-align:center;font-style:normal}.logo span{font-size:11px;color:var(--faint);font-weight:400}
+.new{margin:0 10px 10px;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:7px 10px;text-align:left;display:flex;justify-content:space-between;align-items:center;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.new:hover{background:var(--card2)}.new kbd{font:11px Consolas,monospace;color:var(--faint)}
+.list{flex:1;overflow:auto;padding:0 8px}
+.grp{font-size:12px;color:var(--faint);padding:12px 8px 4px}.grp em{font-style:normal;margin-left:4px}
+.item{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;color:#3a3a3c;font-size:13.5px;cursor:pointer}
+.item:hover{background:var(--hov)}.item.on{background:#e9e9e7;color:var(--ink)}
+.item .bu{width:5px;height:5px;border-radius:50%;background:#c4c4c7;flex:none}
+.item .tx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item b{font-weight:600;font-size:11.5px}.item .ago{font-size:11px;color:var(--faint);white-space:nowrap}
+.foot{border-top:1px solid var(--line);padding:12px 14px;font-size:12px;color:var(--dim);display:grid;gap:9px}
+.seg{display:flex;background:var(--card2);border-radius:8px;padding:2px;margin-top:5px}.seg button{flex:1;background:none;border:0;padding:3px 0;color:var(--dim);font-size:11.5px;border-radius:6px}.seg .on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.foot a{color:var(--blue);cursor:pointer}
 /* ── 가운데: 대화 ── */
-.chat{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
-.status{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--pane);min-height:48px}
-.pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px;font-size:12.5px;max-width:100%;overflow:hidden}
-.pill .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.ok{border-color:#2f4a36;color:var(--ok)}.pill.no{border-color:#5a2a2a;color:var(--bad)}.pill.wait{border-color:#5a4a20;color:var(--warn)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;animation:pu 1.2s ease-in-out infinite}@keyframes pu{50%{opacity:.35}}
-.status .meta{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap}
-.stop{background:none;border:1px solid #5a2a2a;color:#ffb3b0;border-radius:7px;padding:3px 10px;font-size:12px}
-.flow{flex:1;overflow:auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:12px}
-.me{align-self:flex-end;background:var(--acc2);border-radius:12px 12px 3px 12px;padding:9px 13px;max-width:90%}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
-.h{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
-/* Devin/Jules 식 단계 체크리스트 */
-.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 4px}
-.st{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:7px}
-.st .ic{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid var(--line);color:var(--faint);margin-top:1px}
-.st.done .ic{background:#1f3a29;border-color:#2f6b45;color:var(--ok)}.st.fail .ic{background:#3a1d20;border-color:#6b2b2b;color:var(--bad)}
-.st.now{background:#23202f}.st.now .ic{border-color:var(--acc);border-right-color:transparent;animation:sp .9s linear infinite}
-.st.wait .ic{border-color:var(--warn);color:var(--warn)}
-.st .t{flex:1;min-width:0}.st .t b{font-weight:600;font-size:13px}.st .t div{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st.todo .t b{color:var(--faint)}
-.chk{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:13px}.chk .mk{width:16px;flex:none;text-align:center}
-.edit{display:flex;gap:6px;align-items:center;margin:4px 0}.edit input{flex:1;background:#141417;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px}
+.chat{display:flex;flex-direction:column;min-height:0;background:var(--pane);border-right:1px solid var(--line)}
+.status{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);min-height:50px}
+.crumb{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--dim);min-width:0;flex:1;white-space:nowrap}.crumb .fd{flex:none;max-width:140px;overflow:hidden;text-overflow:ellipsis}.crumb b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:flex;align-items:center;gap:7px;border-radius:999px;padding:3px 11px 3px 9px;font-size:12.5px;max-width:46%;overflow:hidden;background:var(--card2);color:#3a3a3c;flex:none}
+.pill .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.ok{background:#f0fdf4;color:var(--ok)}.pill.no{background:#fef2f2;color:var(--bad)}.pill.wait{background:#fffbeb;color:var(--warn)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--blue);flex:none;animation:pu 1.2s ease-in-out infinite}@keyframes pu{50%{opacity:.3}}
+.status .meta{font-size:12px;color:var(--faint);white-space:nowrap}
+.stop{background:#fff;border:1px solid var(--line2);color:var(--ink);border-radius:7px;padding:2px 10px;font-size:12px}.stop:hover{border-color:#fecaca;color:var(--bad)}
+.flow{flex:1;overflow:auto;padding:22px 26px 70px;display:flex;flex-direction:column;gap:14px}
+.me{align-self:flex-end;background:var(--card2);border-radius:18px;padding:9px 16px;max-width:88%;color:var(--ink)}.me .small{margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.h{font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+/* Devin 식 — 로키의 말(동그란 칸 없이 이름 + 글) */
+.msg{display:flex;gap:12px}.msg .av{width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font:700 13px/28px "Segoe UI",sans-serif;text-align:center;flex:none}
+.msg .bd{flex:1;min-width:0}.msg .nm{font-weight:600;font-size:14px}.msg .nm span{font-weight:400;color:var(--faint);font-size:12px;margin-left:6px}
+/* Devin 식 — 접히는 › 단계 줄 */
+.ln{color:var(--dim);font-size:13.5px}
+.ln>summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:center;padding:2px 0}.ln>summary::-webkit-details-marker{display:none}
+.ln>summary::before{content:"›";width:12px;color:var(--faint);font-size:16px;line-height:1;transition:transform .15s;display:inline-block;text-align:center}.ln[open]>summary::before{transform:rotate(90deg)}
+.ln>summary:hover{color:var(--ink)}.ln .in{padding:6px 0 4px 20px}
+.ln .a,.log .a{color:var(--ok)}.ln .r,.log .r{color:var(--bad)}
+/* 단계 체크리스트 */
+.steps{display:flex;flex-direction:column;gap:1px;padding:2px 0 2px 40px}
+.st{display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--dim);padding:2px 0}
+.st .ic{width:16px;height:16px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;border:1.5px solid #d4d4d6;color:transparent}
+.st.done .ic{background:var(--ok);border-color:var(--ok);color:#fff}.st.fail .ic{background:var(--bad);border-color:var(--bad);color:#fff}
+.st.now{color:var(--ink)}.st.now .ic{border-color:#d4d4d6;border-top-color:var(--ink);animation:sp .8s linear infinite}
+.st.wait{color:var(--ink)}.st.wait .ic{border-color:#f59e0b;background:#fffbeb;color:#b45309}
+.st .t{flex:1;min-width:0;display:flex;gap:8px;align-items:baseline;overflow:hidden}.st .t b{font-weight:400;white-space:nowrap}.st .t div{font-size:12.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st.done .t div{color:var(--ok)}.st.fail .t div{color:var(--bad)}.st.todo{color:var(--faint)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px;color:var(--ink)}.chk .mk{width:16px;flex:none;text-align:center}
+.edit{display:flex;gap:6px;align-items:center;margin:4px 0}.edit input{flex:1;background:#fff;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}.edit input:focus{outline:2px solid #bfdbfe;border-color:#93c5fd}
 .edit button,.x{background:none;border:0;color:var(--faint);font-size:16px;padding:0 4px}
-.addrow{background:none;border:1px dashed var(--line);border-radius:7px;color:var(--dim);padding:3px 10px;font-size:12px;margin-top:2px}
-.sec{font-size:11.5px;color:var(--faint);margin-top:10px}
-.ask{border-color:#5a4a20;background:#211d13}.ask.danger{border-color:#6b2b2b;background:#241415}
-.log{font:12.5px/1.65 Consolas,monospace;color:var(--dim)}.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.log .a{color:#86d9a0}.log .r{color:#ef9a98}.log .v{color:var(--ink);opacity:.85}
-.okc{border-color:#2f4a36}.noc{border-color:#5a2a2a}
+.addrow{background:none;border:1px dashed var(--line2);border-radius:8px;color:var(--dim);padding:3px 10px;font-size:12px;margin-top:2px}
+.sec{font-size:12px;color:var(--faint);margin-top:12px}
+.promise{border-color:#bfdbfe;box-shadow:0 0 0 3px #eff6ff}
+.ask{border-color:#fde68a;background:#fffdf5}.ask.danger{border-color:#fecaca;background:#fffafa}
+.log{font:12.5px/1.75 "Cascadia Code",Consolas,monospace;color:var(--dim)}.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.log .v{color:var(--ink)}
+.okc{border-color:#bbf7d0}.noc{border-color:#fecaca}
 .shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.shots img{width:180px;border:1px solid var(--line);border-radius:8px}.shots.big img{width:100%}
-/* ── 첫 화면 (Raycast 식 입력) ── */
-.homev{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:12vh 24px 40px;overflow:auto;min-height:0}
-.homev h1{font-size:28px;margin:0 0 6px;font-weight:800}.homev .sub{color:var(--dim);margin-bottom:22px;text-align:center}
-.cmd{width:100%;max-width:720px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
-.cmd textarea{width:100%;min-height:92px;resize:none;background:transparent;border:0;color:var(--ink);font:inherit;font-size:16px;outline:none;padding:16px 18px 6px}
-.cmd .bar{display:flex;align-items:center;gap:8px;padding:8px 10px 10px 12px;border-top:1px solid var(--line);background:#1d1d21}
-.fold{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink);max-width:55%;cursor:pointer}.fold span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:7px;padding:3px 8px;cursor:pointer;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kbd{margin-left:auto;font:11px Consolas,monospace;color:var(--faint)}
-.send{background:var(--acc);border:0;border-radius:8px;color:#fff;font-weight:700;padding:7px 14px}.send:disabled{opacity:.35}
-.qs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px;max-width:720px}.qs button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--dim);font-size:13px}.qs button:hover{color:var(--ink);border-color:#3a3a42}
-.homev .card{width:100%;max-width:720px;margin-bottom:12px}
-.homev input{background:#141417;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font:inherit}
-/* ── 오른쪽: 결과(Bolt/v0) ── */
-#ws{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
-.tabs{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--pane);min-height:48px}
-.tabs button{background:none;border:0;padding:5px 11px;border-radius:7px;color:var(--dim);font-size:13px}.tabs .on{background:var(--card2);color:var(--ink)}
-.tabs .sp{flex:1}.tabs select{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:4px 8px;font:inherit;font-size:12.5px;max-width:200px}
-.tabs .tb{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink)}
-.wsb{flex:1;overflow:auto;min-height:0}.wsb.pv{padding:10px;display:flex}
-.wsb iframe{flex:1;width:100%;height:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
-.empty{color:var(--faint);font-size:13px;padding:60px 20px;text-align:center}
-.files{display:grid;grid-template-columns:260px 1fr;height:100%}.files .fl{border-right:1px solid var(--line);overflow:auto;padding:8px}
-.file{padding:6px 8px;border-radius:7px;cursor:pointer;font:12.5px Consolas,monospace;display:flex;justify-content:space-between;gap:8px}.file:hover{background:#202024}.file.on{background:var(--card2)}
-.files pre{margin:0;border:0;border-radius:0;max-height:none;height:100%;background:#111114}
-.rcw{padding:22px;max-width:640px}
-.receipt{border-color:#2f4a36;background:#141c17;border-radius:14px;padding:18px 20px}.receipt.no{border-color:#5a2a2a;background:#1c1414}
-.big{font-size:40px;font-weight:800;line-height:1.1;margin:4px 0 10px}
-.kv{display:flex;justify-content:space-between;margin:5px 0;font-size:13.5px}.kv span:first-child{color:var(--dim)}
-.rl{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}.rl .mk{width:16px;flex:none;text-align:center}
+/* Devin 의 PR 카드 → 로키의 끝 카드 */
+.donec{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.04)}.donec .tt{font-weight:600;font-size:15px;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ── 첫 화면 ── */
+.homev{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:13vh 28px 40px;overflow:auto;min-height:0;background:var(--pane)}
+.homev h1{font-size:30px;margin:0 0 6px;font-weight:600;letter-spacing:-.02em}.homev .sub{color:var(--dim);margin-bottom:26px;text-align:center}
+.cmd{width:100%;max-width:720px;background:#fff;border:1px solid var(--line2);border-radius:18px;box-shadow:0 4px 24px rgba(0,0,0,.06)}
+.cmd:focus-within{border-color:#c9c9cc;box-shadow:0 4px 28px rgba(0,0,0,.09)}
+.cmd textarea{width:100%;min-height:96px;resize:none;background:transparent;border:0;color:var(--ink);font:inherit;font-size:16px;outline:none;padding:16px 20px 4px}
+.cmd textarea::placeholder{color:var(--faint)}
+.cmd .bar{display:flex;align-items:center;gap:8px;padding:8px 12px 12px 14px}
+.fold{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:3px 10px;font-size:12.5px;color:var(--ink);max-width:50%;cursor:pointer}.fold:hover{background:var(--card2)}.fold span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{font-size:12px;color:var(--dim);border-radius:8px;padding:3px 8px;cursor:pointer;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip:hover{background:var(--card2)}
+.kbd{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.send{background:var(--ink);border:0;border-radius:50%;color:#fff;font-weight:700;width:34px;height:34px;font-size:16px;display:flex;align-items:center;justify-content:center}.send:disabled{opacity:.25}
+.qs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;max-width:720px}.qs button{background:#fff;border:1px solid var(--line2);border-radius:999px;padding:6px 14px;color:#3a3a3c;font-size:13px}.qs button:hover{background:var(--card2)}
+.homev .card{width:100%;max-width:720px;margin-bottom:14px}
+.homev input{background:#fff;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:8px 11px;font:inherit}
+/* ── 오른쪽: 떠 있는 결과 카드 ── */
+#ws{display:flex;flex-direction:column;min-height:0;background:var(--bg);padding:12px}
+.wsc{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.06);overflow:hidden}
+.tabs{display:flex;align-items:center;gap:2px;padding:8px 10px;border-bottom:1px solid var(--line);min-height:48px}
+.tabs button{background:none;border:0;padding:4px 11px;border-radius:7px;color:var(--dim);font-size:13px}.tabs button:hover{color:var(--ink)}.tabs .on{background:var(--card2);color:var(--ink);font-weight:500}
+.tabs .sp{flex:1}.tabs select{background:#fff;border:1px solid var(--line2);color:var(--ink);border-radius:7px;padding:3px 8px;font:inherit;font-size:12.5px;max-width:200px}
+.tabs .tb{background:#fff;border:1px solid var(--line2);border-radius:7px;padding:3px 10px;font-size:12.5px;color:var(--ink)}.tabs .tb:hover{background:var(--card2)}
+.wsb{flex:1;overflow:auto;min-height:0}.wsb.pv{display:flex}
+.wsb iframe{flex:1;width:100%;height:100%;border:0;background:#fff}
+.empty{color:var(--faint);font-size:13px;padding:80px 20px;text-align:center}
+.files{display:grid;grid-template-columns:240px 1fr;height:100%}.files .fl{border-right:1px solid var(--line);overflow:auto;padding:8px}
+.file{padding:5px 8px;border-radius:7px;cursor:pointer;font:12.5px "Cascadia Code",Consolas,monospace;display:flex;justify-content:space-between;gap:8px;color:#3a3a3c}.file:hover{background:var(--card2)}.file.on{background:#e9e9e7}
+.files pre{margin:0;border:0;border-radius:0;max-height:none;height:100%;background:#fafaf9}
+.rcw{padding:24px 26px;max-width:680px}
+.receipt{background:#fff}.receipt .lab{font-size:12.5px;color:var(--dim)}
+.big{font-size:38px;font-weight:600;line-height:1.15;margin:2px 0 14px;letter-spacing:-.02em}
+.kv{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--line)}.kv span:first-child{color:var(--dim)}
+.rl{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.rl .mk{width:16px;flex:none;text-align:center}
 </style></head><body class="home">
 <aside class="l">
-  <div class="logo">Rookery <span>v__VERSION__</span></div>
+  <div class="logo"><i>R</i>Rookery <span>v__VERSION__</span></div>
   <button class="new" id="new"><span id="newTx"></span><kbd>Ctrl+N</kbd></button>
   <div class="list" id="list"></div>
   <div class="foot" id="foot"></div>
 </aside>
 <section class="chat" id="chat"></section>
-<section id="ws"><div class="tabs" id="tabs"></div><div class="wsb" id="wsb"></div></section>
+<section id="ws"><div class="wsc"><div class="tabs" id="tabs"></div><div class="wsb" id="wsb"></div></div></section>
 <script>
 const T="__TOKEN__";
 const L={
@@ -127,7 +144,7 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  won:u=>`약 ${Math.max(1,Math.round(u*1400)).toLocaleString()}원`,secs:s=>s>=60?`${Math.floor(s/60)}분 ${s%60}초`:`${s}초`,
  saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
  plan:(u,f,p)=>p?"Pro — 무제한":`이번 달 무료 ${Math.min(u,f)}/${f}`,payH:"이번 달 무료 일을 다 썼어요",payS:(f,pr)=>`한 달에 ${f}개까지는 무료예요. 계속하려면 Pro(${pr}/월, 무제한)를 사고, 메일로 온 키를 넣어 주세요. AI 값은 지금처럼 내 OpenAI 계정에서 나가요.`,buy:"Pro 사기",licPh:"Pro 키 (메일로 받은 것)",licSave:"키 넣기",licBad:"키를 확인하지 못했어요(틀렸거나 해지됨).",
- stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0} · 예측 정확도 ${c.brier!=null?c.brier.toFixed(2):"-"}`,running:"진행 중"},
+ stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}${c.brier!=null?` · 예측 오차 ${c.brier.toFixed(2)}`:""}`,statsTip:"예측 오차 — 로키가 '통과할 것 같다'고 한 확률이 실제와 얼마나 어긋났나. 0 에 가까울수록 정확.",running:"진행 중"},
 en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
  modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
  keyOn:k=>`Key …${k}`,change:"change",keyH:"Add your OpenAI key",keyNote:"Your key is stored only on this computer (~/.rookery/agent) and goes only to OpenAI. AI costs are billed to your OpenAI account.",save:"Save",
@@ -153,14 +170,20 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  won:u=>`${u.toFixed(4)}`,secs:s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`,
  saveR:"Open receipt",openF:"Open folder",lockedNote:"Checks were locked before any work, and the result was judged only by them.",
  plan:(u,f,p)=>p?"Pro — unlimited":`Free this month ${Math.min(u,f)}/${f}`,payH:"You've used this month's free tasks",payS:(f,pr)=>`${f} tasks a month are free. To keep going, get Pro (${pr}/month, unlimited) and enter the key you receive by email. AI costs still go to your own OpenAI account.`,buy:"Get Pro",licPh:"Pro key (from the email)",licSave:"Use key",licBad:"Could not verify this key (mistyped or cancelled).",
- stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0} · Brier ${c.brier!=null?c.brier.toFixed(2):"-"}`,running:"running"}};
+ stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0} · Brier ${c.brier!=null?c.brier.toFixed(2):"-"}`,statsTip:"Brier score — how far Rookery's predicted pass chance was from what happened. Closer to 0 is better.",running:"running"}};
 const L2={
  ko:{pvWait:"페이지가 만들어지면 여기에 바로 떠요",stepPlan:"확인 방법 약속",stepDecide:"AI 고르기",stepWork:"만들기",stepCheck:"확인하기",stepReceipt:"확인서",
   sPlan:"확인 방법을 정하는 중…",sConfirm:"약속을 보고 '이대로 시작'을 눌러 주세요",sDecide:"맞는 AI 를 고르는 중…",sThink:"생각하는 중…",sAsk:"허락을 기다려요",sCheck:"확인하는 중…",sLearn:"떨어진 이유를 배우는 중…",
-  sPass:(m,n)=>`통과 ${m}/${n}`,sFail:(m,n)=>`못 넘음 ${m}/${n}`,retry:(a,b)=>`다시 ${a}/${b}판`,ctrlEnter:"Ctrl+Enter 로 맡기기",go2:"맡기기"},
+  sPass:(m,n)=>`통과 ${m}/${n}`,sFail:(m,n)=>`못 넘음 ${m}/${n}`,retry:(a,b)=>`다시 ${a}/${b}판`,ctrlEnter:"Ctrl+Enter 로 맡기기",go2:"↑",
+  handTo:s=>`${s} 에게 맡길게요`,workSum:(f,r)=>`파일 ${f}개를 쓰고 명령을 ${r}번 돌렸어요`,checkSum:n=>`약속한 확인 ${n}개를 돌려 봤어요 —`,filesN:n=>`파일 ${n}개`,seeR:"확인서 보기"},
  en:{pvWait:"The page shows up here as soon as it is written",stepPlan:"Promise the checks",stepDecide:"Pick the AI",stepWork:"Build",stepCheck:"Check",stepReceipt:"Receipt",
   sPlan:"Deciding how to check…",sConfirm:"Review the promise, then press Start",sDecide:"Picking the right AI…",sThink:"Thinking…",sAsk:"Waiting for your OK",sCheck:"Checking…",sLearn:"Learning why it failed…",
-  sPass:(m,n)=>`Passed ${m}/${n}`,sFail:(m,n)=>`Not passed ${m}/${n}`,retry:(a,b)=>`retry ${a}/${b}`,ctrlEnter:"Ctrl+Enter to start",go2:"Start"}};
+  sPass:(m,n)=>`Passed ${m}/${n}`,sFail:(m,n)=>`Not passed ${m}/${n}`,retry:(a,b)=>`retry ${a}/${b}`,ctrlEnter:"Ctrl+Enter to start",go2:"↑",
+  handTo:s=>`Handing this to ${s}`,workSum:(f,r)=>`Wrote ${f} file${f===1?"":"s"} and ran ${r} command${r===1?"":"s"}`,checkSum:n=>`Ran the ${n} promised checks —`,filesN:n=>`${n} file${n===1?"":"s"}`,seeR:"View receipt"}};
+/* 접힌 › 줄을 사람이 열고 닫은 것은 다시 그려도 기억한다 */
+const 열림=new Map();const opened=(k,dflt)=>(열림.has(k)?열림.get(k):dflt)?"open":"";
+// toggle 이벤트는 그리기(open 속성)에도 뜬다 → 사람 손(클릭)만 기억한다
+document.addEventListener("click",e=>{const s=e.target.closest?.("summary"),d=s?.parentElement;if(d?.dataset?.o)열림.set(d.dataset.o,!d.open)});
 for(const k of ["ko","en"])Object.assign(L[k],L2[k]);
 let lang=(navigator.language||"en").startsWith("ko")?"ko":"en";
 let S={},view=null,R=null,es=null,tab="preview",fileSel=null,fileText="",draft=null,showKey=false,needPay=false,folderNow=null,pvSel=null,pvShown="";
@@ -216,7 +239,8 @@ function now(){
 const 초=()=>Math.round((Date.now()-R.startAt)/1000);
 function statusBar(){
   const n=now(),run=!R.ended&&!R.done;
-  return `<div class="pill ${n.cls}">${run&&!n.cls?`<span class="dot"></span>`:n.cls==="ok"?"✓":n.cls==="no"?"✗":n.cls==="wait"?"●":""}<span class="tx">${esc(n.tx)}</span></div>
+  const 폴더=(R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"";
+  return `<span class="crumb">${폴더?`<span class="fd" title="${esc(R.folder)}">📁 ${esc(폴더)}</span><span style="color:var(--faint)">›</span>`:""} <b>${esc(R.task)}</b></span><div class="pill ${n.cls}">${run&&!n.cls?`<span class="dot"></span>`:n.cls==="ok"?"✓":n.cls==="no"?"✗":n.cls==="wait"?"●":""}<span class="tx">${esc(n.tx)}</span></div>
    <span class="meta" id="meta">${t("secs")(R.done?.sec??초())} · ${t("won")(R.usd||0)}</span>${run?`<button class="stop" id="stopRun">${t("stop")}</button>`:""}`;
 }
 /* ── 단계 체크리스트 — Devin/Jules ── */
@@ -242,26 +266,30 @@ function promise(){
   const list=(k,label,isCode)=>{const arr=draft[k]||[];
     return `<div class="sec">${label}</div>`+arr.map((v,i)=>`<div class="edit"><input data-k="${k}" data-i="${i}" value="${esc(v)}"><button data-del="${k}:${i}">×</button></div>`).join("")+`<button class="addrow" data-add="${k}">${t("add")}</button>`};
   const pages=(draft.pages||[]).map((x,i)=>`<div class="chk"><span class="mk">◉</span><span style="flex:1"><b>${esc(x.path)}</b> ${tagOf("page")}${x.script?`<details><summary class="small dim">${t("script")}</summary><pre>${esc(x.script)}</pre></details>`:""}${x.afterReload?`<details><summary class="small dim">${t("afterReload")}</summary><pre>${esc(x.afterReload)}</pre></details>`:""}</span><button class="x" data-delp="${i}">×</button></div>`).join("");
-  return `<div class="card" style="border-color:#4a3f7a"><div class="h">${t("promiseH")} <span class="tag">${t("lockTag")}</span></div><div class="small dim">${t("promiseS")}</div>
+  return `<div class="card promise"><div class="h">${t("promiseH")} <span class="tag">${t("lockTag")}</span></div><div class="small dim">${t("promiseS")}</div>
    ${list("commands",t("cmds"),true)}${list("files",t("files"),false)}${pages?`<div class="sec">${t("pages")}</div>${pages}`:""}${list("criteria",t("crit"),false)}
    ${R.notes.includes("no-browser")?`<div class="small w" style="margin-top:6px">${t("noBrowser")}</div>`:""}
    <details style="margin-top:8px"><summary class="small dim" style="cursor:pointer">${t("brief")}</summary><pre>${esc(p.brief)}</pre></details>
    <div class="btns"><button class="b" id="startPlan">${t("start")}</button><button class="b g" id="cancelPlan">${t("cancel")}</button></div></div>`;
 }
 function roundCards(rd){
-  const d=rd.dec;let h="";
-  if(d.why)h+=`<div class="card"><div class="h">${t("decideH")} <span class="tag">${t("round")(rd.n,rd.of)}</span></div><div><b>${esc(d.seat)}</b> · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b></div><div class="small dim" style="margin-top:4px">${esc(d.why)}</div></div>`;
+  const d=rd.dec,live=!rd.check&&!R.ended;let h="";
+  // Devin 식: 로키가 말한다(이름 + 글), 한 일은 › 한 줄로 접힌다
+  if(d.why)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery<span>${t("round")(rd.n,rd.of)}</span></div><div>${esc(t("handTo")(d.seat))} · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b></div><div class="small dim" style="margin-top:2px">${esc(d.why)}</div></div></div>`;
   const log=rd.tools.map(x=>x.name==="ran"?`<pre>exit ${esc(x.code)}\n${esc(x.out)}</pre>`:x.name==="auto"?`<div>▶ <span class="v">${esc(x.command)}</span> <span class="small">· ${t("autoRan")}</span></div>`
     :`<div>${x.name==="write"?"✎":x.name==="run"?"▶":x.name==="page"?"◉":"·"} <span class="v">${esc(t("verb")[x.name]||x.name)}</span> ${esc(x.path||x.command||"")}${x.name==="write"?` <span class="a">+${x.added??0}</span> <span class="r">−${x.removed??0}</span>`:""}</div>`).join("");
-  if(log||rd.summary)h+=`<div class="card"><div class="log">${log}</div>${rd.summary?`<div class="small" style="margin-top:8px">${esc(rd.summary)}</div>`:""}</div>`;
+  if(log){const 쓴=rd.tools.filter(x=>x.name==="write"),돈=rd.tools.filter(x=>x.name==="run"||x.name==="auto").length,더=쓴.reduce((s,x)=>s+(x.added||0),0),뺀=쓴.reduce((s,x)=>s+(x.removed||0),0);
+    const 줄=live?`<span class="spin"></span> ${esc(t("workH"))}…`:esc(t("workSum")(new Set(쓴.map(x=>x.path)).size,돈));
+    h+=`<details class="ln" data-o="w${rd.n}" ${opened(`w${rd.n}`,live)}><summary>${줄}${쓴.length?` <span class="a">+${더}</span> <span class="r">−${뺀}</span>`:""}</summary><div class="in log">${log}</div></details>`}
+  if(rd.summary)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery</div><div>${esc(rd.summary)}</div></div></div>`;
   for(const a of R.asks.filter(a=>a.round===rd.n))h+=`<div class="card ask ${a.level==="danger"?"danger":""}"><div class="h">${t("askH")} <span class="tag ${a.level}">${esc(t("lv")[a.level]||a.level)}</span></div><pre style="margin-top:0">${esc(a.command)}</pre>
     ${a.state==="wait"&&!R.ended?`<div class="btns"><button class="b" data-ap="${a.id}:1">${t("allow")}</button><button class="b g" data-ap="${a.id}:0">${t("deny")}</button>${a.level!=="danger"?`<button class="b g" data-ap="${a.id}:all">${t("allowAll")}</button>`:""}</div>`:`<div class="small ${a.state==="ok"?"p":"f"}">${a.state==="ok"?"✓ "+t("allow"):"✗ "+t("deny")}</div>`}</div>`;
-  if(rd.check){const c=rd.check;h+=`<div class="card ${c.passed?"okc":"noc"}"><div class="h">${t("checkH")} <span class="${c.passed?"p":"f"}">${c.met}/${c.total}</span></div>${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}${shotsOf(rd)}</div>`}
-  if(rd.learn){const l=rd.learn;h+=`<div class="card"><div class="h">${t("learnH")} — ${esc(t("chg")[l.change]||l.change)}</div>${l.lesson?`<div class="small">${esc(l.lesson)}</div>`:""}</div>`}
+  if(rd.check){const c=rd.check;h+=`<details class="ln" data-o="c${rd.n}" ${opened(`c${rd.n}`,!c.passed)}><summary>${esc(t("checkSum")(c.total))} <span class="${c.passed?"p":"f"}">${c.met}/${c.total} ${c.passed?t("passTxt"):t("failTxt")}</span></summary><div class="in">${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}${shotsOf(rd)}</div></details>`}
+  if(rd.learn){const l=rd.learn;h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery<span>${t("learnH")}</span></div><div>${esc(t("chg")[l.change]||l.change)}</div>${l.lesson?`<div class="small dim">${esc(l.lesson)}</div>`:""}</div></div>`}
   return h;
 }
 function keyCard(){return `<div class="card"><div class="h">${t("keyH")}</div><div style="display:flex;gap:8px"><input id="key" type="password" placeholder="sk-..." autocomplete="off" style="flex:1"><button class="b" id="saveKey">${t("save")}</button></div><div class="small dim" style="margin-top:8px">${t("keyNote")}</div><div class="small f" id="keyErr"></div></div>`}
-function payCard(){return `<div class="card" style="border-color:#5a4a20"><div class="h">${t("payH")}</div><div class="small">${esc(t("payS")(S.free||10,"$"+(S.price||9)))}</div><div class="btns"><button class="b" id="buy">${t("buy")}</button></div><div style="display:flex;gap:8px;margin-top:10px"><input id="lic" placeholder="${esc(t("licPh"))}" style="flex:1"><button class="b g" id="licSave">${t("licSave")}</button></div><div class="small f" id="licErr"></div></div>`}
+function payCard(){return `<div class="card" style="border-color:#fde68a;background:#fffdf5"><div class="h">${t("payH")}</div><div class="small">${esc(t("payS")(S.free||10,"$"+(S.price||9)))}</div><div class="btns"><button class="b" id="buy">${t("buy")}</button></div><div style="display:flex;gap:8px;margin-top:10px"><input id="lic" placeholder="${esc(t("licPh"))}" style="flex:1"><button class="b g" id="licSave">${t("licSave")}</button></div><div class="small f" id="licErr"></div></div>`}
 function homeView(){
   if(folderNow==null)folderNow=(S.recent||[])[0]||"";
   const 이름=folderNow?folderNow.split(/[\\/]/).filter(Boolean).pop():t("pickFolder");
@@ -274,9 +302,14 @@ function homeView(){
    <div class="qs">${t("qs").map(([a],i)=>`<button data-qs="${i}">${esc(a)}</button>`).join("")}</div></div>`;
 }
 function chatView(){
-  let h=`<div class="status" id="status">${statusBar()}</div><div class="flow" id="flow">${steps()}<div class="me">${esc(R.task)}<div class="small dim">📁 ${esc(R.folder)}</div></div>`;
+  let h=`<div class="status" id="status">${statusBar()}</div><div class="flow" id="flow"><div class="me">${esc(R.task)}</div>${steps()}`;
   h+=promise();for(const rd of R.rounds)h+=roundCards(rd);
   if(R.error)h+=`<div class="card noc"><div class="h f">${t("err")}</div><pre>${esc(R.error)}</pre></div>`;
+  const d=R.done;
+  if(d&&d.total){const fs=Object.values(R.files),더=fs.reduce((s,o)=>s+(o.a||0),0),뺀=fs.reduce((s,o)=>s+(o.r||0),0);
+    h+=`<div class="donec"><div class="tt">${esc(R.task)}</div><div class="small dim"><span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.met}/${d.total} ${d.passed?t("passTxt"):t("failTxt")}</span> · ${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span> · ${t("won")(d.usd||0)} · ${t("secs")(d.sec||0)}</div>
+     <div class="btns"><button class="b" id="doneR">${t("seeR")}</button><button class="b g" id="doneF">${t("openF")}</button></div></div>`}
+  else if(d&&d.stopped)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery</div><div class="f">${esc(t("stopped")[d.stopped]||t("doneNo"))}</div></div></div>`;
   return h+`</div>`;
 }
 /* ── 오른쪽 결과 ── */
@@ -307,14 +340,14 @@ function paintLeft(){
   $("#newTx").textContent=t("newTask");
   const 줄=r=>{const res=r.result;const badge=res?(res.total?`<b class="${res.passed?"p":"f"}">${res.met??0}/${res.total}</b>`:`<b class="f">✕</b>`):r.done?"":`<span class="spin"></span>`;
     const s=Math.max(0,Math.round((Date.now()-Date.parse(r.at))/1000));
-    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="tx" title="${esc(r.task)}">${esc(r.task)}</span><span class="ago">${esc(t("ago")(s))}</span>${badge}</div>`};
+    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="bu"></span><span class="tx" title="${esc(r.task)}">${esc(r.task)}</span><span class="ago">${esc(t("ago")(s))}</span>${badge}</div>`};
   const 도는=(S.runs||[]).filter(r=>!r.done),끝=(S.runs||[]).filter(r=>r.done);
   $("#list").innerHTML=(도는.length?`<div class="grp">${t("grpRun")}</div>`+도는.map(줄).join(""):"")+(끝.length?`<div class="grp">${t("grpDone")}</div>`+끝.map(줄).join(""):"");
   document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
-  $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#1d2a1f;border:1px solid #2f4a36;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
+  $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
    <div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
    <div>${S.hasKey?`${esc(t("keyOn")(S.keyTail))} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div>
-   <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small">${esc(t("stats")(S.card||{}))}</div><div><a id="lang">한국어 / English</a></div>`;
+   <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small" title="${esc(t("statsTip"))}">${esc(t("stats")(S.card||{}))}</div><div><a id="lang">한국어 / English</a></div>`;
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
   const u=$("#upd");if(u&&S.zip)u.onclick=()=>api("/api/update",{});
   const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;goHome()};
@@ -350,6 +383,8 @@ function wireHome(){
 }
 function wireChat(){
   const st=$("#stopRun");if(st)st.onclick=()=>{st.disabled=true;api("/api/stop",{run:view})};
+  const dr=$("#doneR");if(dr)dr.onclick=()=>{tab="receipt";pvShown="";paintWs()};
+  const df=$("#doneF");if(df)df.onclick=()=>api("/api/open",{run:view,what:"folder"});
   document.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{draft[x.dataset.k][+x.dataset.i]=x.value});
   document.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const[k,i]=x.dataset.del.split(":");draft[k].splice(+i,1);paint()});
   document.querySelectorAll("[data-delp]").forEach(x=>x.onclick=()=>{draft.pages.splice(+x.dataset.delp,1);paint()});
