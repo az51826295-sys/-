@@ -90,11 +90,11 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  noFolder:"폴더를 찾을 수 없어요.",needBoth:"폴더와 할 일을 둘 다 적어 주세요.",
  promiseH:"약속 — 이렇게 확인할게요",lockTag:"일 시작 전에 잠금",promiseS:"고칠 게 있으면 지금 고치세요. 일이 끝나면 이 기준으로만 판정합니다.",lockedTag:"잠금",
  cmds:"돌려 볼 명령 (0 으로 끝나야 통과)",files:"있어야 할 파일",crit:"읽어서 볼 기준",add:"+ 추가",start:"이대로 시작",cancel:"그만",brief:"일하는 AI 에게 줄 설명",
- tagM:"기계",tagAI:"AI 판정",tagP:"화면",pages:"화면으로 볼 것 (브라우저로 열어 눌러 본다)",script:"시험 스크립트",afterReload:"새로고침 뒤",shots:"화면",noBrowser:"Edge/Chrome 을 못 찾아 화면 확인은 뺐어요.",
+ upd:v=>`새 판 ${v} 이 나왔어요`,updZip:"받기 — 새 zip 을 받아 덮어쓰면 됩니다(장부·설정은 그대로)",updNpx:"npx rookery-director@latest app 으로 켜면 새 판이에요",tagM:"기계",tagAI:"AI 판정",tagP:"화면",pages:"화면으로 볼 것 (브라우저로 열어 눌러 본다)",script:"시험 스크립트",afterReload:"새로고침 뒤",shots:"화면",noBrowser:"Edge/Chrome 을 못 찾아 화면 확인은 뺐어요.",
  decideH:"로키의 결정",round:(a,b)=>`${a}/${b}판`,effort:{light:"가볍게",normal:"보통",thorough:"꼼꼼히"},pred:"통과 예측",via:{judge:"판단자",ledger:"장부가 답함",learn:"배워서 다시",escalate:"한 칸 위로",guard:"기본값",explore:"떠보기"},
  workH:"일하는 중",workDone:"일함",askH:"허락이 필요해요",lv:{danger:"지우기·밖으로 보내기",risky:"설치·인터넷·이동",safe:"일반"},allow:"허락",deny:"거절",allowAll:"이번 일 동안 전부",
  autoRan:"묻지 않고 돌림",checkH:"확인",learnH:"배우기",chg:{seat:"AI 를 바꿔 다시",design:"같은 AI, 한 가지만 바꿔 다시",stop:"그만 — 이 방식으로는 안 됩니다"},
- doneOk:"끝 — 약속한 확인을 전부 넘었어요",doneNo:"끝 — 약속한 확인을 넘지 못했어요",stopped:{cancel:"약속 단계에서 그만뒀어요",user:"멈췄어요",learn:"로키가 그만하자고 했어요",top:"더 올릴 AI 가 없어요"},
+ doneOk:"끝 — 약속한 확인을 전부 넘었어요",doneNo:"끝 — 약속한 확인을 넘지 못했어요",stopped:{conflict:"확인끼리 서로 맞지 않는 것 같아요 — 판마다 떨어지는 확인이 바뀌기만 해요. 약속을 고쳐서 다시 맡겨 주세요.",cancel:"약속 단계에서 그만뒀어요",user:"멈췄어요",learn:"로키가 그만하자고 했어요",top:"더 올릴 AI 가 없어요"},
  err:"오류",stop:"멈추기",
  tabs:{prog:"진행",files:"바뀐 파일",receipt:"확인서"},
  st:{plan:"약속",decide:"로키의 결정",work:"일",check:"확인",learn:"배우기",done:"끝"},
@@ -113,11 +113,11 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  noFolder:"Folder not found.",needBoth:"Fill in both the folder and the task.",
  promiseH:"Promise — this is how it will be checked",lockTag:"locked before work",promiseS:"Change anything now. When the work is done, it is judged only by these checks.",lockedTag:"locked",
  cmds:"Commands to run (must exit 0)",files:"Files that must exist",crit:"Criteria to read",add:"+ add",start:"Start with these",cancel:"Cancel",brief:"Brief for the AI",
- tagM:"machine",tagAI:"AI review",tagP:"browser",pages:"Pages to open (in a real browser, with clicks)",script:"test script",afterReload:"after reload",shots:"Screens",noBrowser:"No Edge/Chrome found — page checks were dropped.",
+ upd:v=>`Version ${v} is out`,updZip:"Download — unzip over the old folder (your ledger and settings stay)",updNpx:"Start with npx rookery-director@latest app to get it",tagM:"machine",tagAI:"AI review",tagP:"browser",pages:"Pages to open (in a real browser, with clicks)",script:"test script",afterReload:"after reload",shots:"Screens",noBrowser:"No Edge/Chrome found — page checks were dropped.",
  decideH:"Rookery's decision",round:(a,b)=>`round ${a}/${b}`,effort:{light:"light",normal:"normal",thorough:"thorough"},pred:"predicted pass",via:{judge:"judge",ledger:"ledger answered",learn:"learned retry",escalate:"one step up",guard:"fallback",explore:"exploring"},
  workH:"Working",workDone:"Worked",askH:"Needs your OK",lv:{danger:"delete / send out",risky:"install / network / move",safe:"normal"},allow:"Allow",deny:"Deny",allowAll:"Allow all for this task",
  autoRan:"ran without asking",checkH:"Check",learnH:"Learning",chg:{seat:"Try a different AI",design:"Same AI, change one thing",stop:"Stop — this approach will not work"},
- doneOk:"Done — every promised check passed",doneNo:"Done — the promised checks did not pass",stopped:{cancel:"Cancelled at the promise step",user:"Stopped",learn:"Rookery decided to stop",top:"No stronger AI left"},
+ doneOk:"Done — every promised check passed",doneNo:"Done — the promised checks did not pass",stopped:{conflict:"The checks seem to contradict each other — each round a different check fails. Fix the promise and try again.",cancel:"Cancelled at the promise step",user:"Stopped",learn:"Rookery decided to stop",top:"No stronger AI left"},
  err:"Error",stop:"Stop",
  tabs:{prog:"Progress",files:"Changed files",receipt:"Receipt"},
  st:{plan:"Promise",decide:"Decision",work:"Work",check:"Check",learn:"Learning",done:"Done"},
@@ -172,6 +172,9 @@ function paintLeft(){
   document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
   $("#mode").innerHTML=["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("");
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
+  $("#upd")?.remove();
+  if(S.update){const u=document.createElement("div");u.id="upd";u.style.cssText="background:#1d2a1f;border:1px solid #2f4a36;border-radius:8px;padding:8px 10px;color:var(--ink);cursor:pointer";
+    u.innerHTML=`<b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div>`;if(S.zip)u.onclick=()=>api("/api/update",{});$(".foot").prepend(u)}
   $("#keyline").innerHTML=S.hasKey?`${esc(t("keyOn")(S.keyTail))} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`;
   const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;view=null;paint()};
   $("#stats").innerHTML=`<div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div>${esc(t("stats")(S.card||{}))}</div>`;

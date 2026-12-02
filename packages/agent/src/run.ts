@@ -95,6 +95,9 @@ const PLAN_SYS = `You plan one task for an AI agent that works inside ONE folder
 Write the brief for the worker, and LOCK how the result will be checked BEFORE any work is done.
 Prefer machine checks (commands, files, browser page checks) — they cost nothing and cannot be talked into passing.
 If the task makes a web page or browser game, ALWAYS add a page check that really interacts with it (e.g. type into the input, click add, check the list grew; afterReload: check it is still there).
+Page checks run IN ORDER on the same page and storage: \`script\`, then a reload, then \`afterReload\` — afterReload sees exactly the state the script left behind.
+Make them consistent: if afterReload expects an item to persist, the script must NOT delete it (test deleting with a second item instead). Read your checks once more and make sure ONE correct implementation can pass ALL of them.
+
 Write the brief and criteria in the same language as the task.
 Commands run in the work folder on {OS} with its default shell. Only use tools that surely exist there (node/python only if the folder or task implies them).
 Never plan anything that deletes files outside the folder, installs system software, or touches credentials.`;
@@ -184,6 +187,10 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   총 += d.usd;
   const 끝판 = Math.min(inp.maxRounds ?? 4, roundsOf(d.effort));
   let parent: string | undefined, 덧말 = "", 앞실패 = "";
+  /** 12-03 **약속끼리 안 맞는가** — 판마다 떨어지는 확인이 서로 바뀌기만 하면(앞 판에 넘은 게 이번엔 떨어지고, 앞에 떨어진 게 이번엔 넘고)
+      일이 아니라 약속이 모순일 가능성이 크다. 데모 판에서 "추가했다 지운다" 시험과 "새로고침 뒤 남아 있다" 확인이 맞붙어 3판을 태웠다.
+      그럴 땐 AI 에게 또 시키지 않고 사람에게 돌린다. */
+  let 앞떨어진: Set<string> | null = null;
   for (let 판 = 1; 판 <= 끝판; 판++) {
     if (inp.stopped()) break;
     const row: Row = { id: randomBytes(4).toString("hex"), at: new Date().toISOString(), task: inp.task.slice(0, 2000), kind: 계획.kind,
@@ -283,6 +290,12 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
     emit("checked", { round: 판, passed, met, total: 결과.length, results: 결과, usd: 총 });
     마지막 = { results: 결과, met, total: 결과.length, seat: d.seat, predicted: d.predictedPass, round: 판 };
     if (passed) return 끝내기(true);
+    const 떨어진 = new Set(결과.filter((x) => !x.pass).map((x) => x.what));
+    if (앞떨어진 && 앞떨어진.size && 떨어진.size && [...떨어진].every((w) => !앞떨어진!.has(w))) {
+      emit("note", { text: "checks-conflict" });
+      return 끝내기(false, { stopped: "conflict" });
+    }
+    앞떨어진 = 떨어진;
     if (inp.stopped()) break;
 
     // ⑤ 배우기 — **판이 남지 않아도** 교훈은 남긴다(다음 같은 종류 일의 판단자가 읽는다)

@@ -23,7 +23,15 @@ import { gate, PLAN, SALE } from "../../../src/lib/director/license";
 // @ts-expect-error esbuild 가 글로 묶는다(--loader:.html=text)
 import UI from "./ui.html";
 
-const VERSION = "0.2.0";
+/** 꾸러미(rookery-director)와 같은 번호를 쓴다 — 새 판 알림이 npm 의 최신 번호와 견준다. */
+const VERSION = process.env.ROOKERY_TEST_VERSION || "0.5.2";   // 시험용 덮어쓰기: 낡은 판인 척해서 새 판 알림을 본다
+const RELEASES = "https://github.com/az51826295-sys/rookery-director/releases/latest";
+/** **새 판 알림** (12-03 사장님 "업데이트는 어캐해?") — 켤 때 한 번 npm 의 최신 번호만 묻는다(우리 서버 없음, 손님 정보 안 보냄). */
+let 새판: string | null = null;
+const 번호 = (v: string) => v.split(".").map((x) => Number.parseInt(x, 10) || 0);
+const 더새것 = (a: string, b: string) => { const [x, y] = [번호(a), 번호(b)]; for (let i = 0; i < 3; i++) { if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0); } return false; };
+fetch("https://registry.npmjs.org/rookery-director/latest", { signal: AbortSignal.timeout(5000) })
+  .then((r) => r.json()).then((j: { version?: string }) => { if (j.version && 더새것(j.version, VERSION)) 새판 = j.version; }).catch(() => { /* 오프라인이면 조용히 */ });
 if (process.argv.includes("--version")) { console.log(`rookery-agent ${VERSION}`); process.exit(0); }
 const HOME = process.env.ROOKERY_AGENT_HOME || join(homedir(), ".rookery", "agent");
 const RUNS = join(HOME, "runs");
@@ -130,7 +138,7 @@ const server = http.createServer(async (req, res) => {
     const c = db.config();
     const 판 = 이번달일(), pro = !!열쇠();
     json(res, 200, { used: 판, free: PLAN.freePerMonth, pro, price: PLAN.proUsdPerMonth, buyUrl: SALE.buyUrl, hasKey: !!c.key, keyTail: c.key ? c.key.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky",
-      seats: db.seats(), card: db.scorecard(), runs: 지난일(), home: HOME, version: VERSION });
+      seats: db.seats(), card: db.scorecard(), runs: 지난일(), home: HOME, version: VERSION, update: 새판, zip: /[\\/]app[\\/]rookery-agent\.cjs$/.test(process.argv[1] ?? "") });
     return;
   }
   if (url.pathname === "/api/key" && req.method === "POST") {
@@ -148,6 +156,7 @@ const server = http.createServer(async (req, res) => {
     if (!g.ok) { json(res, 400, { error: "license-bad" }); return; }
     db.saveConfig({ license: key }); json(res, 200, { ok: true }); return;
   }
+  if (url.pathname === "/api/update" && req.method === "POST") { 열기(RELEASES); json(res, 200, { ok: true }); return; }
   if (url.pathname === "/api/buy" && req.method === "POST") { if (SALE.buyUrl) 열기(SALE.buyUrl); json(res, 200, { ok: true }); return; }
   if (url.pathname === "/api/settings" && req.method === "POST") {
     const b = await body(req); const c: Record<string, unknown> = {};
