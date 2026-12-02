@@ -7,7 +7,7 @@
     "rookery-agent": "dist/agent.mjs"
   },
   "files": [
-    "dist",
+    "dist/agent.mjs",
     "README.md"
   ],
   "engines": {
@@ -19,5 +19,14 @@
     "puppeteer-core": "^24.10.0"
   },
   "license": "UNLICENSED",
-  "private": true
+  "homepage": "https://github.com/az51826295-sys/rookery-director",
+  "keywords": [
+    "ai-agent",
+    "agent",
+    "desktop",
+    "openai",
+    "byok",
+    "verification",
+    "llm"
+  ]
 }
