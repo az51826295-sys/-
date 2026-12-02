@@ -13,14 +13,27 @@ import { join } from "node:path";
 import { platform } from "node:os";
 import { pathToFileURL } from "node:url";
 
-export function 브라우저경로(): string | null {
+export function 브라우저경로(): string | null { return 브라우저후보()[0] ?? null; }
+/** 있는 것 전부(앞이 먼저). 12-03: 이 PC 의 Edge 가 업데이트 중간이라 msedge.exe 만 있고 본체 폴더가 없어 **안 켜졌다** —
+    그 하나에 걸어 두면 일 전체가 "Failed to launch" 로 죽는다. 켜질 때까지 다음 것을 시도하고, 다 안 되면 못 잼. */
+export function 브라우저후보(): string[] {
   const 후보 = platform() === "win32"
     ? [`${process.env["ProgramFiles(x86)"]}\\Microsoft\\Edge\\Application\\msedge.exe`, `${process.env.ProgramFiles}\\Microsoft\\Edge\\Application\\msedge.exe`,
        `${process.env.ProgramFiles}\\Google\\Chrome\\Application\\chrome.exe`, `${process.env["ProgramFiles(x86)"]}\\Google\\Chrome\\Application\\chrome.exe`,
        `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`]
     : platform() === "darwin" ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
     : ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/microsoft-edge"];
-  return 후보.find((p) => p && existsSync(p)) ?? null;
+  return 후보.filter((p) => p && existsSync(p));
+}
+let 켜진경로: string | null = null;   // 한 번 켜진 것은 다음에도 그것부터
+async function 켜기(): Promise<any | null> {
+  const { default: puppeteer } = await import("puppeteer-core");
+  const 차례 = 켜진경로 ? [켜진경로, ...브라우저후보().filter((p) => p !== 켜진경로)] : 브라우저후보();
+  for (const exe of 차례) {
+    try { const b = await puppeteer.launch({ executablePath: exe, headless: true, args: ["--allow-file-access-from-files", "--no-first-run"], defaultViewport: { width: 1100, height: 760 } }); 켜진경로 = exe; return b; }
+    catch { /* 다음 것 */ }
+  }
+  return null;
 }
 
 export type PageCheck = { path: string; script?: string; afterReload?: string };
@@ -54,8 +67,8 @@ export async function 화면보기(root: string, c: PageCheck, shotDir?: string,
   if (!exe) { out.unmeasured = "no Edge/Chrome found"; return out; }
   const f = join(root, c.path);
   if (!existsSync(f)) { out.errors.push(`file not found: ${c.path}`); return out; }
-  const { default: puppeteer } = await import("puppeteer-core");
-  const b = await puppeteer.launch({ executablePath: exe, headless: true, args: ["--allow-file-access-from-files", "--no-first-run"], defaultViewport: { width: 1100, height: 760 } });
+  const b = await 켜기();
+  if (!b) { out.unmeasured = "Edge/Chrome would not start"; return out; }
   try {
     const page = await b.newPage();
     page.on("pageerror", (e: unknown) => out.errors.push(`uncaught: ${String((e as Error)?.message ?? e).split("\n")[0].slice(0, 200)}`));
