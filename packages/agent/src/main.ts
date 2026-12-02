@@ -19,6 +19,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 
 import { spawn, execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { runTask, store, type Plan } from "./run";
+import { gate, PLAN, SALE } from "../../../src/lib/director/license";
 // @ts-expect-error esbuild 가 글로 묶는다(--loader:.html=text)
 import UI from "./ui.html";
 
@@ -56,6 +57,18 @@ function 지난일(): { id: string; task: string; at: string; result?: Run["resu
     .filter(Boolean) as { id: string; task: string; at: string; result?: Run["result"]; done: boolean }[];
   for (const r of runs.values()) { const i = 들.findIndex((x) => x.id === r.id); const v = { id: r.id, task: r.task, at: r.at, result: r.result, done: r.done }; if (i >= 0) 들[i] = v; else 들.push(v); }
   return 들.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
+}
+/** 12-02 **값 받는 문** — 판단 엔진(MCP)과 같은 문(license.ts). 이번 달(UTC) 맡긴 **일** 수로 센다(다시 하는 판은 안 센다).
+    무료 PLAN.freePerMonth 개 뒤엔 Pro 키(Polar, $PLAN.proUsdPerMonth/월). 키 확인은 결제사의 공개 주소로만 간다. */
+function 이번달일(): number {
+  const 달 = new Date().toISOString().slice(0, 7);
+  return 지난일().filter((r) => String(r.at).slice(0, 7) === 달).length;
+}
+const 열쇠 = () => (db.config() as { license?: string }).license || process.env.ROOKERY_LICENSE || undefined;
+async function 문(): Promise<{ ok: boolean; why: string; used: number }> {
+  const used = 이번달일();
+  const g = await gate(HOME, used, 열쇠(), {});
+  return { ok: g.ok, why: g.ok ? g.why : g.message, used };
 }
 const json = (res: http.ServerResponse, code: number, v: unknown) => { res.writeHead(code, { "content-type": "application/json; charset=utf-8" }); res.end(JSON.stringify(v)); };
 async function body(req: http.IncomingMessage): Promise<Record<string, unknown>> {
@@ -115,7 +128,8 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === "/api/state") {
     const c = db.config();
-    json(res, 200, { hasKey: !!c.key, keyTail: c.key ? c.key.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky",
+    const 판 = 이번달일(), pro = !!열쇠();
+    json(res, 200, { used: 판, free: PLAN.freePerMonth, pro, price: PLAN.proUsdPerMonth, buyUrl: SALE.buyUrl, hasKey: !!c.key, keyTail: c.key ? c.key.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky",
       seats: db.seats(), card: db.scorecard(), runs: 지난일(), home: HOME, version: VERSION });
     return;
   }
@@ -127,6 +141,14 @@ const server = http.createServer(async (req, res) => {
       if (r.status === 401) { json(res, 400, { error: "key-401" }); return; } } catch { /* 오프라인이면 저장만 */ }
     db.saveConfig({ key }); json(res, 200, { ok: true }); return;
   }
+  if (url.pathname === "/api/license" && req.method === "POST") {
+    const b = await body(req); const key = String(b.key ?? "").trim();
+    if (!key) { db.saveConfig({ license: "" }); json(res, 200, { ok: true }); return; }
+    const g = await gate(HOME, Number.MAX_SAFE_INTEGER, key, {});   // 무료 몫을 다 쓴 셈 치고 키만 본다
+    if (!g.ok) { json(res, 400, { error: "license-bad" }); return; }
+    db.saveConfig({ license: key }); json(res, 200, { ok: true }); return;
+  }
+  if (url.pathname === "/api/buy" && req.method === "POST") { if (SALE.buyUrl) 열기(SALE.buyUrl); json(res, 200, { ok: true }); return; }
   if (url.pathname === "/api/settings" && req.method === "POST") {
     const b = await body(req); const c: Record<string, unknown> = {};
     if (typeof b.lang === "string") c.lang = b.lang;
@@ -140,6 +162,8 @@ const server = http.createServer(async (req, res) => {
     if (!c.key) { json(res, 400, { error: "key" }); return; }
     if (!task || !folder) { json(res, 400, { error: "task-folder" }); return; }
     if (!existsSync(folder)) { json(res, 400, { error: "no-folder" }); return; }
+    const 들어감 = await 문();
+    if (!들어감.ok) { json(res, 402, { error: "license", used: 들어감.used, free: PLAN.freePerMonth, price: PLAN.proUsdPerMonth }); return; }
     db.saveConfig({ recent: [folder, ...(c.recent ?? []).filter((x) => x !== folder)].slice(0, 6) });
     const r: Run = { id: randomBytes(5).toString("hex"), task, folder: resolve(folder), at: new Date().toISOString(), events: [], subs: new Set(), waits: new Map(),
       okCmds: new Set(), allowAll: false, stopped: false, done: false };

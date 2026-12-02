@@ -102,6 +102,7 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  rcpt:"확인서",passTxt:"통과",failTxt:"못 넘음",predR:"로키 예측",hit:"맞음",miss:"빗나감",aiR:"일한 AI",cost:"든 돈",time:"걸린 시간",
  won:u=>`약 ${Math.max(1,Math.round(u*1400)).toLocaleString()}원`,secs:s=>s>=60?`${Math.floor(s/60)}분 ${s%60}초`:`${s}초`,
  saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
+ plan:(u,f,p)=>p?"Pro — 무제한":`이번 달 무료 ${Math.min(u,f)}/${f}`,payH:"이번 달 무료 일을 다 썼어요",payS:(f,pr)=>`한 달에 ${f}개까지는 무료예요. 계속하려면 Pro(${pr}/월, 무제한)를 사고, 메일로 온 키를 넣어 주세요. AI 값은 지금처럼 내 OpenAI 계정에서 나가요.`,buy:"Pro 사기",licPh:"Pro 키 (메일로 받은 것)",licSave:"키 넣기",licBad:"키를 확인하지 못했어요(틀렸거나 해지됨).",
  stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0} · 예측 정확도 ${c.brier!=null?c.brier.toFixed(2):"-"}`,running:"진행 중"},
 en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
  modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
@@ -124,6 +125,7 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  rcpt:"Receipt",passTxt:"passed",failTxt:"not passed",predR:"Rookery predicted",hit:"right",miss:"missed",aiR:"AI",cost:"Cost",time:"Time",
  won:u=>`$${u.toFixed(4)}`,secs:s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`,
  saveR:"Open receipt",openF:"Open folder",lockedNote:"Checks were locked before any work, and the result was judged only by them.",
+ plan:(u,f,p)=>p?"Pro — unlimited":`Free this month ${Math.min(u,f)}/${f}`,payH:"You've used this month's free tasks",payS:(f,pr)=>`${f} tasks a month are free. To keep going, get Pro (${pr}/month, unlimited) and enter the key you receive by email. AI costs still go to your own OpenAI account.`,buy:"Get Pro",licPh:"Pro key (from the email)",licSave:"Use key",licBad:"Could not verify this key (mistyped or cancelled).",
  stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0} · Brier ${c.brier!=null?c.brier.toFixed(2):"-"}`,running:"running"}};
 let lang=(navigator.language||"en").startsWith("ko")?"ko":"en";
 let S={}, view=null /* run id or null(compose) */, R=null /* reduced run */, es=null, tab="prog", fileSel=null, fileText="", draft=null, showKey=false;
@@ -172,14 +174,17 @@ function paintLeft(){
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
   $("#keyline").innerHTML=S.hasKey?`${esc(t("keyOn")(S.keyTail))} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`;
   const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;view=null;paint()};
-  $("#stats").textContent=t("stats")(S.card||{});
+  $("#stats").innerHTML=`<div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div>${esc(t("stats")(S.card||{}))}</div>`;
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
 }
 function keyCard(){return `<div class="card keycard"><div class="h">${t("keyH")}</div><div class="row"><input id="key" type="password" placeholder="sk-..." autocomplete="off"><button class="b" id="saveKey">${t("save")}</button></div>
   <div class="small dim" style="margin-top:8px">${t("keyNote")}</div><div class="small f" id="keyErr"></div></div>`}
+function payCard(){return `<div class="card" style="border-color:#5a4a20"><div class="h">${t("payH")}</div><div class="small">${esc(t("payS")(S.free||10,S.price||9))}</div>
+  <div class="btns"><button class="b" id="buy">${t("buy")}</button></div><div class="row" style="margin-top:10px"><input id="lic" placeholder="${esc(t("licPh"))}" style="flex:1;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font:inherit"><button class="b g" id="licSave">${t("licSave")}</button></div><div class="small f" id="licErr"></div></div>`}
+let needPay=false;
 function compose(){
   const recent=(S.recent||[]).map(f=>`<span class="chip" title="${esc(f)}">${esc(f)}</span>`).join("");
-  return `${(!S.hasKey||showKey)?keyCard():""}<div class="hero"><h1>${t("heroH")}</h1><div>${t("heroS")}</div></div>
+  return `${(!S.hasKey||showKey)?keyCard():""}${needPay||(!S.pro&&(S.used||0)>=(S.free||10))?payCard():""}<div class="hero"><h1>${t("heroH")}</h1><div>${t("heroS")}</div></div>
   <div class="card compose"><div class="row"><input id="folder" placeholder="${esc(t("folderPh"))}" value="${esc((S.recent||[])[0]||"")}"><button class="b g" id="pick">${t("pick")}</button></div>
   <div class="chips">${recent}</div><textarea id="task" placeholder="${esc(t("taskPh"))}"></textarea>
   <div class="row" style="justify-content:flex-end;margin-top:10px"><span class="small f" id="cerr" style="flex:1"></span><button class="b" id="go" ${S.hasKey?"":"disabled"}>${t("go")}</button></div></div>`;
@@ -272,10 +277,12 @@ function paint(){paintLeft();const c=$("#center"),keep=c.scrollTop,atEnd=c.scrol
 /* ── 손 ── */
 function wireCenter(){
   const sk=$("#saveKey");if(sk)sk.onclick=async()=>{$("#keyErr").textContent="";const r=await api("/api/key",{key:$("#key").value});if(r.error){$("#keyErr").textContent=r.error==="key-401"?t("key401"):t("badKey");return}showKey=false;await load()};
+  const by=$("#buy");if(by)by.onclick=()=>api("/api/buy",{});
+  const ls=$("#licSave");if(ls)ls.onclick=async()=>{$("#licErr").textContent="";const r=await api("/api/license",{key:$("#lic").value});if(r.error){$("#licErr").textContent=t("licBad");return}needPay=false;await load()};
   const pk=$("#pick");if(pk)pk.onclick=async()=>{const r=await api("/api/pick-folder");if(r.folder)$("#folder").value=r.folder};
   document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>$("#folder").value=x.title);
   const go=$("#go");if(go)go.onclick=async()=>{const task=$("#task").value.trim(),folder=$("#folder").value.trim();if(!task||!folder){$("#cerr").textContent=t("needBoth");return}
-    const r=await api("/api/run",{task,folder,lang});if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
+    const r=await api("/api/run",{task,folder,lang});if(r.error==="license"){needPay=true;paint();return}if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
   document.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{draft[x.dataset.k][+x.dataset.i]=x.value});
   document.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const[k,i]=x.dataset.del.split(":");draft[k].splice(+i,1);paint()});
   document.querySelectorAll("[data-delp]").forEach(x=>x.onclick=()=>{draft.pages.splice(+x.dataset.delp,1);paint()});
