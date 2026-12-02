@@ -64,10 +64,14 @@ export type LedgerEntry = {
    * 자리 고르기(통과율)는 아직 이 값을 안 쓴다 — 판단자와 부른 쪽이 **읽는** 사실로만 쓴다.
    */
   outcome?: { metric: string; value: number; at: string; note?: string };
+  /** 12-02 **배우기**: 떨어진 판에서 로키가 뽑은 한 줄 교훈(같은 종류 다음 판단 때 판단자가 읽는다). */
+  lesson?: string;
+  /** 12-02 다시 하는 판이면 앞 판 id — 한 일의 판들을 줄로 잇는다(배우기가 앞 판들을 본다). */
+  parent?: string;
 };
 
 /** 누가 정했나. 11-22 영어로 바꿨다(손님에게 보이는 값) — 옛 장부의 한국어 값은 `normalizeEntry` 가 옮긴다. */
-export type Via = "ledger" | "judge" | "guard" | "explore" | "escalate";
+export type Via = "ledger" | "judge" | "guard" | "explore" | "escalate" | "learn";
 
 export const EFFORTS = ["light", "normal", "thorough"] as const;
 export type Effort = (typeof EFFORTS)[number];
@@ -139,6 +143,9 @@ export function ledgerFacts(seats: Seat[], ledger: LedgerEntry[], kind: string):
     const 최근 = 끝난.slice(-5).map((e) => `  · ${e.kind} → ${e.seat}/${e.effort}: predicted ${Math.round(e.predictedPass * 100)}% · result ${e.passed ? "pass" : "fail"}${e.score ? ` (${e.score.met}/${e.score.total})` : ""}`);
     rows.push("- recent:\n" + 최근.join("\n"));
   }
+  // 12-02 배우기: 같은 종류에서 떨어진 판들이 남긴 교훈 — 판단자가 같은 실수를 되풀이하지 않게.
+  const 교훈 = ledger.filter((e) => e.kind === kind && e.lesson).slice(-5).map((e) => `  · ${e.lesson}`);
+  if (교훈.length) rows.push(`\n### Lessons learned for "${kind}" (from failed runs)\n${교훈.join("\n")}`);
   const 결과 = outcomeLines(ledger, kind);
   if (결과) rows.push(`\n### Real-world results for "${kind}" (measured after the work, not pass/fail)\n${결과}`);
   return rows.join("\n");
@@ -377,6 +384,70 @@ export function escalate(seats: Seat[], ledger: LedgerEntry[], failed: LedgerEnt
     risk: "More rounds may not fix this task.", usd: 0, via: "escalate",
   };
   return null;
+}
+
+/**
+ * **배우기** (12-02 사장님 "해" — 로키를 진짜 고리(예측→만들기→판정→**배우기**)로).
+ *
+ * 전에는 떨어지면 `escalate` 가 기계적으로 한 칸 위 AI 로 올렸다. 학생 AI 학습 실험(12-01)에서 세 번을 내리
+ * "fable 로 올려라" 했는데, 막힌 곳은 일하는 AI 가 아니라 **판 설계**(반복 횟수·재료·학생 크기)였다.
+ * 이제 떨어진 판과 그 일의 앞 판들(결과·바깥 성과 포함)을 판단자에게 보여 주고 고르게 한다:
+ *   - `seat`   더 센 AI 가 필요하다(일하는 AI 의 실력이 모자랐다는 근거가 있을 때만)
+ *   - `design` 같은 AI 로, **한 가지만** 바꿔 다시 한다(무엇을 바꾸는지 구체적으로)
+ *   - `stop`   더 해도 안 된다/돈만 든다 — 사람에게 넘긴다
+ * 그리고 같은 종류 다음 판단 때 읽을 **교훈 한 줄**을 남긴다. 실패해도 던지지 않는다 — null 이면 옛 올림으로.
+ */
+const learnSchema = z.object({
+  change: z.enum(["seat", "design", "stop"]).describe("seat = a stronger AI is needed (only with evidence the worker lacked skill); design = same AI, change ONE thing in how the task is set up; stop = more rounds won't help or cost too much — hand to a person"),
+  what: z.string().describe("For design: the ONE concrete change for the next round (a parameter, the data, the check, the scope). For seat/stop: one line on why."),
+  lesson: z.string().describe("One short, reusable lesson for this KIND of task that the next decision should know (not specific to this one run)."),
+  predictedPass: z.number().describe("Probability (0-1) the next round passes with this change."),
+  why: z.string().describe("Two lines, citing the attempts and outcomes below."),
+});
+
+const LEARN_SYS = [
+  "You are the **learning step** of an engine that assigns tasks to AIs. A task just failed its checks.",
+  "Read every attempt of this task (seat, effort, result, partial score, real-world outcome) and the person's AI notes.",
+  "- Do NOT default to a stronger AI. Pick `seat` only if the attempts show the worker AI itself was the limit.",
+  "- If attempts changed nothing important between them, or outcomes stayed flat, the setup is the problem → `design`, and name ONE change.",
+  "- If two or more rounds failed with similar scores and no clear lever is left, or the cost is rising without gain → `stop`.",
+  "- Never invent numbers. Write `what`, `lesson`, `why` in the same language as the task text.",
+].join("\n");
+
+export type Lesson = { change: "seat" | "design" | "stop"; what: string; lesson: string; predictedPass: number; why: string; usd: number };
+
+/** 이 일의 앞 판들(parent 줄 + 같은 일 글) — 오래된 것부터. */
+export function lineageOf(ledger: (LedgerEntry & { id?: string })[], failed: LedgerEntry & { id?: string; parent?: string }): (LedgerEntry & { id?: string })[] {
+  const byId = new Map(ledger.filter((e) => e.id).map((e) => [e.id!, e]));
+  const out: (LedgerEntry & { id?: string })[] = [];
+  let cur: (LedgerEntry & { id?: string; parent?: string }) | undefined = failed;
+  const seen = new Set<string>();
+  while (cur && !seen.has(cur.id ?? "")) { out.unshift(cur); seen.add(cur.id ?? ""); cur = cur.parent ? byId.get(cur.parent) : undefined; }
+  const head = failed.task.slice(0, 120);
+  for (const e of ledger) if (!seen.has(e.id ?? "") && e.kind === failed.kind && e.task.slice(0, 120) === head) out.unshift(e);
+  return out.slice(-8);
+}
+
+export async function learnFor(
+  brain: AIProvider,
+  input: { seats: Seat[]; ledger: LedgerEntry[]; failed: LedgerEntry & { id?: string; parent?: string } },
+  meter: (usage: { model: string; inputTokens: number; outputTokens: number }) => number = () => 0,
+): Promise<Lesson | null> {
+  const 판들 = lineageOf(input.ledger as (LedgerEntry & { id?: string })[], input.failed).map((e, i) =>
+    `${i + 1}. ${e.seat}/${e.effort} · ${e.passed === undefined ? "not recorded" : e.passed ? "pass" : "FAIL"}${e.score ? ` (${e.score.met}/${e.score.total} checks)` : ""}` +
+    `${e.usd != null ? ` · $${e.usd.toFixed(2)}` : ""}${e.outcome ? ` · outcome ${e.outcome.metric}=${e.outcome.value}${e.outcome.note ? ` (${e.outcome.note})` : ""}` : ""}${e.lesson ? ` · lesson: ${e.lesson}` : ""}`);
+  try {
+    const r = await brain.generateStructuredOutput({
+      systemInstructions: LEARN_SYS,
+      input: ["## Facts", ledgerFacts(input.seats, input.ledger, input.failed.kind), "",
+        "## The task", `kind: ${input.failed.kind}`, `request: ${input.failed.task.slice(0, 2000)}`, "",
+        "## Attempts of this task (oldest first)", ...판들].join("\n"),
+      schema: learnSchema, schemaName: "director_learn", maxTokens: 16000, tier: "judgment",
+    });
+    const usd = meter({ model: r.model, inputTokens: r.inputTokens ?? 0, outputTokens: r.outputTokens ?? 0 });
+    const o = r.output;
+    return { change: o.change, what: o.what, lesson: o.lesson.slice(0, 300), predictedPass: Math.min(1, Math.max(0, Number(o.predictedPass) || 0)), why: o.why, usd };
+  } catch { return null; }
 }
 
 /**

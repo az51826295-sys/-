@@ -13,7 +13,7 @@ import { randomBytes } from "node:crypto";
 import { createInterface } from "node:readline";
 import type { AIProvider } from "../providers/types";
 import { gate, usedThisMonth, type LicenseConfig } from "./license";
-import { decide, scorecard, tally, roundsOf, EFFORTS, escalate, checkGate, normalizeEntry, outcomeLines, type Seat, type LedgerEntry } from "./index";
+import { decide, scorecard, tally, roundsOf, EFFORTS, escalate, checkGate, normalizeEntry, outcomeLines, learnFor, type Seat, type LedgerEntry } from "./index";
 
 type Row = LedgerEntry & { id: string };
 type Meter = (u: { model: string; inputTokens: number; outputTokens: number }) => number;
@@ -202,11 +202,30 @@ async function 부르기(name: string, a: Record<string, unknown>) {
     const 오차 = (r.predictedPass - (r.passed ? 1 : 0)) ** 2;
     const 적음 = `Recorded: ${r.kind} → ${r.seat} ${r.passed ? "passed" : "failed"} · predicted ${Math.round(r.predictedPass * 100)}%, error ${오차.toFixed(3)}${r.usd != null ? ` · $${r.usd.toFixed(4)}` : ""}`;
     if (r.passed) { 쓰기(장부파일, rows); return 글(적음); }
+    /* 12-02 **배우기**: 떨어지면 먼저 판단자에게 "자리를 올릴지 · 판 설계를 한 가지 바꿀지 · 멈출지" 를 묻고 교훈을 남긴다.
+       판단자를 못 부르면(모의·열쇠 없음·실패) 옛 길 — 기계적으로 한 칸 위. */
+    const 배움 = BRAIN === "mock" ? null : await (async () => { try { const { ai, meter } = await 판단자(); return await learnFor(ai, { seats, ledger: rows, failed: r }, meter); } catch { return null; } })();
+    if (배움) {
+      r.lesson = 배움.lesson;
+      if (배움.change === "stop") {
+        쓰기(장부파일, rows);
+        return 글([적음, "", `Rookery learned: STOP — ${배움.what}`, `Why: ${배움.why}`, `Lesson kept for "${r.kind}": ${배움.lesson}`, `(learning cost $${배움.usd.toFixed(4)})`].join("\n"));
+      }
+      if (배움.change === "design") {
+        const nid = randomBytes(4).toString("hex");
+        rows.push({ id: nid, at: new Date().toISOString(), task: `${r.task}\n[next round — change ONE thing] ${배움.what}`.slice(0, 900), kind: r.kind, seat: r.seat, effort: r.effort,
+          predictedPass: 배움.predictedPass, via: "learn", judgeUsd: 배움.usd, parent: r.id });
+        쓰기(장부파일, rows);
+        return 글([적음, "", `Rookery learned: change the setup, not the AI.`, `Next round as id ${nid}`, 줄AI({ seat: r.seat, effort: r.effort, predictedPass: 배움.predictedPass }),
+          `Change: ${배움.what}`, `Why: ${배움.why}`, `Lesson kept for "${r.kind}": ${배움.lesson}`, `(learning cost $${배움.usd.toFixed(4)})`, "", `When done, record the result with director_record (id ${nid}).`].join("\n"));
+      }
+      // change === "seat": 아래 옛 길로 한 칸 위 — 교훈은 이미 적었다.
+    }
     // 떨어졌다 → 한 칸 위를 정해 **새 판으로** 장부에 연다(판단자 안 부름). 더 갈 데가 없으면 사람에게.
     const up = escalate(seats, rows, r);
     if (!up) { 쓰기(장부파일, rows); return 글(`${적음}\nNo higher AI or effort left — time for a person to look (the request may be vague, or the check may be wrong).`); }
     const nid = randomBytes(4).toString("hex");
-    rows.push({ id: nid, at: new Date().toISOString(), task: r.task, kind: r.kind, seat: up.seat, effort: up.effort, predictedPass: up.predictedPass, via: up.via, judgeUsd: 0 });
+    rows.push({ id: nid, at: new Date().toISOString(), task: r.task, kind: r.kind, seat: up.seat, effort: up.effort, predictedPass: up.predictedPass, via: up.via, judgeUsd: 0, parent: r.id });
     쓰기(장부파일, rows);
     return 글([적음, "", `Retry as id ${nid}`, 줄AI(up),
       `Why: ${up.why}`, `If wrong: ${up.risk}`, "", `When done, record the result with director_record (id ${nid}).`].join("\n"));
