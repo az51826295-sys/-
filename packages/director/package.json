@@ -1,6 +1,6 @@
 {
   "name": "rookery-director",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Spend less on AI agents, and know the work is right: a judgment engine that picks the AI per task, locks checks before the work, and learns from failures. MCP server (npx rookery-director) and desktop agent app (npx rookery-director app). Your keys, your ledger.",
   "homepage": "https://az51826295-sys.github.io/rookery-director/",
   "repository": {
