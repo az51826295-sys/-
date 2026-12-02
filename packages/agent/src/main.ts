@@ -123,6 +123,27 @@ h1{font-size:40px;margin:4px 0;color:${d.passed ? "#5fc27a" : "#ef6f6c"}}.s{colo
   return f;
 }
 
+/* ── 미리보기 (12-03, Cursor 의 오른쪽 칸) ──────────────────────────────────────────────
+   AI 가 만든 페이지를 앱 안에서 띄운다. **다른 포트(다른 출처)** 의 따로 선 서버로만 내준다 — 같은 출처면 그 페이지의 스크립트가
+   부모 화면의 표(token)를 읽어 명령 API 를 부를 수 있다. 미리보기 서버는 파일만 읽어 주고, 표도 따로(PREVIEW_TOKEN)다.
+   그 일의 폴더 밖은 못 읽는다(안()). */
+const PREVIEW_TOKEN = randomBytes(12).toString("hex");
+let 미리보기포트 = 0;
+const 종류: Record<string, string> = { ".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
+  ".svg": "image/svg+xml", ".webp": "image/webp", ".ico": "image/x-icon", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".txt": "text/plain; charset=utf-8", ".woff2": "font/woff2" };
+const 미리보기 = http.createServer((req, res) => {
+  const m = /^\/p\/([a-f0-9]+)\/([a-f0-9]+)\/(.*)$/.exec(decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname));
+  if (!m || m[1] !== PREVIEW_TOKEN) { res.writeHead(403); res.end(); return; }
+  const r = runs.get(m[2]) ?? (() => { try { return JSON.parse(readFileSync(join(RUNS, `${m[2]}.json`), "utf8")); } catch { return null; } })();
+  const fp = r ? 안(r.folder, m[3] || "index.html") : null;
+  if (!fp || !existsSync(fp)) { res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }); res.end("not found"); return; }
+  const ext = (fp.match(/\.[a-z0-9]+$/i)?.[0] ?? "").toLowerCase();
+  res.writeHead(200, { "content-type": 종류[ext] ?? "application/octet-stream", "cache-control": "no-store" });
+  res.end(readFileSync(fp));
+});
+미리보기.listen(0, "127.0.0.1", () => { 미리보기포트 = (미리보기.address() as { port: number }).port; });
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://127.0.0.1");
   if (url.pathname === "/" && req.method === "GET") {
@@ -139,7 +160,7 @@ const server = http.createServer(async (req, res) => {
     const c = db.config();
     const 판 = 이번달일(), pro = !!열쇠();
     json(res, 200, { used: 판, free: PLAN.freePerMonth, pro, price: PLAN.proUsdPerMonth, buyUrl: SALE.buyUrl, hasKey: !!c.key, keyTail: c.key ? c.key.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky",
-      seats: db.seats(), card: db.scorecard(), runs: 지난일(), home: HOME, version: VERSION, update: 새판, zip: /[\\/]app[\\/]rookery-agent\.cjs$/.test(process.argv[1] ?? "") });
+      seats: db.seats(), card: db.scorecard(), runs: 지난일(), home: HOME, version: VERSION, update: 새판, preview: 미리보기포트 ? `http://127.0.0.1:${미리보기포트}/p/${PREVIEW_TOKEN}` : null, zip: /[\\/]app[\\/]rookery-agent\.cjs$/.test(process.argv[1] ?? "") });
     return;
   }
   if (url.pathname === "/api/key" && req.method === "POST") {

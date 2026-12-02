@@ -23,7 +23,8 @@ try {
   await p.goto(주소, { waitUntil: "networkidle0" });
   await p.screenshot({ path: `${OUT}/1-처음.png` });
   await p.type("#key", process.env.OPENAI_API_KEY!); await p.click("#saveKey"); await 쉼(2500);
-  await p.$eval("#folder", (e, v) => { (e as HTMLInputElement).value = v as string; }, 폴더);
+  await p.evaluate(`folderNow = ${JSON.stringify(폴더)}; paint();`);
+  await p.screenshot({ path: `${OUT}/1b-첫화면.png` });
   await p.type("#task", 영어 ? "Make a to-do list web page here (index.html + app.js). Add and delete items, keep them in localStorage. Also write test.js that checks the core functions with node:assert."
     : "이 폴더에 할 일 목록 웹페이지(index.html + app.js)를 만들어 줘. 항목 추가·삭제가 되고 localStorage 에 남아야 해. 핵심 함수는 test.js 로 node:assert 시험도 만들어.");
   await p.click("#go");
@@ -45,6 +46,8 @@ try {
   }
   await 쉼(800);
   await p.screenshot({ path: `${OUT}/3-끝.png` });
+  await p.click('[data-tab="preview"]'); await 쉼(2500);
+  await p.screenshot({ path: `${OUT}/4-미리보기.png` });
   const 잠긴기준 = await p.$$eval(".chk", (xs) => xs.map((x) => x.textContent ?? "").join(" | "));
   console.log("더한 기준이 잠겼나:", /삭제 단추|delete button/.test(잠긴기준));
   console.log("사진:", OUT);

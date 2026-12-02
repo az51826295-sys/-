@@ -225,7 +225,16 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
         try {
           if (c.name === "list_files") { out = 목록(root, a.path ?? ".", 2).join("\n") || "(empty)"; emit("tool", { name: "list", path: a.path ?? "." }); }
           else if (c.name === "read_file") { const f = 안(root, a.path); out = readFileSync(f, "utf8").slice(0, 40_000); emit("tool", { name: "read", path: a.path }); }
-          else if (c.name === "write_file") { const f = 안(root, a.path); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, a.content ?? ""); 쓴파일.add(relative(root, f)); out = "written"; emit("tool", { name: "write", path: a.path, bytes: (a.content ?? "").length }); }
+          else if (c.name === "write_file") {
+            const f = 안(root, a.path); mkdirSync(dirname(f), { recursive: true });
+            // 12-03 바뀐 줄 수(+/−) — 앞 내용과 줄 단위로 견준다(순서 무시, 같은 줄은 짝지어 지운다)
+            const 앞 = existsSync(f) ? readFileSync(f, "utf8").split("\n") : [], 뒤 = (a.content ?? "").split("\n");
+            const 남 = new Map<string, number>(); for (const l of 앞) 남.set(l, (남.get(l) ?? 0) + 1);
+            let 더함 = 0; for (const l of 뒤) { const n = 남.get(l) ?? 0; if (n > 0) 남.set(l, n - 1); else 더함++; }
+            const 뺌 = [...남.values()].reduce((x, y) => x + y, 0);
+            writeFileSync(f, a.content ?? ""); 쓴파일.add(relative(root, f)); out = "written";
+            emit("tool", { name: "write", path: a.path, bytes: (a.content ?? "").length, added: 더함, removed: 뺌, isNew: !앞.length });
+          }
           else if (c.name === "run_command") {
             emit("tool", { name: "run", command: a.command });
             if (!(await inp.ask(a.command))) out = "The user did not allow this command.";

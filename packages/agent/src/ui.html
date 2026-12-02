@@ -60,6 +60,25 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0e0e12;border:1px sol
 .receipt{border-color:#2f4a36;background:#141c17}.receipt.no{border-color:#5a2a2a;background:#1c1414}
 .file{padding:7px 8px;border-radius:7px;cursor:pointer;font:12.5px Consolas,monospace;display:flex;justify-content:space-between}.file:hover{background:#1f1f28}.file.on{background:#25252f}
 .empty{color:var(--dim);font-size:13px;padding:20px 4px;text-align:center}
+/* 12-03 UI v2 — 첫 화면(큰 입력창·바로가기), 미리보기 칸, 줄 수 */
+body.wide{grid-template-columns:240px minmax(0,1fr) 600px}
+.home{max-width:760px;width:100%;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px}
+.home h1{font-size:30px;margin:0;text-align:center;font-weight:800}.home .sub{text-align:center;color:var(--dim);margin-top:-6px}
+.ask-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 10px}
+.ask-box textarea{width:100%;min-height:96px;resize:vertical;background:transparent;border:0;color:var(--ink);font:inherit;font-size:15px;outline:none}
+.ask-box .bar{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.fold{display:flex;align-items:center;gap:6px;background:#22222c;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--dim);max-width:60%;cursor:pointer}
+.fold span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.send{margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:18px;font-weight:800}.send:disabled{opacity:.35}
+.qs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.qs button{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--dim);font-size:13px}.qs button:hover{color:var(--ink);border-color:#3a3a48}
+.grp{font-size:11.5px;color:var(--dim);padding:10px 10px 4px;text-transform:none}
+.item .ago{font-size:11px;color:#6d6b7a;white-space:nowrap}
+.tool .a{color:#8fd6a0}.tool .r{color:#ef9a98}.tool .v{color:var(--ink);opacity:.85}
+.pv{display:flex;flex-direction:column;height:100%;gap:8px}.pv .bar{display:flex;gap:6px;align-items:center}
+.pv .bar select{flex:1;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px}
+.pv .bar button{background:#2a2a35;border:0;border-radius:7px;padding:5px 10px;font-size:12.5px}
+.pv iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:420px}
+.rb.full{padding:10px;display:flex;flex-direction:column}
 .keycard input{width:100%;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
 </style></head><body>
 <aside class="l">
@@ -90,13 +109,16 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  noFolder:"폴더를 찾을 수 없어요.",needBoth:"폴더와 할 일을 둘 다 적어 주세요.",
  promiseH:"약속 — 이렇게 확인할게요",lockTag:"일 시작 전에 잠금",promiseS:"고칠 게 있으면 지금 고치세요. 일이 끝나면 이 기준으로만 판정합니다.",lockedTag:"잠금",
  cmds:"돌려 볼 명령 (0 으로 끝나야 통과)",files:"있어야 할 파일",crit:"읽어서 볼 기준",add:"+ 추가",start:"이대로 시작",cancel:"그만",brief:"일하는 AI 에게 줄 설명",
- upd:v=>`새 판 ${v} 이 나왔어요`,updZip:"받기 — 새 zip 을 받아 덮어쓰면 됩니다(장부·설정은 그대로)",updNpx:"npx rookery-director@latest app 으로 켜면 새 판이에요",tagM:"기계",tagAI:"AI 판정",tagP:"화면",pages:"화면으로 볼 것 (브라우저로 열어 눌러 본다)",script:"시험 스크립트",afterReload:"새로고침 뒤",shots:"화면",noBrowser:"Edge/Chrome 을 못 찾아 화면 확인은 뺐어요.",
+ upd:v=>`새 판 ${v} 이 나왔어요`,updZip:"받기 — 새 zip 을 받아 덮어쓰면 됩니다(장부·설정은 그대로)",updNpx:"npx rookery-director@latest app 으로 켜면 새 판이에요",qs:[["웹페이지","이 폴더에 깔끔한 소개 웹페이지(index.html)를 만들어 줘. 제목, 소개 문단, 연락처 칸이 있고 휴대폰에서도 보기 좋아야 해."],["미니게임","이 폴더에 브라우저 미니게임(index.html 하나)을 만들어 줘. 방향키로 움직여 별을 모으고 점수가 보여야 해."],["할 일 앱","이 폴더에 할 일 목록 웹페이지를 만들어 줘. 추가·삭제가 되고 새로고침해도 남아야 해."],["버그 고치기","이 폴더의 코드에서 버그를 찾아 고쳐 줘. 고친 뒤 실행해서 확인해."],["정리·문서","이 폴더의 코드를 읽고 README.md 를 써 줘. 무엇인지, 실행하는 법, 파일 구조."]],
+ grpRun:"진행 중",grpDone:"끝남",ago:s=>s<60?"방금":s<3600?`${Math.floor(s/60)}분 전`:s<86400?`${Math.floor(s/3600)}시간 전`:`${Math.floor(s/86400)}일 전`,
+ verb:{list:"목록",read:"읽기",write:"쓰기",run:"실행",page:"화면 확인"},newFile:"새 파일",pickFolder:"폴더 고르기",noFolderYet:"작업 폴더를 먼저 고르세요",
+ pvNone:"아직 미리 볼 웹페이지가 없어요.",pvReload:"새로고침",pvOpen:"브라우저로",tagM:"기계",tagAI:"AI 판정",tagP:"화면",pages:"화면으로 볼 것 (브라우저로 열어 눌러 본다)",script:"시험 스크립트",afterReload:"새로고침 뒤",shots:"화면",noBrowser:"Edge/Chrome 을 못 찾아 화면 확인은 뺐어요.",
  decideH:"로키의 결정",round:(a,b)=>`${a}/${b}판`,effort:{light:"가볍게",normal:"보통",thorough:"꼼꼼히"},pred:"통과 예측",via:{judge:"판단자",ledger:"장부가 답함",learn:"배워서 다시",escalate:"한 칸 위로",guard:"기본값",explore:"떠보기"},
  workH:"일하는 중",workDone:"일함",askH:"허락이 필요해요",lv:{danger:"지우기·밖으로 보내기",risky:"설치·인터넷·이동",safe:"일반"},allow:"허락",deny:"거절",allowAll:"이번 일 동안 전부",
  autoRan:"묻지 않고 돌림",checkH:"확인",learnH:"배우기",chg:{seat:"AI 를 바꿔 다시",design:"같은 AI, 한 가지만 바꿔 다시",stop:"그만 — 이 방식으로는 안 됩니다"},
  doneOk:"끝 — 약속한 확인을 전부 넘었어요",doneNo:"끝 — 약속한 확인을 넘지 못했어요",stopped:{conflict:"확인끼리 서로 맞지 않는 것 같아요 — 판마다 떨어지는 확인이 바뀌기만 해요. 약속을 고쳐서 다시 맡겨 주세요.",cancel:"약속 단계에서 그만뒀어요",user:"멈췄어요",learn:"로키가 그만하자고 했어요",top:"더 올릴 AI 가 없어요"},
  err:"오류",stop:"멈추기",
- tabs:{prog:"진행",files:"바뀐 파일",receipt:"확인서"},
+ tabs:{prog:"진행",preview:"미리보기",files:"바뀐 파일",receipt:"확인서"},
  st:{plan:"약속",decide:"로키의 결정",work:"일",check:"확인",learn:"배우기",done:"끝"},
  noFiles:"아직 바뀐 파일이 없어요.",noReceipt:"일이 끝나면 확인서가 여기 나와요.",
  rcpt:"확인서",passTxt:"통과",failTxt:"못 넘음",predR:"로키 예측",hit:"맞음",miss:"빗나감",aiR:"일한 AI",cost:"든 돈",time:"걸린 시간",
@@ -113,13 +135,16 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  noFolder:"Folder not found.",needBoth:"Fill in both the folder and the task.",
  promiseH:"Promise — this is how it will be checked",lockTag:"locked before work",promiseS:"Change anything now. When the work is done, it is judged only by these checks.",lockedTag:"locked",
  cmds:"Commands to run (must exit 0)",files:"Files that must exist",crit:"Criteria to read",add:"+ add",start:"Start with these",cancel:"Cancel",brief:"Brief for the AI",
- upd:v=>`Version ${v} is out`,updZip:"Download — unzip over the old folder (your ledger and settings stay)",updNpx:"Start with npx rookery-director@latest app to get it",tagM:"machine",tagAI:"AI review",tagP:"browser",pages:"Pages to open (in a real browser, with clicks)",script:"test script",afterReload:"after reload",shots:"Screens",noBrowser:"No Edge/Chrome found — page checks were dropped.",
+ upd:v=>`Version ${v} is out`,updZip:"Download — unzip over the old folder (your ledger and settings stay)",updNpx:"Start with npx rookery-director@latest app to get it",qs:[["Web page","Make a clean intro web page (index.html) in this folder: title, intro paragraph, contact section, looks good on phones."],["Mini game","Make a browser mini game (single index.html) in this folder: move with arrow keys to collect stars, show the score."],["To-do app","Make a to-do list web page in this folder. Add and delete items, and keep them after a reload."],["Fix a bug","Find and fix the bug in the code in this folder. Run it afterwards to confirm."],["Docs","Read the code in this folder and write README.md: what it is, how to run it, file structure."]],
+ grpRun:"Running",grpDone:"Done",ago:s=>s<60?"just now":s<3600?`${Math.floor(s/60)}m ago`:s<86400?`${Math.floor(s/3600)}h ago`:`${Math.floor(s/86400)}d ago`,
+ verb:{list:"list",read:"read",write:"write",run:"run",page:"check page"},newFile:"new",pickFolder:"Choose folder",noFolderYet:"Choose a work folder first",
+ pvNone:"No web page to preview yet.",pvReload:"Reload",pvOpen:"Open in browser",tagM:"machine",tagAI:"AI review",tagP:"browser",pages:"Pages to open (in a real browser, with clicks)",script:"test script",afterReload:"after reload",shots:"Screens",noBrowser:"No Edge/Chrome found — page checks were dropped.",
  decideH:"Rookery's decision",round:(a,b)=>`round ${a}/${b}`,effort:{light:"light",normal:"normal",thorough:"thorough"},pred:"predicted pass",via:{judge:"judge",ledger:"ledger answered",learn:"learned retry",escalate:"one step up",guard:"fallback",explore:"exploring"},
  workH:"Working",workDone:"Worked",askH:"Needs your OK",lv:{danger:"delete / send out",risky:"install / network / move",safe:"normal"},allow:"Allow",deny:"Deny",allowAll:"Allow all for this task",
  autoRan:"ran without asking",checkH:"Check",learnH:"Learning",chg:{seat:"Try a different AI",design:"Same AI, change one thing",stop:"Stop — this approach will not work"},
  doneOk:"Done — every promised check passed",doneNo:"Done — the promised checks did not pass",stopped:{conflict:"The checks seem to contradict each other — each round a different check fails. Fix the promise and try again.",cancel:"Cancelled at the promise step",user:"Stopped",learn:"Rookery decided to stop",top:"No stronger AI left"},
  err:"Error",stop:"Stop",
- tabs:{prog:"Progress",files:"Changed files",receipt:"Receipt"},
+ tabs:{prog:"Progress",preview:"Preview",files:"Changed files",receipt:"Receipt"},
  st:{plan:"Promise",decide:"Decision",work:"Work",check:"Check",learn:"Learning",done:"Done"},
  noFiles:"No files changed yet.",noReceipt:"The receipt appears here when the task is done.",
  rcpt:"Receipt",passTxt:"passed",failTxt:"not passed",predR:"Rookery predicted",hit:"right",miss:"missed",aiR:"AI",cost:"Cost",time:"Time",
@@ -149,7 +174,7 @@ function reduce(ev){
     case "stage":R.stage=d.stage;if(d.stage==="confirm")R.confirming=true;break;
     case "locked":R.locked=d;R.confirming=false;break;
     case "decide":R.rounds.push({n:d.round,of:d.of,dec:d,tools:[],says:[],summary:"",check:null,learn:null});if(!R.locked&&R.plan)R.locked=R.plan;R.confirming=false;break;
-    case "tool":if(cur())cur().tools.push(d);if(d.name==="write"&&d.path)R.files[d.path]=d.bytes;break;
+    case "tool":if(cur())cur().tools.push(d);if(d.name==="write"&&d.path){const o=R.files[d.path]||{a:0,r:0,isNew:d.isNew};o.a+=d.added||0;o.r+=d.removed||0;o.b=d.bytes;R.files[d.path]=o;R.pvTick=(R.pvTick||0)+1}break;
     case "ran":if(cur())cur().tools.push({name:"ran",code:d.code,out:d.out});break;
     case "auto":if(cur())cur().tools.push({name:"auto",command:d.command,level:d.level});break;
     case "say":if(cur())cur().says.push(d.text);break;
@@ -167,8 +192,11 @@ function reduce(ev){
 /* ── 그리기 ── */
 function paintLeft(){
   $("#new").textContent=t("newTask");
-  $("#list").innerHTML=(S.runs||[]).map(r=>{const res=r.result;const badge=res?(res.total?`<b class="${res.passed?"p":"f"}">${res.met??0}/${res.total}</b>`:`<b class="f">✗</b>`):r.done?"":`<b class="w">${t("running")}</b>`;
-    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="tx" title="${esc(r.task)}">${esc(r.task)}</span>${badge}</div>`}).join("");
+  const 줄=r=>{const res=r.result;const badge=res?(res.total?`<b class="${res.passed?"p":"f"}">${res.met??0}/${res.total}</b>`:`<b class="f">✗</b>`):r.done?"":`<span class="spin"></span>`;
+    const s=Math.max(0,Math.round((Date.now()-Date.parse(r.at))/1000));
+    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="tx" title="${esc(r.task)}">${esc(r.task)}</span><span class="ago">${esc(t("ago")(s))}</span>${badge}</div>`};
+  const 도는=(S.runs||[]).filter(r=>!r.done),끝=(S.runs||[]).filter(r=>r.done);
+  $("#list").innerHTML=(도는.length?`<div class="grp">${t("grpRun")}</div>`+도는.map(줄).join(""):"")+(끝.length?`<div class="grp">${t("grpDone")}</div>`+끝.map(줄).join(""):"");
   document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
   $("#mode").innerHTML=["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("");
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
@@ -184,13 +212,17 @@ function keyCard(){return `<div class="card keycard"><div class="h">${t("keyH")}
   <div class="small dim" style="margin-top:8px">${t("keyNote")}</div><div class="small f" id="keyErr"></div></div>`}
 function payCard(){return `<div class="card" style="border-color:#5a4a20"><div class="h">${t("payH")}</div><div class="small">${esc(t("payS")(S.free||10,S.price||9))}</div>
   <div class="btns"><button class="b" id="buy">${t("buy")}</button></div><div class="row" style="margin-top:10px"><input id="lic" placeholder="${esc(t("licPh"))}" style="flex:1;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font:inherit"><button class="b g" id="licSave">${t("licSave")}</button></div><div class="small f" id="licErr"></div></div>`}
-let needPay=false;
+let needPay=false, folderNow=null;
 function compose(){
-  const recent=(S.recent||[]).map(f=>`<span class="chip" title="${esc(f)}">${esc(f)}</span>`).join("");
-  return `${(!S.hasKey||showKey)?keyCard():""}${needPay||(!S.pro&&(S.used||0)>=(S.free||10))?payCard():""}<div class="hero"><h1>${t("heroH")}</h1><div>${t("heroS")}</div></div>
-  <div class="card compose"><div class="row"><input id="folder" placeholder="${esc(t("folderPh"))}" value="${esc((S.recent||[])[0]||"")}"><button class="b g" id="pick">${t("pick")}</button></div>
-  <div class="chips">${recent}</div><textarea id="task" placeholder="${esc(t("taskPh"))}"></textarea>
-  <div class="row" style="justify-content:flex-end;margin-top:10px"><span class="small f" id="cerr" style="flex:1"></span><button class="b" id="go" ${S.hasKey?"":"disabled"}>${t("go")}</button></div></div>`;
+  const recent=(S.recent||[]).filter(f=>f!==folderNow).slice(0,3).map(f=>`<span class="chip" title="${esc(f)}" style="margin-left:4px">${esc(f.split(/[\\/]/).filter(Boolean).pop())}</span>`).join("");
+  if(folderNow==null)folderNow=(S.recent||[])[0]||"";
+  const 이름=folderNow?folderNow.split(/[\\/]/).filter(Boolean).pop():t("pickFolder");
+  return `${(!S.hasKey||showKey)?keyCard():""}${needPay||(!S.pro&&(S.used||0)>=(S.free||10))?payCard():""}
+  <div class="home"><h1>${t("heroH")}</h1><div class="sub">${t("heroS")}</div>
+   <div class="ask-box"><textarea id="task" placeholder="${esc(t("taskPh"))}"></textarea>
+    <div class="bar"><span class="fold" id="pick" title="${esc(folderNow||t("folderPh"))}">📁 <span>${esc(이름)}</span> ▾</span>${recent?`<span class="small dim" style="overflow:hidden;white-space:nowrap">${recent}</span>`:""}
+     <span class="small f" id="cerr"></span><button class="send" id="go" title="${esc(t("go"))}" ${S.hasKey?"":"disabled"}>↑</button></div></div>
+   <div class="qs">${t("qs").map(([a,b],i)=>`<button data-qs="${i}">${esc(a)}</button>`).join("")}</div></div>`;
 }
 function promise(){
   const p=R.plan;if(!p)return "";
@@ -221,7 +253,7 @@ function roundCards(rd){
   const d=rd.dec;let h=`<div class="card"><div class="h">② ${t("decideH")} <span class="tag">${t("round")(rd.n,rd.of)}</span><span class="tag">${esc(t("via")[d.via]||d.via)}</span></div>
    <div><b>${esc(d.seat)}</b> · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b></div>${d.why?`<div class="small dim" style="margin-top:4px">${esc(d.why)}</div>`:""}</div>`;
   const tools=rd.tools.map(x=>x.name==="ran"?`<pre>exit ${esc(x.code)}\n${esc(x.out)}</pre>`:x.name==="auto"?`<div>▶ ${esc(x.command)} <span class="small">· ${t("autoRan")}</span></div>`
-    :`<div>${x.name==="write"?"✎":x.name==="run"?"▶":"·"} ${esc(x.name)} ${esc(x.path||x.command||"")}${x.bytes!=null?` (${x.bytes}B)`:""}</div>`).join("");
+    :`<div>${x.name==="write"?"✎":x.name==="run"?"▶":x.name==="page"?"◉":"·"} <span class="v">${esc((t("verb")[x.name])||x.name)}</span> ${esc(x.path||x.command||"")}${x.name==="write"?` <span class="a">+${x.added??0}</span> <span class="r">−${x.removed??0}</span>${x.isNew?` <span class="small dim">(${t("newFile")})</span>`:""}`:""}</div>`).join("");
   const working=!rd.check&&!R.ended;
   h+=`<div class="card"><div class="h">③ ${working?`<span class="spin"></span> ${t("workH")}`:t("workDone")}</div><div class="tool">${tools||"…"}</div>${rd.says.slice(-2).map(s=>`<div class="small dim" style="margin-top:6px">${esc(s)}</div>`).join("")}${rd.summary?`<pre>${esc(rd.summary)}</pre>`:""}</div>`;
   for(const a of R.asks.filter(a=>a.round===rd.n)) h+=`<div class="card ask ${a.level==="danger"?"danger":""}"><div class="h">${t("askH")} <span class="tag ${a.level}">${esc(t("lv")[a.level]||a.level)}</span></div><pre style="margin-top:0">${esc(a.command)}</pre>
@@ -242,8 +274,9 @@ function center(){
   return h;
 }
 function right(){
-  $("#tabs").innerHTML=["prog","files","receipt"].map(k=>`<button class="${tab===k?"on":""}" data-tab="${k}">${t("tabs")[k]}${k==="files"&&view?` ${Object.keys(R.files).length||""}`:""}</button>`).join("");
+  $("#tabs").innerHTML=["prog","preview","files","receipt"].map(k=>`<button class="${tab===k?"on":""}" data-tab="${k}">${t("tabs")[k]}${k==="files"&&view?` ${Object.keys(R.files).length||""}`:""}</button>`).join("");
   document.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{tab=x.dataset.tab;paintRight()});
+  document.body.classList.toggle("wide",tab==="preview"&&!!view);$("#right").classList.toggle("full",tab==="preview"&&!!view);
   if(!view)return `<div class="empty">${t("noReceipt")}</div>`;
   if(tab==="prog"){
     const st=t("st"),rows=[];
@@ -258,10 +291,18 @@ function right(){
     if(R.done)rows.push([R.done.passed?"ok":"no",st.done,t("won")(R.done.usd||0)]);
     return (!R.ended?`<button class="b r" id="stopRun" style="width:100%;margin-bottom:10px">${t("stop")}</button>`:"")+rows.map(([s,a,b])=>`<div class="step">${mk(s)}<span class="t">${esc(a)}</span><span class="small dim">${esc(b)}</span></div>`).join("")+`<div class="small dim" style="margin-top:10px">${t("cost")}: ${t("won")(R.usd||0)}</div>`;
   }
+  if(tab==="preview"){
+    const 쪽=[...new Set([...(((R.locked||R.plan||{}).pages)||[]).map(p=>p.path),...Object.keys(R.files).filter(p=>/\.html?$/i.test(p))])];
+    if(!쪽.length||!S.preview)return `<div class="empty">${t("pvNone")}</div>`;
+    if(!pvSel||!쪽.includes(pvSel))pvSel=쪽[0];
+    const src=`${S.preview}/${view}/${pvSel.split("/").map(encodeURIComponent).join("/")}`;
+    return `<div class="pv"><div class="bar"><select id="pvSel">${쪽.map(p=>`<option ${p===pvSel?"selected":""}>${esc(p)}</option>`).join("")}</select><button id="pvReload">${t("pvReload")}</button><button id="pvOpen">${t("pvOpen")}</button></div>
+      <iframe id="pvFrame" src="${esc(src)}?v=${R.pvTick||0}"></iframe></div>`;
+  }
   if(tab==="files"){
     const fs=Object.entries(R.files);
     if(!fs.length)return `<div class="empty">${t("noFiles")}</div>`;
-    return fs.map(([p,b])=>`<div class="file ${fileSel===p?"on":""}" data-file="${esc(p)}"><span>${esc(p)}</span><span class="dim">${b??""}B</span></div>`).join("")+(fileSel?`<pre style="max-height:none">${esc(fileText)}</pre>`:"");
+    return fs.map(([p,o])=>`<div class="file ${fileSel===p?"on":""}" data-file="${esc(p)}"><span>${esc(p)}${o.isNew?` <span class="small dim">(${t("newFile")})</span>`:""}</span><span><span class="p">+${o.a??0}</span> <span class="f">−${o.r??0}</span></span></div>`).join("")+(fileSel?`<pre style="max-height:none">${esc(fileText)}</pre>`:"");
   }
   const d=R.done;if(!d)return `<div class="empty">${t("noReceipt")}</div>`;
   const tot=d.total??0,met=d.met??0,hit=(d.predicted??0)>=.5===!!d.passed;
@@ -275,16 +316,22 @@ function right(){
    <div class="btns"><button class="b" id="openR">${t("saveR")}</button><button class="b g" id="openF">${t("openF")}</button></div></div>
    <div class="small dim" style="margin-top:12px">${t("lockedNote")}</div>`;
 }
-function paintRight(){$("#right").innerHTML=right();wireRight()}
+let pvSel=null,pvShown="";
+function paintRight(){
+  // 미리보기는 같은 주소면 다시 그리지 않는다 — 사건마다 iframe 을 갈면 깜빡이고 손님이 누르던 게 날아간다
+  if(tab==="preview"&&view){const html=right();const key=(html.match(/src="([^"]+)"/)||[])[1]||html;if(key===pvShown&&$("#pvFrame"))return;pvShown=key;$("#right").innerHTML=html;wireRight();return}
+  pvShown="";$("#right").innerHTML=right();wireRight()}
 function paint(){paintLeft();const c=$("#center"),keep=c.scrollTop,atEnd=c.scrollHeight-c.scrollTop-c.clientHeight<80;c.innerHTML=center();wireCenter();if(view&&atEnd)c.scrollTop=c.scrollHeight;else c.scrollTop=keep;paintRight()}
 /* ── 손 ── */
 function wireCenter(){
   const sk=$("#saveKey");if(sk)sk.onclick=async()=>{$("#keyErr").textContent="";const r=await api("/api/key",{key:$("#key").value});if(r.error){$("#keyErr").textContent=r.error==="key-401"?t("key401"):t("badKey");return}showKey=false;await load()};
   const by=$("#buy");if(by)by.onclick=()=>api("/api/buy",{});
   const ls=$("#licSave");if(ls)ls.onclick=async()=>{$("#licErr").textContent="";const r=await api("/api/license",{key:$("#lic").value});if(r.error){$("#licErr").textContent=t("licBad");return}needPay=false;await load()};
-  const pk=$("#pick");if(pk)pk.onclick=async()=>{const r=await api("/api/pick-folder");if(r.folder)$("#folder").value=r.folder};
-  document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>$("#folder").value=x.title);
-  const go=$("#go");if(go)go.onclick=async()=>{const task=$("#task").value.trim(),folder=$("#folder").value.trim();if(!task||!folder){$("#cerr").textContent=t("needBoth");return}
+  const pk=$("#pick");if(pk)pk.onclick=async()=>{const keep=$("#task")?.value??"";const r=await api("/api/pick-folder");if(r.folder){folderNow=r.folder;paint();$("#task").value=keep}};
+  document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>{const keep=$("#task")?.value??"";folderNow=x.title;paint();$("#task").value=keep});
+  document.querySelectorAll("[data-qs]").forEach(x=>x.onclick=()=>{const ta=$("#task");ta.value=t("qs")[+x.dataset.qs][1];ta.focus()});
+  const ta0=$("#task");if(ta0)ta0.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))$("#go")?.click()};
+  const go=$("#go");if(go)go.onclick=async()=>{const task=$("#task").value.trim(),folder=(folderNow||"").trim();if(!folder){$("#cerr").textContent=t("noFolderYet");return}if(!task){$("#task").focus();return}
     const r=await api("/api/run",{task,folder,lang});if(r.error==="license"){needPay=true;paint();return}if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
   document.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{draft[x.dataset.k][+x.dataset.i]=x.value});
   document.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const[k,i]=x.dataset.del.split(":");draft[k].splice(+i,1);paint()});
@@ -297,11 +344,14 @@ function wireCenter(){
 function wireRight(){
   document.querySelectorAll("[data-file]").forEach(x=>x.onclick=async()=>{fileSel=x.dataset.file;const r=await api(`/api/file?run=${view}&path=${encodeURIComponent(fileSel)}`);fileText=r.text??"(…)";paintRight()});
   const st=$("#stopRun");if(st)st.onclick=()=>{st.disabled=true;api("/api/stop",{run:view})};
+  const ps=$("#pvSel");if(ps)ps.onchange=()=>{pvSel=ps.value;paintRight()};
+  const pr=$("#pvReload");if(pr)pr.onclick=()=>{const f=$("#pvFrame");if(f)f.src=f.src.replace(/\?v=.*$/,"")+"?v="+Date.now()};
+  const po=$("#pvOpen");if(po)po.onclick=()=>window.open($("#pvFrame").src,"_blank");
   const o=$("#openR");if(o)o.onclick=()=>api("/api/open",{run:view,what:"receipt"});
   const f=$("#openF");if(f)f.onclick=()=>api("/api/open",{run:view,what:"folder"});
 }
 function open(id){
-  if(es)es.close();view=id;R=fresh();tab="prog";fileSel=null;draft=null;paint();
+  if(es)es.close();view=id;R=fresh();tab="prog";pvSel=null;pvShown="";fileSel=null;draft=null;paint();
   es=new EventSource(`/api/events?run=${id}&t=${T}`);
   let q=null;es.onmessage=m=>{const ev=JSON.parse(m.data);reduce(ev);if(ev.type==="done")tab="receipt";if(ev.type==="end"){es.close();load()}
     if(!q)q=requestAnimationFrame(()=>{q=null;if(!(R.confirming&&document.activeElement&&document.activeElement.dataset.k))paint()})};
