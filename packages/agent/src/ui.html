@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rookery</title>
+<style>
+:root{--bg:#121216;--card:#1b1b22;--line:#2c2c37;--ink:#ecebf2;--dim:#9a98a8;--acc:#7c6cf0;--ok:#5fc27a;--bad:#ef6f6c;--warn:#e9b75a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Malgun Gothic",system-ui,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line)}
+header b{font-size:18px;letter-spacing:.3px}
+header .tag{color:var(--dim);font-size:13px}
+header .sp{flex:1}
+header button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:5px 10px;cursor:pointer}
+main{max-width:920px;margin:0 auto;padding:20px 22px 60px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--dim);font-weight:600}
+input,textarea{width:100%;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:#2a2a35;color:var(--ink)}
+.btn.bad{background:#4a2427;color:#ffb3b0}
+.btn:disabled{opacity:.45;cursor:default}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.small{font-size:12.5px;color:var(--dim)}
+.tl{display:grid;gap:10px}
+.ev{border-left:3px solid var(--line);padding:4px 0 4px 12px}
+.ev .h{font-weight:600}
+.ev.plan{border-color:#6aa9ff}.ev.decide{border-color:var(--acc)}.ev.work{border-color:#5a5a6a}.ev.check{border-color:var(--warn)}
+.ev.learn{border-color:#c69bff}.ev.ok{border-color:var(--ok)}.ev.no{border-color:var(--bad)}.ev.ask{border-color:var(--warn);background:#221d14;border-radius:0 8px 8px 0;padding:10px 12px}
+.tool{font:12.5px/1.5 Consolas,monospace;color:var(--dim)}
+pre{white-space:pre-wrap;word-break:break-word;background:#0e0e12;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px/1.5 Consolas,monospace;max-height:220px;overflow:auto;margin:6px 0 0}
+ul.ck{margin:6px 0 0;padding-left:18px}ul.ck li{margin:2px 0}
+.p{color:var(--ok)}.f{color:var(--bad)}
+.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--dim)}.stat b{color:var(--ink);font-size:16px;display:block}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;color:var(--dim)}td.t{color:var(--ink);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hide{display:none}
+</style></head><body>
+<header><b>Rookery</b><span class="tag" data-t="tag"></span><span class="sp"></span><span class="small" id="cost"></span><button id="lang">한국어 / EN</button></header>
+<main>
+  <section class="card hide" id="keyCard">
+    <h2 data-t="keyH"></h2>
+    <div class="row"><input id="key" type="password" placeholder="sk-..." autocomplete="off"><button class="btn" id="saveKey" data-t="save"></button></div>
+    <div class="small" style="margin-top:8px" data-t="keyNote"></div>
+    <div class="small f" id="keyErr"></div>
+  </section>
+
+  <section class="card" id="taskCard">
+    <h2 data-t="taskH"></h2>
+    <div class="row"><input id="folder" data-tp="folderPh"><button class="btn ghost" id="pick" data-t="pick"></button></div>
+    <div class="chips" id="recent"></div>
+    <textarea id="task" style="margin-top:12px" data-tp="taskPh"></textarea>
+    <div class="row" style="margin-top:10px;justify-content:space-between">
+      <span class="small" id="keyLine"></span>
+      <span class="row"><button class="btn bad hide" id="stop" data-t="stop"></button><button class="btn" id="go" data-t="go"></button></span>
+    </div>
+  </section>
+
+  <section class="card hide" id="runCard"><h2 data-t="runH"></h2><div class="tl" id="tl"></div></section>
+
+  <section class="card">
+    <h2 data-t="cardH"></h2>
+    <div class="stat" id="stat"></div>
+    <table style="margin-top:10px"><thead><tr><th data-t="cTask"></th><th>AI</th><th data-t="cPred"></th><th data-t="cRes"></th><th>$</th></tr></thead><tbody id="ledger"></tbody></table>
+  </section>
+</main>
+<script>
+const T="__TOKEN__";
+const L={
+ ko:{tag:"AI가 만들고, 기계가 확인하고, 로키가 정한다",keyH:"OpenAI 열쇠",save:"저장",keyNote:"열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 OpenAI 로만 갑니다. AI 값은 내 OpenAI 계정에서 나갑니다.",
+  taskH:"일 맡기기",folderPh:"작업 폴더 (로키는 이 폴더 안에서만 읽고 씁니다)",pick:"폴더 고르기",taskPh:"무엇을 할까요? 예) 이 폴더에 할 일 목록 웹페이지를 만들어 줘. 항목 추가·삭제가 되고 새로고침해도 남아야 해.",
+  go:"맡기기",stop:"멈추기",runH:"진행",cardH:"로키 장부",cTask:"일",cPred:"예측",cRes:"결과",
+  plan:"계획 — 확인 방법을 먼저 잠갔습니다",kind:"종류",cmds:"돌려 볼 명령",files:"있어야 할 파일",crit:"읽어서 볼 기준",
+  decide:"로키의 결정",round:"판",effort:{light:"가볍게",normal:"보통",thorough:"꼼꼼히"},pred:"통과 예측",
+  work:"일하는 중",check:"확인",learn:"배우기",chg:{seat:"AI를 바꿔 다시",design:"같은 AI, 한 가지만 바꿔 다시",stop:"그만 — 이 방식은 안 됩니다"},
+  ask:"이 명령을 돌려도 될까요?",allow:"허락",deny:"거절",allowAll:"이번 일 동안 전부 허락",
+  pass:"통과",fail:"실패",doneOk:"끝 — 확인을 전부 넘었습니다",doneNo:"끝 — 확인을 넘지 못했습니다",err:"오류",
+  keyOn:k=>`열쇠 …${k} 사용 중 · `,change:"바꾸기",noKey:"먼저 OpenAI 열쇠를 넣어 주세요.",
+  stat:c=>[["끝난 일",c["판"]],["통과",c["통과"]],["일 값",`${(c["달러"]||0).toFixed(3)}`],["판단 값",`${(c["판단값"]||0).toFixed(3)}`],["예측 정확도",c.brier!=null?c.brier.toFixed(3):"-"]]},
+ en:{tag:"AI makes. Machines check. Rookery decides.",keyH:"OpenAI key",save:"Save",keyNote:"Your key is stored only on this computer (~/.rookery/agent) and goes only to OpenAI. AI costs are billed to your OpenAI account.",
+  taskH:"Give a task",folderPh:"Work folder (Rookery only reads and writes inside it)",pick:"Choose folder",taskPh:"What should be done? e.g. Make a to-do list web page in this folder. Add and delete items, and keep them after a reload.",
+  go:"Start",stop:"Stop",runH:"Progress",cardH:"Rookery ledger",cTask:"Task",cPred:"Predicted",cRes:"Result",
+  plan:"Plan — checks locked before any work",kind:"Kind",cmds:"Commands to run",files:"Files that must exist",crit:"Criteria to read",
+  decide:"Rookery's decision",round:"Round",effort:{light:"light",normal:"normal",thorough:"thorough"},pred:"predicted pass",
+  work:"Working",check:"Check",learn:"Learning",chg:{seat:"Try a different AI",design:"Same AI, change one thing",stop:"Stop — this approach will not work"},
+  ask:"Allow this command?",allow:"Allow",deny:"Deny",allowAll:"Allow all for this task",
+  pass:"pass",fail:"fail",doneOk:"Done — every check passed",doneNo:"Done — the checks did not pass",err:"Error",
+  keyOn:k=>`Using key …${k} · `,change:"change",noKey:"Add your OpenAI key first.",
+  stat:c=>[["Finished",c["판"]],["Passed",c["통과"]],["Work cost",`${(c["달러"]||0).toFixed(3)}`],["Judging",`${(c["판단값"]||0).toFixed(3)}`],["Brier",c.brier!=null?c.brier.toFixed(3):"-"]]},
+};
+let lang=(navigator.language||"en").startsWith("ko")?"ko":"en", S={}, run=null, es=null;
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"x-rookery-token":T,"content-type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+function t(k){return L[lang][k]}
+function paint(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp))}
+async function load(){
+  S=await api("/api/state"); if(S.lang) lang=S.lang; paint();
+  $("#keyCard").classList.toggle("hide",S.hasKey);
+  $("#keyLine").innerHTML=S.hasKey?`${t("keyOn")(esc(S.keyTail))}<a href="#" id="chg" style="color:var(--acc)">${t("change")}</a>`:`<span class="f">${t("noKey")}</span>`;
+  const c=$("#chg"); if(c) c.onclick=e=>{e.preventDefault();$("#keyCard").classList.remove("hide")};
+  $("#recent").innerHTML=(S.recent||[]).map(f=>`<span class="chip" title="${esc(f)}">${esc(f)}</span>`).join("");
+  document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>$("#folder").value=x.title);
+  if(!$("#folder").value&&S.recent?.[0]) $("#folder").value=S.recent[0];
+  const c2=S.card||{}; $("#stat").innerHTML=t("stat")(c2).map(([a,b])=>`<div>${esc(a)}<b>${esc(b??0)}</b></div>`).join("");
+  $("#ledger").innerHTML=(S.ledger||[]).map(r=>`<tr><td class="t" title="${esc(r.task)}">${esc(r.task)}</td><td>${esc(r.seat)}</td><td>${Math.round((r.predictedPass||0)*100)}%</td><td class="${r.passed===undefined?"":r.passed?"p":"f"}">${r.passed===undefined?"…":r.passed?"✓":"✗"}${r.score?` ${r.score.met}/${r.score.total}`:""}</td><td>${r.usd!=null?r.usd.toFixed(3):""}</td></tr>`).join("");
+}
+$("#lang").onclick=()=>{lang=lang==="ko"?"en":"ko";api("/api/lang",{lang});load()};
+$("#saveKey").onclick=async()=>{$("#keyErr").textContent="";const r=await api("/api/key",{key:$("#key").value});if(r.error){$("#keyErr").textContent=r.error;return}$("#key").value="";load()};
+$("#pick").onclick=async()=>{const r=await api("/api/pick-folder");if(r.folder)$("#folder").value=r.folder};
+function add(cls,html){const d=document.createElement("div");d.className="ev "+cls;d.innerHTML=html;$("#tl").appendChild(d);d.scrollIntoView({block:"nearest",behavior:"smooth"});return d}
+let workBox=null;
+function on(ev){
+  const d=ev.data||{};
+  switch(ev.type){
+   case "plan": add("plan",`<div class="h">${t("plan")}</div><div class="small">${t("kind")}: <b>${esc(d.kind)}</b></div><pre>${esc(d.brief)}</pre>
+     ${d.commands.length?`<div class="small" style="margin-top:6px">${t("cmds")}</div><ul class="ck">${d.commands.map(c=>`<li><code>${esc(c)}</code></li>`).join("")}</ul>`:""}
+     ${d.files.length?`<div class="small" style="margin-top:6px">${t("files")}</div><ul class="ck">${d.files.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
+     <div class="small" style="margin-top:6px">${t("crit")}</div><ul class="ck">${d.criteria.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`);break;
+   case "decide": add("decide",`<div class="h">${t("decide")} · ${t("round")} ${d.round}/${d.of}</div><div><b>${esc(d.seat)}</b> · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round(d.predicted*100)}%</b></div>${d.why?`<div class="small">${esc(d.why)}</div>`:""}`);break;
+   case "stage": if(d.stage==="work"){workBox=add("work",`<div class="h">${t("work")}</div><div class="tool"></div>`)} break;
+   case "tool": if(workBox){const x=workBox.querySelector(".tool");x.innerHTML+=`<div>${d.name==="write"?"✎ ":d.name==="run"?"▶ ":"· "}${esc(d.name)} ${esc(d.path||d.command||"")}${d.bytes!=null?` (${d.bytes}B)`:""}</div>`} break;
+   case "ran": if(workBox){workBox.querySelector(".tool").innerHTML+=`<pre>exit ${esc(d.code)}\n${esc(d.out)}</pre>`} break;
+   case "say": if(workBox) workBox.insertAdjacentHTML("beforeend",`<div class="small" style="margin-top:4px">${esc(d.text)}</div>`); break;
+   case "summary": if(workBox) workBox.insertAdjacentHTML("beforeend",`<pre>${esc(d.text)}</pre>`); break;
+   case "approve": {const b=add("ask",`<div class="h">${t("ask")}</div><pre>${esc(d.command)}</pre><div class="row" style="margin-top:8px"><button class="btn" data-a="1">${t("allow")}</button><button class="btn ghost" data-a="0">${t("deny")}</button><button class="btn ghost" data-a="all">${t("allowAll")}</button></div>`);
+     b.querySelectorAll("button").forEach(x=>x.onclick=()=>{api("/api/approve",{run,id:d.id,ok:x.dataset.a!=="0",all:x.dataset.a==="all"});b.querySelectorAll("button").forEach(y=>y.disabled=true)});break}
+   case "checked": add(d.passed?"ok":"no",`<div class="h">${t("check")} · ${d.met}/${d.total}</div><ul class="ck">${d.results.map(r=>`<li class="${r.pass?"p":"f"}">${r.pass?"✓":"✗"} ${esc(r.what)} <span class="small">— ${esc(r.why)}</span></li>`).join("")}</ul>`);break;
+   case "learn": add("learn",`<div class="h">${t("learn")} — ${esc(t("chg")[d.change]||d.change)}</div>${d.lesson?`<div>${esc(d.lesson)}</div>`:""}${d.what?`<div class="small">${esc(d.what)}</div>`:""}`);break;
+   case "cost": $("#cost").textContent=`$${(d.usd||0).toFixed(3)}`;break;
+   case "done": add(d.passed?"ok":"no",`<div class="h">${d.passed?t("doneOk"):t("doneNo")}</div><div class="small">$${(d.usd||0).toFixed(3)}</div>`);$("#cost").textContent=`$${(d.usd||0).toFixed(3)}`;break;
+   case "error": add("no",`<div class="h">${t("err")}</div><pre>${esc(d.message)}</pre>`);break;
+   case "end": $("#go").disabled=false;$("#stop").classList.add("hide");es&&es.close();load();break;
+  }
+}
+$("#go").onclick=async()=>{
+  const task=$("#task").value.trim(),folder=$("#folder").value.trim(); if(!task||!folder) return;
+  const r=await api("/api/run",{task,folder}); if(r.error){alert(r.error==="key"?t("noKey"):r.error);return}
+  run=r.run; $("#tl").innerHTML=""; $("#runCard").classList.remove("hide"); $("#go").disabled=true; $("#stop").classList.remove("hide"); workBox=null;
+  es=new EventSource(`/api/events?run=${run}&t=${T}`); es.onmessage=m=>on(JSON.parse(m.data));
+};
+$("#stop").onclick=()=>api("/api/stop",{run});
+load();
+</script></body></html>

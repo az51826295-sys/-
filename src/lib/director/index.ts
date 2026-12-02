@@ -68,6 +68,8 @@ export type LedgerEntry = {
   lesson?: string;
   /** 12-02 다시 하는 판이면 앞 판 id — 한 일의 판들을 줄로 잇는다(배우기가 앞 판들을 본다). */
   parent?: string;
+  /** 12-02 떨어진 확인과 그 이유(짧게). 배우기가 **왜** 떨어졌는지 봐야 한다 — 없으면 "명령을 사람이 막았다" 를 "AI 가 약하다" 로 읽었다. */
+  failedChecks?: string;
 };
 
 /** 누가 정했나. 11-22 영어로 바꿨다(손님에게 보이는 값) — 옛 장부의 한국어 값은 `normalizeEntry` 가 옮긴다. */
@@ -435,7 +437,7 @@ export async function learnFor(
 ): Promise<Lesson | null> {
   const 판들 = lineageOf(input.ledger as (LedgerEntry & { id?: string })[], input.failed).map((e, i) =>
     `${i + 1}. ${e.seat}/${e.effort} · ${e.passed === undefined ? "not recorded" : e.passed ? "pass" : "FAIL"}${e.score ? ` (${e.score.met}/${e.score.total} checks)` : ""}` +
-    `${e.usd != null ? ` · $${e.usd.toFixed(2)}` : ""}${e.outcome ? ` · outcome ${e.outcome.metric}=${e.outcome.value}${e.outcome.note ? ` (${e.outcome.note})` : ""}` : ""}${e.lesson ? ` · lesson: ${e.lesson}` : ""}`);
+    `${e.usd != null ? ` · $${e.usd.toFixed(2)}` : ""}${e.outcome ? ` · outcome ${e.outcome.metric}=${e.outcome.value}${e.outcome.note ? ` (${e.outcome.note})` : ""}` : ""}${e.failedChecks ? ` · failed checks: ${e.failedChecks}` : ""}${e.lesson ? ` · lesson: ${e.lesson}` : ""}`);
   try {
     const r = await brain.generateStructuredOutput({
       systemInstructions: LEARN_SYS,

@@ -1,0 +1,251 @@
+/**
+ * **로키 에이전트 — 일 한 건** (12-02 사장님 "로키 AI 에이전트 앱으로 만들자": PC 앱 · 뭐든(로키가 나눔) · 자기 열쇠).
+ *
+ * 한 건의 고리:
+ *   ① **계획** — 판단자가 일의 종류와 **확인 방법을 먼저 잠근다**(명령·있어야 할 파일·읽어서 볼 기준). 일한 뒤에 정하면 일한 걸 통과시키는 자가 된다.
+ *   ② **자리** — 판단 엔진(decide)이 어느 AI 가, 얼마나 공들여 할지 정하고 통과 확률을 잠근다.
+ *   ③ **일** — 그 AI 가 고른 폴더 **안에서만** 읽고 쓰고, 명령은 **사람이 허락해야** 돈다.
+ *   ④ **확인** — 기계 먼저(명령 exit 0 · 파일 있음), 그다음 판단자가 결과를 읽고 기준마다 맞음/아님.
+ *   ⑤ **배우기** — 떨어지면 learnFor: AI 를 바꾸나(seat) · 같은 AI 에 하나만 바꿔 다시(design) · 그만(stop). 교훈은 장부에.
+ * 장부·자리 파일은 손님 컴퓨터(~/.rookery/agent). 손님 열쇠는 OpenAI 로만 간다.
+ */
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, renameSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { randomBytes } from "node:crypto";
+import OpenAI from "openai";
+import { z } from "zod";
+import { decide, escalate, learnFor, roundsOf, scorecard, normalizeEntry, type Seat, type LedgerEntry } from "../../../src/lib/director/index";
+import { makeOpenAIBrain } from "../../../src/lib/director/openaiBrain";
+import { costOf, isPriced } from "../../../src/lib/costs/pricing";
+
+export type Row = LedgerEntry & { id: string };
+export type Emit = (type: string, data: Record<string, unknown>) => void;
+
+/* ─────────── 손님 파일 ─────────── */
+export const SEATS_OPENAI: Seat[] = [
+  { id: "gpt-5.6-luna", outPerMTok: 1.2, sees: true, note: "Cheapest. Reading, small edits, simple writing." },
+  { id: "gpt-5-mini", outPerMTok: 2, sees: true, note: "Cheap. Everyday tasks." },
+  { id: "gpt-5", outPerMTok: 10, sees: true, note: "Strong general work; follows formats well." },
+  { id: "gpt-5.3-codex", outPerMTok: 14, note: "Code only. Best for multi-file programming." },
+];
+function 읽기<T>(f: string, 기본: T): T { try { return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as T) : 기본; } catch { return 기본; } }
+function 쓰기(f: string, v: unknown) { mkdirSync(dirname(f), { recursive: true }); const t = `${f}.tmp`; writeFileSync(t, JSON.stringify(v, null, 1)); renameSync(t, f); }
+export function store(home: string) {
+  const 자리파일 = join(home, "seats.json"), 장부파일 = join(home, "ledger.json"), 설정파일 = join(home, "config.json");
+  return {
+    seats(): Seat[] { if (!existsSync(자리파일)) 쓰기(자리파일, SEATS_OPENAI); const s = 읽기<Seat[]>(자리파일, SEATS_OPENAI); return Array.isArray(s) && s.length ? s : SEATS_OPENAI; },
+    ledger(): Row[] { return 읽기<Row[]>(장부파일, []).map(normalizeEntry); },
+    saveLedger(rows: Row[]) { 쓰기(장부파일, rows); },
+    config(): { key?: string; brain?: string; recent?: string[]; lang?: string } { return 읽기(설정파일, {}); },
+    saveConfig(c: Record<string, unknown>) { 쓰기(설정파일, { ...this.config(), ...c }); },
+    scorecard() { return scorecard(this.ledger(), { seats: this.seats() }); },
+  };
+}
+
+/* ─────────── 폴더 안에서만 ─────────── */
+function 안(root: string, p: string): string {
+  const full = resolve(root, p || ".");
+  const r = resolve(root);
+  if (full !== r && !full.startsWith(r + sep)) throw new Error(`outside the work folder: ${p}`);
+  return full;
+}
+const 건너뜀 = new Set(["node_modules", ".git", ".next", "dist", "build", "__pycache__", ".venv"]);
+function 목록(root: string, p: string, 깊이 = 2): string[] {
+  const out: string[] = [];
+  const 걷기 = (d: string, n: number) => {
+    for (const name of readdirSync(d)) {
+      if (out.length > 300) return;
+      const f = join(d, name), rel = relative(root, f).split(sep).join("/");
+      let st; try { st = statSync(f); } catch { continue; }
+      if (st.isDirectory()) { out.push(rel + "/"); if (n > 1 && !건너뜀.has(name)) 걷기(f, n - 1); }
+      else out.push(`${rel} (${st.size}B)`);
+    }
+  };
+  걷기(안(root, p), 깊이);
+  return out;
+}
+export function 명령돌리기(cmd: string, cwd: string, ms = 120_000): Promise<{ code: number | null; out: string }> {
+  return new Promise((res) => {
+    const ch = spawn(cmd, { cwd, shell: true, windowsHide: true, env: { ...process.env, OPENAI_API_KEY: "" } });
+    let out = "";
+    const 받기 = (b: Buffer) => { out += b.toString(); if (out.length > 20_000) out = out.slice(-20_000); };
+    ch.stdout.on("data", 받기); ch.stderr.on("data", 받기);
+    const t = setTimeout(() => { ch.kill(); out += `\n[stopped after ${ms / 1000}s]`; }, ms);
+    ch.on("close", (code) => { clearTimeout(t); res({ code, out: out.slice(-8000) }); });
+    ch.on("error", (e) => { clearTimeout(t); res({ code: -1, out: String(e) }); });
+  });
+}
+
+/* ─────────── ① 계획 — 확인 방법을 먼저 잠근다 ─────────── */
+const planSchema = z.object({
+  kind: z.string().describe("ONE lowercase English word for the kind of task (e.g. code, game, docs, data, writing, fix, research). Reuse a word from the known kinds when it fits."),
+  brief: z.string().describe("Clear instructions for the AI that will do the work: goal, files to create or change, constraints. 3-10 lines."),
+  commands: z.array(z.string()).describe("Shell commands that exit 0 only if the work is right (run a test, run the script, build). Empty if nothing can be run. Max 3."),
+  files: z.array(z.string()).describe("Paths (relative to the work folder) that must exist when done. Max 8."),
+  criteria: z.array(z.string()).describe("1-5 checks a reviewer can decide by READING the result files. Concrete, not vague."),
+});
+const PLAN_SYS = `You plan one task for an AI agent that works inside ONE folder on the user's computer.
+Write the brief for the worker, and LOCK how the result will be checked BEFORE any work is done.
+Prefer machine checks (commands, files) — they cost nothing and cannot be talked into passing.
+Commands run in the work folder on {OS} with its default shell. Only use tools that surely exist there (node/python only if the folder or task implies them).
+Never plan anything that deletes files outside the folder, installs system software, or touches credentials.`;
+
+/* ─────────── ④ 확인 — 읽어서 보는 기준 ─────────── */
+const judgeSchema = z.object({ results: z.array(z.object({ criterion: z.string(), pass: z.boolean(), why: z.string() })) });
+const JUDGE_SYS = `You review the result of a task against fixed criteria. You see the files the agent wrote or changed.
+For EACH criterion answer pass true/false with one short reason. Be strict: if you cannot see evidence, it fails.`;
+
+/* ─────────── ③ 일 — 도구 ─────────── */
+const WORK_TOOLS = [
+  { type: "function" as const, name: "list_files", description: "List files and folders under a path in the work folder (2 levels).", strict: false,
+    parameters: { type: "object", properties: { path: { type: "string" } }, required: [] } },
+  { type: "function" as const, name: "read_file", description: "Read a text file in the work folder (up to 40KB).", strict: false,
+    parameters: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } },
+  { type: "function" as const, name: "write_file", description: "Create or overwrite a text file in the work folder. Write the WHOLE file content.", strict: false,
+    parameters: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"] } },
+  { type: "function" as const, name: "run_command", description: "Run a shell command in the work folder. The user must approve it. Use it to test your work.", strict: false,
+    parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] } },
+  { type: "function" as const, name: "done", description: "Call when the task is complete. Give a short summary of what you did.", strict: false,
+    parameters: { type: "object", properties: { summary: { type: "string" } }, required: ["summary"] } },
+];
+const WORK_SYS = `You are a careful agent working inside ONE folder on the user's computer ({OS}). Use the tools to do the task.
+Rules: stay inside the folder · write whole files · test your work with run_command when it can be run · never touch credentials, never install system software, never delete things you did not create.
+When finished, call done with a short summary. Your work will be checked by fixed checks you can see below — make them pass honestly.`;
+
+export type RunInput = { task: string; folder: string; home: string; key: string; brain?: string; maxRounds?: number;
+  ask: (command: string) => Promise<boolean>; emit: Emit; stopped: () => boolean };
+
+export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: number }> {
+  const { emit } = inp;
+  const db = store(inp.home);
+  const OS = process.platform === "win32" ? "Windows (cmd.exe)" : process.platform === "darwin" ? "macOS (zsh)" : "Linux (sh)";
+  const brainId = inp.brain || "gpt-5.6-luna";
+  const brain = makeOpenAIBrain(brainId, inp.key);
+  if (!brain) throw new Error("no OpenAI key");
+  const meter = (u: { model: string; inputTokens: number; outputTokens: number }) =>
+    isPriced(u.model) ? costOf({ backend: u.model, inputTokens: u.inputTokens, outputTokens: u.outputTokens }) : 0;
+  const client = new OpenAI({ apiKey: inp.key, maxRetries: 2 });
+  const root = resolve(inp.folder);
+  if (!existsSync(root) || !statSync(root).isDirectory()) throw new Error(`folder not found: ${root}`);
+  let 총 = 0;
+
+  // ① 계획
+  emit("stage", { stage: "plan" });
+  const seats = db.seats();
+  const 아는종류 = [...new Set(db.ledger().map((e) => e.kind))].slice(0, 20);
+  const 앞목록 = 목록(root, ".", 2).slice(0, 120).join("\n") || "(empty folder)";
+  const p = await brain.generateStructuredOutput({
+    systemInstructions: PLAN_SYS.replace("{OS}", OS),
+    input: [`## Task\n${inp.task}`, `## Known kinds\n${아는종류.join(", ") || "(none yet)"}`, `## Work folder now\n${앞목록}`].join("\n\n"),
+    schema: planSchema as never, schemaName: "agent_plan", maxTokens: 16000, tier: "judgment",
+  } as never) as { output: z.infer<typeof planSchema>; model: string; inputTokens: number; outputTokens: number };
+  const 계획 = p.output; 총 += meter(p);
+  계획.commands = 계획.commands.slice(0, 3); 계획.files = 계획.files.slice(0, 8); 계획.criteria = 계획.criteria.slice(0, 5);
+  emit("plan", { kind: 계획.kind, brief: 계획.brief, commands: 계획.commands, files: 계획.files, criteria: 계획.criteria, usd: 총 });
+
+  // ② 자리
+  let d = await decide(brain, { task: inp.task, kind: 계획.kind, seats, ledger: db.ledger() }, meter);
+  총 += d.usd;
+  const 끝판 = Math.min(inp.maxRounds ?? 4, roundsOf(d.effort));
+  let parent: string | undefined, 덧말 = "", 앞실패 = "";
+  for (let 판 = 1; 판 <= 끝판; 판++) {
+    if (inp.stopped()) break;
+    const row: Row = { id: randomBytes(4).toString("hex"), at: new Date().toISOString(), task: inp.task.slice(0, 2000), kind: 계획.kind,
+      seat: d.seat, effort: d.effort, predictedPass: d.predictedPass, via: 판 === 1 ? d.via : "learn", judgeUsd: d.usd, ...(parent ? { parent } : {}) };
+    db.saveLedger([...db.ledger(), row]);
+    emit("decide", { round: 판, of: 끝판, seat: d.seat, effort: d.effort, predicted: d.predictedPass, why: d.why, risk: d.risk, via: row.via, id: row.id });
+
+    // ③ 일
+    emit("stage", { stage: "work", round: 판 });
+    const t0 = Date.now();
+    const 쓴파일 = new Set<string>();
+    let 일값 = 0, 요약 = "";
+    const 확인글 = [계획.commands.length ? `Commands that must exit 0:\n${계획.commands.map((c) => `- ${c}`).join("\n")}` : "",
+      계획.files.length ? `Files that must exist:\n${계획.files.map((f) => `- ${f}`).join("\n")}` : "",
+      `Reviewer criteria:\n${계획.criteria.map((c) => `- ${c}`).join("\n")}`].filter(Boolean).join("\n\n");
+    let input: unknown = [{ role: "user", content: [`## Task\n${inp.task}`, `## Brief\n${계획.brief}${덧말 ? `\n\n## Change for this attempt\n${덧말}` : ""}`,
+      앞실패 ? `## The previous attempt FAILED these checks\n${앞실패}` : "", `## How it will be checked\n${확인글}`, `## Folder now\n${목록(root, ".", 2).slice(0, 120).join("\n") || "(empty)"}`].filter(Boolean).join("\n\n") }];
+    let prev: string | undefined;
+    for (let 걸음 = 0; 걸음 < 40 && !inp.stopped(); 걸음++) {
+      const r = await client.responses.create({ model: d.seat, instructions: WORK_SYS.replace("{OS}", OS), input: input as never, tools: WORK_TOOLS,
+        ...(prev ? { previous_response_id: prev } : {}), max_output_tokens: 32000 });
+      일값 += meter({ model: d.seat, inputTokens: r.usage?.input_tokens ?? 0, outputTokens: r.usage?.output_tokens ?? 0 });
+      prev = r.id;
+      const 부름 = r.output.filter((o) => o.type === "function_call") as Array<{ name: string; arguments: string; call_id: string }>;
+      const 말 = r.output_text?.trim(); if (말) emit("say", { text: 말.slice(0, 1500) });
+      if (!부름.length) { 요약 = 말 ?? ""; break; }
+      const 답: unknown[] = []; let 끝 = false;
+      for (const c of 부름) {
+        let a: Record<string, string> = {}; try { a = JSON.parse(c.arguments || "{}"); } catch { /* 빈 인자 */ }
+        let out = "";
+        try {
+          if (c.name === "list_files") { out = 목록(root, a.path ?? ".", 2).join("\n") || "(empty)"; emit("tool", { name: "list", path: a.path ?? "." }); }
+          else if (c.name === "read_file") { const f = 안(root, a.path); out = readFileSync(f, "utf8").slice(0, 40_000); emit("tool", { name: "read", path: a.path }); }
+          else if (c.name === "write_file") { const f = 안(root, a.path); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, a.content ?? ""); 쓴파일.add(relative(root, f)); out = "written"; emit("tool", { name: "write", path: a.path, bytes: (a.content ?? "").length }); }
+          else if (c.name === "run_command") {
+            emit("tool", { name: "run", command: a.command });
+            if (!(await inp.ask(a.command))) out = "The user did not allow this command.";
+            else { const x = await 명령돌리기(a.command, root); out = `exit ${x.code}\n${x.out}`; emit("ran", { command: a.command, code: x.code, out: x.out.slice(-1500) }); }
+          }
+          else if (c.name === "done") { 요약 = a.summary ?? ""; out = "ok"; 끝 = true; }
+          else out = `unknown tool ${c.name}`;
+        } catch (e) { out = `error: ${(e as Error).message}`; }
+        답.push({ type: "function_call_output", call_id: c.call_id, output: out });
+      }
+      input = 답;
+      emit("cost", { usd: 총 + 일값 });
+      if (끝) break;
+    }
+    if (요약) emit("summary", { text: 요약.slice(0, 2000) });
+
+    // ④ 확인 — 기계 먼저
+    emit("stage", { stage: "check", round: 판 });
+    const 결과: { what: string; pass: boolean; why: string }[] = [];
+    for (const cmd of 계획.commands) {
+      if (inp.stopped()) break;
+      if (!(await inp.ask(cmd))) { 결과.push({ what: `\`${cmd}\``, pass: false, why: "not allowed to run" }); continue; }
+      const x = await 명령돌리기(cmd, root);
+      결과.push({ what: `\`${cmd}\``, pass: x.code === 0, why: `exit ${x.code}${x.code === 0 ? "" : ` · ${x.out.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}`}` });
+    }
+    for (const f of 계획.files) { let ok = false; try { ok = existsSync(안(root, f)); } catch { /* 밖 */ } 결과.push({ what: f, pass: ok, why: ok ? "exists" : "missing" }); }
+    if (계획.criteria.length) {
+      const 볼것 = [...new Set([...쓴파일, ...계획.files.map((f) => f)])].filter((f) => { try { return existsSync(안(root, f)) && statSync(안(root, f)).isFile(); } catch { return false; } });
+      let 글 = "", 남 = 60_000;
+      for (const f of 볼것) { if (남 <= 0) break; const t = readFileSync(안(root, f), "utf8").slice(0, Math.min(남, 20_000)); 남 -= t.length; 글 += `\n### ${f}\n${t}\n`; }
+      try {
+        const j = await brain.generateStructuredOutput({ systemInstructions: JUDGE_SYS,
+          input: `## Task\n${inp.task}\n\n## Criteria\n${계획.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\n## Agent summary\n${요약 || "(none)"}\n\n## Files\n${글 || "(no files were written)"}`,
+          schema: judgeSchema as never, schemaName: "agent_judge", maxTokens: 16000, tier: "judgment" } as never) as { output: z.infer<typeof judgeSchema>; model: string; inputTokens: number; outputTokens: number };
+        총 += meter(j);
+        for (let i = 0; i < 계획.criteria.length; i++) { const r = j.output.results[i]; 결과.push({ what: 계획.criteria[i], pass: !!r?.pass, why: r?.why ?? "no answer" }); }
+      } catch (e) { for (const c of 계획.criteria) 결과.push({ what: c, pass: false, why: `reviewer failed: ${(e as Error).message.slice(0, 80)}` }); }
+    }
+    const met = 결과.filter((x) => x.pass).length, passed = 결과.length > 0 && met === 결과.length;
+    총 += 일값;
+    const 장 = db.ledger(); const i = 장.findIndex((e) => e.id === row.id);
+    const 떨어진것 = 결과.filter((x) => !x.pass).map((x) => `${x.what.slice(0, 80)} (${x.why.slice(0, 80)})`).join("; ").slice(0, 500);
+    if (i >= 0) { 장[i] = { ...장[i], passed, score: { met, total: 결과.length }, usd: 일값, ...(떨어진것 ? { failedChecks: 떨어진것 } : {}), sec: Math.round((Date.now() - t0) / 1000),
+      machine: 계획.commands.length ? (결과.slice(0, 계획.commands.length).every((x) => x.pass) ? "pass" : "fail") : undefined }; db.saveLedger(장); }
+    emit("checked", { round: 판, passed, met, total: 결과.length, results: 결과, usd: 총 });
+    if (passed) { emit("done", { passed: true, usd: 총 }); return { passed: true, usd: 총 }; }
+    if (inp.stopped()) break;
+
+    // ⑤ 배우기 — **판이 남지 않아도** 교훈은 남긴다(다음 같은 종류 일의 판단자가 읽는다)
+    emit("stage", { stage: "learn", round: 판 });
+    const 떨 = db.ledger().find((e) => e.id === row.id)!;
+    const L = await learnFor(brain, { seats, ledger: db.ledger(), failed: 떨 }, meter);
+    if (L) { 총 += L.usd; const 장2 = db.ledger(); const k = 장2.findIndex((e) => e.id === row.id); if (k >= 0) { 장2[k].lesson = L.lesson; db.saveLedger(장2); } }
+    emit("learn", { change: L?.change ?? "seat", what: L?.what ?? "", lesson: L?.lesson ?? "", why: L?.why ?? "" });
+    앞실패 = 결과.filter((x) => !x.pass).map((x) => `- ${x.what}: ${x.why}`).join("\n");
+    if (판 >= 끝판) break;
+    parent = row.id;
+    if (L?.change === "stop") { emit("done", { passed: false, stopped: "learn", usd: 총 }); return { passed: false, usd: 총 }; }
+    if (L?.change === "design") { 덧말 = L.what; d = { ...d, predictedPass: L.predictedPass, usd: L.usd, why: L.why }; continue; }
+    const 위 = escalate(seats, db.ledger(), 떨);
+    if (!위) { emit("done", { passed: false, stopped: "top", usd: 총 }); return { passed: false, usd: 총 }; }
+    d = { ...위, usd: 0 };
+  }
+  emit("done", { passed: false, usd: 총 });
+  return { passed: false, usd: 총 };
+}
