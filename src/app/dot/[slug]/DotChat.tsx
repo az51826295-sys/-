@@ -1300,7 +1300,7 @@ const CSS = `
 .kk-face.pop img { animation:kk-pop .28s cubic-bezier(.2,1.4,.4,1); }
 @keyframes kk-pop { 0% { transform:scale(1) } 60% { transform:scale(1.12) } 100% { transform:scale(1) } }
 .kk-said { min-width:0; max-width:74%; }
-.kk-name { font-size:12px; color:#3c434b; margin:1px 0 4px 2px; }
+.kk-name { font-size:12px; color:var(--ink, #3c434b); opacity:.75; margin:1px 0 4px 2px; }
 .kk-meta { display:flex; flex-direction:column; align-items:flex-end; gap:1px; padding-bottom:2px; }
 .kk-unread { font-size:11px; font-weight:600; color:#f7b500; line-height:1; }
 .kk-pair { display:flex; align-items:flex-end; gap:6px; }
@@ -1320,7 +1320,7 @@ const CSS = `
 /* 97회차 사장님 "잘 안 잘린 거 맞지?": 시트 칸이 허리에서 끝나 스티커 아래가 뚝 잘려 보였다. 라인·카톡 스티커처럼 **흰 테두리(다이컷)** 를 둘러
    잘린 선이 스티커의 테두리로 읽히게 한다. 네 방향 drop-shadow 2px = 픽셀 외곽선. */
 .kk-sticker { width:128px; height:128px; image-rendering:pixelated; filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 3px 0 rgba(0,0,0,.28)); animation:kk-pop .28s cubic-bezier(.2,1.4,.4,1); }
-.kk-time { font-size:11px; color:#5c6570; white-space:nowrap; padding-bottom:2px; }
+.kk-time { font-size:11px; color:var(--ink, #5c6570); opacity:.6; white-space:nowrap; padding-bottom:2px; }
 
 /* 말풍선 모양 — 다른 셋 */
 /* 도트 말풍선(기본): 계단 모서리 + 2px 픽셀 테두리 + 2px 그림자 + 계단 꼬리. 글자는 그대로(Pretendard) — 도트는 그림·풍선까지. */
