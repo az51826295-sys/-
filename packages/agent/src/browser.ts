@@ -38,7 +38,31 @@ async function 켜기(): Promise<any | null> {
 
 export type PageCheck = { path: string; script?: string; afterReload?: string };
 export type PageResult = { path: string; loaded: boolean; errors: string[]; script?: { pass: boolean; why: string }; reload?: { pass: boolean; why: string };
-  shot?: string; shotFile?: string; text: string; unmeasured?: string };
+  shot?: string; shotFile?: string; text: string; unmeasured?: string; audit?: Audit };
+
+/** 12-03 **화면 점검 자**(ui_audit 에서 가져옴) — 페이지가 처음 열린 상태에서 기계로 센다:
+ *   · 휴대폰 폭(390px)에서 가로로 넘치나 · 깨진 그림 수 · 글자 대비가 WCAG AA(보통 글 4.5, 큰 글 3) 아래인 글 조각 수.
+ * 문턱은 바깥 기준(WCAG)에서 가져왔다. **아직 통과/실패엔 안 센다(참고)** — 실제 페이지들에서 멀쩡한 쪽이 0 으로 나오는 걸 본 뒤에 세는 쪽으로 올린다. */
+export type Audit = { overflowPx: number; brokenImages: number; lowContrast: number; samples: string[] };
+const 점검식 = `(() => {
+  const rgb = (s) => { const m = s.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); if (s.backgroundImage && s.backgroundImage !== "none") return null; const c = rgb(s.backgroundColor); if (c && c.a > 0.9) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
+  let low = 0; const samples = [];
+  const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const t = n.textContent.trim(); const el = n.parentElement; if (!t || !el || seen.has(el)) continue; seen.add(el);
+    const s = getComputedStyle(el); if (s.visibility === "hidden" || s.display === "none" || +s.opacity === 0) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    const fg = rgb(s.color), bg = bgOf(el); if (!fg || !bg) continue;
+    const L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    const size = parseFloat(s.fontSize), bold = +s.fontWeight >= 700, big = size >= 24 || (bold && size >= 18.66);
+    if (ratio < (big ? 3 : 4.5)) { low++; if (samples.length < 3) samples.push(t.slice(0, 30) + " (" + ratio.toFixed(1) + ":1)"); }
+  }
+  const broken = [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute("src")).length;
+  return { brokenImages: broken, lowContrast: low, samples };
+})()`;
 
 /** 페이지가 스스로 다시 불러오면(폼 submit 등) 그게 끝날 때까지 기다린다.
     12-02 첫 실측: 이걸 안 해서 **내 자가** "Execution context was destroyed" 를 실패로 셌다 — 일한 AI 탓이 아니었다. */
@@ -76,6 +100,14 @@ export async function 화면보기(root: string, c: PageCheck, shotDir?: string,
     await page.goto(pathToFileURL(f).href, { waitUntil: "load", timeout: 20_000 });
     out.loaded = true;
     await new Promise((r) => setTimeout(r, 400));
+    // 화면 점검(참고) — 시험 스크립트가 화면을 바꾸기 전, 처음 열린 그대로
+    try {
+      const a = await page.evaluate(점검식) as Omit<Audit, "overflowPx">;
+      await page.setViewport({ width: 390, height: 800 }); await new Promise((r) => setTimeout(r, 200));
+      const 넘침 = Number(await page.evaluate("Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")) || 0;
+      await page.setViewport({ width: 1100, height: 760 }); await new Promise((r) => setTimeout(r, 150));
+      out.audit = { ...a, overflowPx: 넘침 };
+    } catch { /* 점검 실패는 못 잼 — 판정엔 안 섞는다 */ }
     if (c.script?.trim()) { out.script = await 돌리기(page, c.script); await 가라앉히기(page); }
     if (c.afterReload?.trim()) {
       await page.reload({ waitUntil: "load" });

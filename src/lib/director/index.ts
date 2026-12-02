@@ -70,6 +70,12 @@ export type LedgerEntry = {
   parent?: string;
   /** 12-02 떨어진 확인과 그 이유(짧게). 배우기가 **왜** 떨어졌는지 봐야 한다 — 없으면 "명령을 사람이 막았다" 를 "AI 가 약하다" 로 읽었다. */
   failedChecks?: string;
+  /** 12-03 **기계 예측**(루프의 식): 같은 종류 첫 판들의 (통과+1)/(판+2). 판단자 예측과 나란히 채점한다 — AI 가 이 단순 식보다 못하면 판단 값이 헛돈이다. */
+  basePredicted?: number;
+  /** 12-03 **부탁 심판자**: 약속 기준과 따로, 사람이 부탁한 것을 다 했나(통과/실패엔 안 섞는다). */
+  requestMet?: boolean;
+  /** 12-03 **이빨**: 통과한 판에서 폴더 사본에 고장을 심어 기계 확인이 잡았나. caught/planted. */
+  teeth?: { planted: number; caught: number };
 };
 
 /** 누가 정했나. 11-22 영어로 바꿨다(손님에게 보이는 값) — 옛 장부의 한국어 값은 `normalizeEntry` 가 옮긴다. */

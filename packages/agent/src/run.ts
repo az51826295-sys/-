@@ -10,7 +10,7 @@
  * 장부·자리 파일은 손님 컴퓨터(~/.rookery/agent). 손님 열쇠는 OpenAI 로만 간다.
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, renameSync, cpSync, rmSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { randomBytes } from "node:crypto";
 import OpenAI from "openai";
@@ -103,10 +103,64 @@ Commands run in the work folder on {OS} with its default shell. Only use tools t
 Never plan anything that deletes files outside the folder, installs system software, or touches credentials.`;
 
 /* ─────────── ④ 확인 — 읽어서 보는 기준 ─────────── */
-const judgeSchema = z.object({ results: z.array(z.object({ criterion: z.string(), pass: z.boolean(), why: z.string() })) });
-const JUDGE_SYS = `You review the result of a task against fixed criteria. You see the files the agent wrote or changed, and screenshots of its pages if any.
-Write each "why" in the same language as the criterion.
-For EACH criterion answer pass true/false with one short reason. Be strict: if you cannot see evidence, it fails.`;
+const judgeSchema = z.object({
+  results: z.array(z.object({ criterion: z.string(), pass: z.boolean(), why: z.string() })),
+  request: z.object({ pass: z.boolean(), why: z.string(), missing: z.array(z.string()) }).describe("Separately from the criteria: did the result do what the user's TASK asked?"),
+});
+/** 12-03 **부탁 심판자**(ask-judge, 8/8 이었던 것): 기준과 따로 "사람이 부탁한 걸 다 했나" 를 본다. 약속 밖이라 통과/실패엔 안 센다 — 사람에게 보이는 경고. */
+const JUDGE_SYS = `You review the result of a task against fixed criteria. You see the files the agent wrote or changed (with how many lines were added/removed), and screenshots of its pages if any.
+Write each "why" and the request fields in the same language as the task.
+For EACH criterion answer pass true/false with one short reason. Be strict: if you cannot see evidence, it fails.
+Then, separately, judge the REQUEST: re-read the user's task word by word. pass=false if anything the user clearly asked for is missing or done differently (list each in "missing"). Do not invent requirements the user did not ask for.`;
+
+/** 12-03 **기계 예측**(루프의 식, 모델 안 부름): 같은 종류 첫 판들의 (통과+1)/(판+2). */
+export function 기계예측(ledger: { kind: string; parent?: string; passed?: boolean }[], kind: string): { p: number; n: number } {
+  const 첫 = ledger.filter((e) => e.kind === kind && !e.parent && typeof e.passed === "boolean");
+  return { p: (첫.filter((e) => e.passed).length + 1) / (첫.length + 2), n: 첫.length };
+}
+
+/** 12-03 **이빨**(심판대에서 가져옴): 통과한 확인이 진짜 고장을 잡는지. 폴더 **사본**(작업 폴더/.rookery/teeth — 사람 파일은 안 건드린다,
+ *  위로 올라가며 찾는 node_modules 도 그대로 보인다)에서 쓴 코드 파일을 하나씩 비우고 **기계 확인만** 다시 돌린다(AI 안 부름, 값 0).
+ *  비웠는데 아무 확인도 안 떨어지면 그 파일에 대해 확인은 이빨이 없다 — 통과를 믿을 근거가 약하다는 뜻. */
+const 심을파일 = /\.(m?js|cjs|jsx?|tsx?|py|html?)$/i;
+export async function 이빨(root: string, 쓴: string[], 계획: Plan, ask: (c: string) => Promise<boolean>, stopped: () => boolean):
+  Promise<{ planted: number; caught: number; items: { file: string; caught: boolean; by?: string }[]; unmeasured?: string }> {
+  const 빈 = { planted: 0, caught: 0, items: [] as { file: string; caught: boolean; by?: string }[] };
+  if (!계획.commands.length && !계획.pages.length) return { ...빈, unmeasured: "no-machine-checks" };
+  // 시험 파일 자체는 안 비운다 — 비운 시험은 0 으로 끝나 "안 잡혔다" 로 잘못 센다(자를 망가뜨리는 건 일을 망가뜨리는 게 아니다)
+  const 명령속 = 계획.commands.join(" ");
+  const 시험파일 = (f: string) => /(^|[\\/._-])(tests?|specs?)([\\/._-]|$)/i.test(f) || 명령속.includes(f.split("/").pop()!);
+  const 대상 = [...new Set(쓴)].filter((f) => 심을파일.test(f) && !시험파일(f)).slice(0, 4);
+  if (!대상.length) return { ...빈, unmeasured: "no-code-files" };
+  // 사본 크기 — node_modules·.git·.rookery 빼고 30MB 넘으면 안 한다
+  let 크기 = 0; const 빼기 = new Set(["node_modules", ".git", ".rookery"]);
+  const 재기 = (d: string) => { for (const n of readdirSync(d)) { if (빼기.has(n)) continue; const f = join(d, n); const s = statSync(f); if (s.isDirectory()) 재기(f); else 크기 += s.size; if (크기 > 30e6) return; } };
+  재기(root); if (크기 > 30e6) return { ...빈, unmeasured: "folder-too-big" };
+  const 사본 = join(root, ".rookery", "teeth", randomBytes(3).toString("hex"));
+  try {
+    // 폴더 통째 cpSync 는 "자기 안으로 복사" 라 거절된다 → 맨 위 칸마다 따로(.rookery·node_modules·.git 빼고)
+    mkdirSync(사본, { recursive: true });
+    for (const n of readdirSync(root)) if (!빼기.has(n)) cpSync(join(root, n), join(사본, n), { recursive: true });
+    for (const f of 대상) {
+      if (stopped()) break;
+      const 파일 = join(사본, f); if (!existsSync(파일)) continue;
+      const 원래 = readFileSync(파일);
+      writeFileSync(파일, "");
+      let by: string | undefined;
+      for (const cmd of 계획.commands) { if (by) break; if (!(await ask(cmd))) continue; const x = await 명령돌리기(cmd, 사본, 60_000); if (x.code !== 0) by = cmd; }
+      for (const pc of 계획.pages) {
+        if (by) break;
+        const pr = await 화면보기(사본, pc);
+        if (pr.unmeasured) continue;
+        if (!pr.loaded || pr.errors.length) by = `${pc.path} (errors)`; else if (pc.script?.trim() && !pr.script?.pass) by = `${pc.path} (script)`; else if (pc.afterReload?.trim() && !pr.reload?.pass) by = `${pc.path} (after reload)`;
+      }
+      writeFileSync(파일, 원래);
+      빈.items.push({ file: f, caught: !!by, ...(by ? { by } : {}) });
+    }
+  } finally { try { rmSync(사본, { recursive: true, force: true }); } catch { /* 다음에 */ } }
+  빈.planted = 빈.items.length; 빈.caught = 빈.items.filter((x) => x.caught).length;
+  return 빈;
+}
 
 /* ─────────── ③ 일 — 도구 ─────────── */
 const WORK_TOOLS = [
@@ -178,11 +232,12 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   const 시작 = Date.now();
   let 마지막: { results: { what: string; pass: boolean; why: string; kind: string }[]; met: number; total: number; seat: string; predicted: number; round: number } | null = null;
   const 끝내기 = (passed: boolean, extra: Record<string, unknown> = {}) => {
-    emit("done", { passed, usd: 총, sec: Math.round((Date.now() - 시작) / 1000), ...(마지막 ?? {}), ...extra });
+    emit("done", { passed, usd: 총, sec: Math.round((Date.now() - 시작) / 1000), base: 기계, ...(마지막 ?? {}), ...extra });
     return { passed, usd: 총 };
   };
 
   // ② 자리
+  const 기계 = 기계예측(db.ledger(), 계획.kind);
   let d = await decide(brain, { task: inp.task, kind: 계획.kind, seats, ledger: db.ledger(), lang: inp.lang }, meter);
   총 += d.usd;
   const 끝판 = Math.min(inp.maxRounds ?? 4, roundsOf(d.effort));
@@ -194,14 +249,15 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   for (let 판 = 1; 판 <= 끝판; 판++) {
     if (inp.stopped()) break;
     const row: Row = { id: randomBytes(4).toString("hex"), at: new Date().toISOString(), task: inp.task.slice(0, 2000), kind: 계획.kind,
-      seat: d.seat, effort: d.effort, predictedPass: d.predictedPass, via: 판 === 1 ? d.via : "learn", judgeUsd: d.usd, ...(parent ? { parent } : {}) };
+      seat: d.seat, effort: d.effort, predictedPass: d.predictedPass, via: 판 === 1 ? d.via : "learn", judgeUsd: d.usd, ...(parent ? { parent } : {}),
+      ...(판 === 1 ? { basePredicted: 기계.p } : {}) };
     db.saveLedger([...db.ledger(), row]);
-    emit("decide", { round: 판, of: 끝판, seat: d.seat, effort: d.effort, predicted: d.predictedPass, why: d.why, risk: d.risk, via: row.via, id: row.id });
+    emit("decide", { round: 판, of: 끝판, seat: d.seat, effort: d.effort, predicted: d.predictedPass, why: d.why, risk: d.risk, via: row.via, id: row.id, ...(판 === 1 ? { base: 기계 } : {}) });
 
     // ③ 일
     emit("stage", { stage: "work", round: 판 });
     const t0 = Date.now();
-    const 쓴파일 = new Set<string>();
+    const 쓴파일 = new Set<string>(), 줄수 = new Map<string, { a: number; r: number }>();
     let 일값 = 0, 요약 = "";
     const 확인글 = [계획.commands.length ? `Commands that must exit 0:\n${계획.commands.map((c) => `- ${c}`).join("\n")}` : "",
       계획.files.length ? `Files that must exist:\n${계획.files.map((f) => `- ${f}`).join("\n")}` : "",
@@ -233,6 +289,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
             let 더함 = 0; for (const l of 뒤) { const n = 남.get(l) ?? 0; if (n > 0) 남.set(l, n - 1); else 더함++; }
             const 뺌 = [...남.values()].reduce((x, y) => x + y, 0);
             writeFileSync(f, a.content ?? ""); 쓴파일.add(relative(root, f)); out = "written";
+            { const k = relative(root, f), o = 줄수.get(k) ?? { a: 0, r: 0 }; o.a += 더함; o.r += 뺌; 줄수.set(k, o); }
             emit("tool", { name: "write", path: a.path, bytes: (a.content ?? "").length, added: 더함, removed: 뺌, isNew: !앞.length });
           }
           else if (c.name === "run_command") {
@@ -266,28 +323,31 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
       결과.push({ kind: "machine", what: `\`${cmd}\``, pass: x.code === 0, why: `exit ${x.code}${x.code === 0 ? "" : ` · ${x.out.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}`}` });
     }
     for (const f of 계획.files) { let ok = false; try { ok = existsSync(안(root, f)); } catch { /* 밖 */ } 결과.push({ what: f, pass: ok, why: ok ? 글("exists") : 글("missing"), kind: "machine" }); }
-    const 그림: string[] = [];
+    const 그림: string[] = [], 점검: Array<{ path: string } & NonNullable<Awaited<ReturnType<typeof 화면보기>>["audit"]>> = [];
     for (let k = 0; k < 계획.pages.length && !inp.stopped(); k++) {
       const pc = 계획.pages[k];
       const pr = await 화면보기(root, pc, join(root, ".rookery", "shots"), `${row.id}-${k}`);
       if (pr.unmeasured) { emit("note", { text: `page ${pc.path}: ${pr.unmeasured}` }); continue; }
+      if (pr.audit) 점검.push({ path: pc.path, ...pr.audit });
       if (pr.shot) 그림.push(pr.shot);
       if (pr.shotFile) emit("shot", { page: pc.path, file: `.rookery/shots/${pr.shotFile}`, round: 판 });
       결과.push({ kind: "page", what: `${pc.path} — ${글("opens")}`, pass: pr.loaded && pr.errors.length === 0, why: pr.errors.length ? pr.errors.slice(0, 3).join(" | ") : pr.loaded ? 글("zero") : 글("noload") });
       if (pc.script?.trim()) 결과.push({ kind: "page", what: `${pc.path} — ${글("inter")}`, pass: !!pr.script?.pass, why: pr.script?.why === "returned true" ? 글("tru") : pr.script?.why ?? 글("notrun") });
       if (pc.afterReload?.trim()) 결과.push({ kind: "page", what: `${pc.path} — ${글("reload")}`, pass: !!pr.reload?.pass, why: pr.reload?.why === "returned true" ? 글("tru") : pr.reload?.why ?? 글("notrun") });
     }
-    if (계획.criteria.length) {
+    let 부탁: { pass: boolean; why: string; missing: string[] } | undefined;
+    if (계획.criteria.length || 쓴파일.size) {
       const 볼것 = [...new Set([...쓴파일, ...계획.files.map((f) => f)])].filter((f) => { try { return existsSync(안(root, f)) && statSync(안(root, f)).isFile(); } catch { return false; } });
       let 글 = "", 남 = 60_000;
-      for (const f of 볼것) { if (남 <= 0) break; const t = readFileSync(안(root, f), "utf8").slice(0, Math.min(남, 20_000)); 남 -= t.length; 글 += `\n### ${f}\n${t}\n`; }
+      for (const f of 볼것) { if (남 <= 0) break; const t = readFileSync(안(root, f), "utf8").slice(0, Math.min(남, 20_000)); 남 -= t.length; const n = 줄수.get(f); 글 += `\n### ${f}${n ? ` (+${n.a} −${n.r} lines this attempt)` : " (not changed this attempt)"}\n${t}\n`; }
       try {
         const j = await brain.generateStructuredOutput({ systemInstructions: JUDGE_SYS,
-          input: `## Task\n${inp.task}\n\n## Criteria\n${계획.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\n## Agent summary\n${요약 || "(none)"}\n\n## Files\n${글 || "(no files were written)"}`,
+          input: `## Task (the user's own words)\n${inp.task}\n\n## Criteria\n${계획.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n") || "(none — judge only the request)"}\n\n## Agent summary\n${요약 || "(none)"}\n\n## Files\n${글 || "(no files were written)"}`,
           ...(그림.length ? { images: 그림.slice(0, 2) } : {}),
           schema: judgeSchema as never, schemaName: "agent_judge", maxTokens: 16000, tier: "judgment" } as never) as { output: z.infer<typeof judgeSchema>; model: string; inputTokens: number; outputTokens: number };
         총 += meter(j);
         for (let i = 0; i < 계획.criteria.length; i++) { const r = j.output.results[i]; 결과.push({ what: 계획.criteria[i], pass: !!r?.pass, why: r?.why ?? "no answer", kind: "ai" }); }
+        부탁 = j.output.request;
       } catch (e) { for (const c of 계획.criteria) 결과.push({ what: c, pass: false, why: `reviewer failed: ${(e as Error).message.slice(0, 80)}`, kind: "ai" }); }
     }
     const met = 결과.filter((x) => x.pass).length, passed = 결과.length > 0 && met === 결과.length;
@@ -295,10 +355,18 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
     const 장 = db.ledger(); const i = 장.findIndex((e) => e.id === row.id);
     const 떨어진것 = 결과.filter((x) => !x.pass).map((x) => `${x.what.slice(0, 80)} (${x.why.slice(0, 80)})`).join("; ").slice(0, 500);
     if (i >= 0) { 장[i] = { ...장[i], passed, score: { met, total: 결과.length }, usd: 일값, ...(떨어진것 ? { failedChecks: 떨어진것 } : {}), sec: Math.round((Date.now() - t0) / 1000),
-      machine: 결과.some((x) => x.kind !== "ai") ? (결과.filter((x) => x.kind !== "ai").every((x) => x.pass) ? "pass" : "fail") : undefined }; db.saveLedger(장); }
-    emit("checked", { round: 판, passed, met, total: 결과.length, results: 결과, usd: 총 });
+      machine: 결과.some((x) => x.kind !== "ai") ? (결과.filter((x) => x.kind !== "ai").every((x) => x.pass) ? "pass" : "fail") : undefined,
+      ...(부탁 ? { requestMet: 부탁.pass } : {}) }; db.saveLedger(장); }
+    emit("checked", { round: 판, passed, met, total: 결과.length, results: 결과, usd: 총, ...(부탁 ? { request: 부탁 } : {}), ...(점검.length ? { audits: 점검 } : {}) });
     마지막 = { results: 결과, met, total: 결과.length, seat: d.seat, predicted: d.predictedPass, round: 판 };
-    if (passed) return 끝내기(true);
+    if (passed) {
+      // ⑥ 이빨 — 통과를 믿어도 되나(값 0, 기계만)
+      emit("stage", { stage: "teeth", round: 판 });
+      const 이 = await 이빨(root, [...쓴파일].map((f) => f.split(sep).join("/")), 계획, inp.ask, inp.stopped);
+      emit("teeth", 이);
+      if (이.planted) { const 장3 = db.ledger(); const k = 장3.findIndex((e) => e.id === row.id); if (k >= 0) { 장3[k].teeth = { planted: 이.planted, caught: 이.caught }; db.saveLedger(장3); } }
+      return 끝내기(true, { teeth: 이, ...(부탁 ? { request: 부탁 } : {}), ...(점검.length ? { audits: 점검 } : {}), ...(판 === 1 ? { base: 기계 } : {}) });
+    }
     const 떨어진 = new Set(결과.filter((x) => !x.pass).map((x) => x.what));
     if (앞떨어진 && 앞떨어진.size && 떨어진.size && [...떨어진].every((w) => !앞떨어진!.has(w))) {
       emit("note", { text: "checks-conflict" });

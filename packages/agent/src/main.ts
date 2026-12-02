@@ -24,6 +24,14 @@ import { gate, PLAN, SALE } from "../../../src/lib/director/license";
 import UI from "./ui.html";
 
 /** 꾸러미(rookery-director)와 같은 번호를 쓴다 — 새 판 알림이 npm 의 최신 번호와 견준다. */
+/** 12-03 **두 예측 나란히** — 같은 판들(기계 예측이 적힌 첫 판)에서 로키(판단자)와 기계(루프 식)의 브라이어. 로키가 더 크면(나쁘면) 판단 값이 헛돈이다. */
+function 두예측(rows: { passed?: boolean; predictedPass: number; basePredicted?: number }[]) {
+  const 둘 = rows.filter((e) => typeof e.passed === "boolean" && typeof e.basePredicted === "number");
+  if (!둘.length) return {};
+  const b = (f: (e: (typeof 둘)[number]) => number) => 둘.reduce((a, e) => a + (f(e) - (e.passed ? 1 : 0)) ** 2, 0) / 둘.length;
+  return { pair: { n: 둘.length, rookery: b((e) => e.predictedPass), machine: b((e) => e.basePredicted!) } };
+}
+
 const VERSION = process.env.ROOKERY_TEST_VERSION || "0.5.4";   // 시험용 덮어쓰기: 낡은 판인 척해서 새 판 알림을 본다
 /** 받는 곳 — 공개 저장소의 한 경로(늘 최신으로 덮어쓴다). 브라우저 확장으로는 10MB 넘는 파일을 Releases 에 못 올려 저장소 파일로 둔다(12-03). */
 const RELEASES = "https://github.com/az51826295-sys/rookery-director/raw/main/download/Rookery-windows.zip";
@@ -160,7 +168,7 @@ const server = http.createServer(async (req, res) => {
     const c = db.config();
     const 판 = 이번달일(), pro = !!열쇠();
     json(res, 200, { used: 판, free: PLAN.freePerMonth, pro, price: PLAN.proUsdPerMonth, buyUrl: SALE.buyUrl, hasKey: !!c.key, keyTail: c.key ? c.key.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky",
-      seats: db.seats(), card: db.scorecard(), runs: 지난일(), home: HOME, version: VERSION, update: 새판, preview: 미리보기포트 ? `http://127.0.0.1:${미리보기포트}/p/${PREVIEW_TOKEN}` : null, zip: /[\\/]app[\\/]rookery-agent\.cjs$/.test(process.argv[1] ?? "") });
+      seats: db.seats(), card: { ...db.scorecard(), ...두예측(db.ledger()) }, runs: 지난일(), home: HOME, version: VERSION, update: 새판, preview: 미리보기포트 ? `http://127.0.0.1:${미리보기포트}/p/${PREVIEW_TOKEN}` : null, zip: /[\\/]app[\\/]rookery-agent\.cjs$/.test(process.argv[1] ?? "") });
     return;
   }
   if (url.pathname === "/api/key" && req.method === "POST") {
