@@ -23,7 +23,11 @@ Site: https://az51826295-sys.github.io/rookery-director/
 claude mcp add rookery-director -- npx rookery-director
 ```
 
-Tools: `director_decide` · `director_record` · `director_check` · `director_scorecard`.
+Tools: `director_decide` · `director_record` · `director_check` · `director_outcome` · `director_scorecard`.
+
+**Learning loop (0.4.0): a failure becomes a lesson.** When `director_record` gets a fail, the director reads the whole chain of attempts on that task and picks one of three moves: change the **seat** (escalate to a stronger AI), change the **design** (same AI, change one thing in the brief — returned as a new decision to run), or **stop** (the approach itself is wrong; don't spend more). Each move comes with a one-line lesson, saved in your ledger and shown to later `director_decide` calls of the same kind — so the next brief starts from what failed last time.
+
+**`director_outcome` (0.4.0): did it do its job?** pass/fail only says the output passed its checks. Attach the real-world number afterwards (visitors, sign-ups, sales, replies) and later decisions of the same kind see it.
 
 **`director_check` (0.3.0): accept a result, or escalate?** Pass the decision id, the working AI's own confidence, and — if you ran one — a machine check (tests, a linter, an image-similarity gate). A machine verdict wins and costs $0. Otherwise the confidence is compared to a threshold calibrated on *your* ledger, because AIs report confidence higher than they hit. In our test ("same painter?" on 45 held-out public painting pairs, one run): machine gate first + calibrated confidence + escalation scored 93.3% vs. 91.1% for the expensive AI alone, at 31% of its cost.
 Env: `OPENAI_API_KEY` (the judge), `DIRECTOR_BRAIN` (default `gpt-5.6-luna`), `DIRECTOR_HOME`, `DIRECTOR_PRESET` (`claude-code` | `openai`).
