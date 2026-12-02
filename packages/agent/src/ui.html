@@ -2,101 +2,103 @@
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rookery</title>
 <style>
-:root{--bg:#111115;--pane:#17171d;--card:#1d1d25;--line:#2a2a35;--ink:#ecebf2;--dim:#8e8c9c;--acc:#7c6cf0;--acc2:#2c2840;--ok:#5fc27a;--bad:#ef6f6c;--warn:#e9b75a}
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI","Malgun Gothic",system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,1fr) 380px;overflow:hidden}
+/* 12-03 UI v3 — 사장님이 고른 조합: Bolt/v0 의 좌우 분할(대화 | 결과) · Devin/Jules 의 작업 단계 체크리스트 · Raycast 의 깔끔한 입력과 즉각적인 상태 표시 */
+:root{--bg:#141416;--pane:#19191c;--card:#202024;--card2:#26262b;--line:#2c2c32;--ink:#ededf0;--dim:#8d8c96;--faint:#5e5d66;--acc:#7c6cf0;--acc2:#2c2840;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--r:10px}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI","Malgun Gothic",system-ui,sans-serif;display:grid;grid-template-columns:232px 440px minmax(0,1fr);overflow:hidden}
+body.home{grid-template-columns:232px minmax(0,1fr)}body.home #ws{display:none}
 button{font:inherit;color:inherit;cursor:pointer}
 code,pre{font-family:Consolas,"D2Coding",monospace}
-code{background:#0e0e12;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
-pre{white-space:pre-wrap;word-break:break-word;background:#0e0e12;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;max-height:260px;overflow:auto;margin:8px 0 0}
+code{background:#111114;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
+pre{white-space:pre-wrap;word-break:break-word;background:#111114;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;max-height:240px;overflow:auto;margin:8px 0 0}
 .p{color:var(--ok)}.f{color:var(--bad)}.w{color:var(--warn)}.dim{color:var(--dim)}.small{font-size:12.5px}
-/* 왼쪽 */
-.l{background:var(--pane);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.logo{font-weight:800;font-size:17px;padding:16px 14px 10px;display:flex;align-items:baseline;gap:6px}.logo span{font-size:11px;color:var(--dim);font-weight:400}
-.new{margin:0 12px 12px;background:var(--acc);border:0;border-radius:8px;padding:9px;font-weight:700;color:#fff}
-.list{flex:1;overflow:auto;padding:0 8px}
-.item{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--dim);font-size:13px;cursor:pointer}
-.item:hover{background:#1f1f28}.item.on{background:#25252f;color:var(--ink)}
-.item .tx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item b{font-weight:700;font-size:12px}
-.foot{border-top:1px solid var(--line);padding:10px 12px;font-size:12px;color:var(--dim);display:grid;gap:8px}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{flex:1;background:none;border:0;padding:5px 0;color:var(--dim);font-size:11.5px}.seg .on{background:var(--acc2);color:var(--ink)}
-.foot a{color:var(--acc);cursor:pointer}
-/* 가운데 */
-.c{overflow:auto;padding:22px 28px 80px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.h{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--dim);font-weight:400}
-.tag.ai{border-color:#4a3f7a;color:#b9aef5}.tag.pg{border-color:#24506b;color:#8fc8ef}
-.shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.shots img{width:220px;border:1px solid var(--line);border-radius:8px;cursor:zoom-in}
-.shots.big img{width:100%}.tag.m{border-color:#2f4a36;color:#8fd6a0}.tag.danger{border-color:#6b2b2b;color:#ff9b98}.tag.risky{border-color:#5a4a20;color:var(--warn)}
-.me{align-self:flex-end;background:var(--acc2);border-radius:12px 12px 2px 12px;padding:10px 14px;max-width:78%}
-.me .small{margin-top:4px}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-1px}@keyframes sp{to{transform:rotate(360deg)}}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--dim);font-weight:400;white-space:nowrap}
+.tag.ai{border-color:#4a3f7a;color:#b9aef5}.tag.m{border-color:#2f4a36;color:#86d9a0}.tag.pg{border-color:#24506b;color:#8fc8ef}.tag.danger{border-color:#6b2b2b;color:#ff9b98}.tag.risky{border-color:#5a4a20;color:var(--warn)}
+.b{background:var(--acc);border:0;border-radius:8px;padding:7px 14px;font-weight:700;color:#fff;font-size:13px}.b.g{background:var(--card2);color:var(--ink)}.b.r{background:#3a1d20;color:#ffb3b0}.b:disabled{opacity:.4;cursor:default}
 .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.b{background:var(--acc);border:0;border-radius:8px;padding:8px 14px;font-weight:700;color:#fff}.b.g{background:#2a2a35;color:var(--ink)}.b.r{background:#4a2427;color:#ffb3b0}.b:disabled{opacity:.4;cursor:default}
-.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
-.chk .mk{width:18px;flex:none;text-align:center;margin-top:1px}
-.edit{display:flex;gap:6px;align-items:center;margin:5px 0}.edit input{flex:1;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px}
-.edit button{background:none;border:0;color:var(--dim);font-size:16px;padding:0 4px}
-.addrow{background:none;border:1px dashed var(--line);border-radius:7px;color:var(--dim);padding:4px 10px;font-size:12px;margin-top:2px}
-.sec{font-size:12px;color:var(--dim);margin-top:10px}
+/* ── 왼쪽 ── */
+.l{background:var(--pane);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.logo{font-weight:800;font-size:16px;padding:16px 14px 10px;display:flex;align-items:baseline;gap:6px}.logo span{font-size:11px;color:var(--faint);font-weight:400}
+.new{margin:0 10px 8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:left;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+.new:hover{border-color:#3a3a42}.new kbd{font:11px Consolas,monospace;color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.list{flex:1;overflow:auto;padding:0 6px}
+.grp{font-size:11px;color:var(--faint);padding:10px 10px 4px}
+.item{display:flex;gap:6px;align-items:center;padding:7px 10px;border-radius:7px;color:var(--dim);font-size:13px;cursor:pointer}
+.item:hover{background:#202024}.item.on{background:var(--card2);color:var(--ink)}
+.item .tx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item b{font-weight:700;font-size:11.5px}.item .ago{font-size:11px;color:var(--faint);white-space:nowrap}
+.foot{border-top:1px solid var(--line);padding:10px 12px;font-size:12px;color:var(--dim);display:grid;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-top:4px}.seg button{flex:1;background:none;border:0;padding:4px 0;color:var(--dim);font-size:11.5px}.seg .on{background:var(--acc2);color:var(--ink)}
+.foot a{color:var(--acc);cursor:pointer}
+/* ── 가운데: 대화 ── */
+.chat{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.status{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--pane);min-height:48px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px;font-size:12.5px;max-width:100%;overflow:hidden}
+.pill .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill.ok{border-color:#2f4a36;color:var(--ok)}.pill.no{border-color:#5a2a2a;color:var(--bad)}.pill.wait{border-color:#5a4a20;color:var(--warn)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none;animation:pu 1.2s ease-in-out infinite}@keyframes pu{50%{opacity:.35}}
+.status .meta{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap}
+.stop{background:none;border:1px solid #5a2a2a;color:#ffb3b0;border-radius:7px;padding:3px 10px;font-size:12px}
+.flow{flex:1;overflow:auto;padding:16px 16px 60px;display:flex;flex-direction:column;gap:12px}
+.me{align-self:flex-end;background:var(--acc2);border-radius:12px 12px 3px 12px;padding:9px 13px;max-width:90%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.h{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+/* Devin/Jules 식 단계 체크리스트 */
+.steps{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 4px}
+.st{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:7px}
+.st .ic{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid var(--line);color:var(--faint);margin-top:1px}
+.st.done .ic{background:#1f3a29;border-color:#2f6b45;color:var(--ok)}.st.fail .ic{background:#3a1d20;border-color:#6b2b2b;color:var(--bad)}
+.st.now{background:#23202f}.st.now .ic{border-color:var(--acc);border-right-color:transparent;animation:sp .9s linear infinite}
+.st.wait .ic{border-color:var(--warn);color:var(--warn)}
+.st .t{flex:1;min-width:0}.st .t b{font-weight:600;font-size:13px}.st .t div{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st.todo .t b{color:var(--faint)}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:5px 0;font-size:13px}.chk .mk{width:16px;flex:none;text-align:center}
+.edit{display:flex;gap:6px;align-items:center;margin:4px 0}.edit input{flex:1;background:#141417;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px}
+.edit button,.x{background:none;border:0;color:var(--faint);font-size:16px;padding:0 4px}
+.addrow{background:none;border:1px dashed var(--line);border-radius:7px;color:var(--dim);padding:3px 10px;font-size:12px;margin-top:2px}
+.sec{font-size:11.5px;color:var(--faint);margin-top:10px}
 .ask{border-color:#5a4a20;background:#211d13}.ask.danger{border-color:#6b2b2b;background:#241415}
-.tool{font:12.5px/1.6 Consolas,monospace;color:var(--dim)}.tool div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log{font:12.5px/1.65 Consolas,monospace;color:var(--dim)}.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.log .a{color:#86d9a0}.log .r{color:#ef9a98}.log .v{color:var(--ink);opacity:.85}
 .okc{border-color:#2f4a36}.noc{border-color:#5a2a2a}
-.compose input,.compose textarea{width:100%;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
-.compose textarea{min-height:120px;resize:vertical;margin-top:12px}
-.row{display:flex;gap:8px;align-items:center}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hero{margin:30px 0 4px}.hero h1{font-size:26px;margin:0 0 4px}.hero div{color:var(--dim)}
-.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-.stopbar{position:sticky;top:-22px;z-index:2;display:flex;justify-content:flex-end;margin:-8px 0 -6px}
-/* 오른쪽 */
-.r{background:var(--pane);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);padding:12px 16px 0}.tabs button{background:none;border:0;padding:6px 0 8px;color:var(--dim);border-bottom:2px solid transparent}.tabs .on{color:var(--ink);border-color:var(--acc)}
-.rb{flex:1;overflow:auto;padding:14px 16px}
-.step{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.step .mk{width:18px;text-align:center;flex:none}.step .t{flex:1}
-.big{font-size:36px;font-weight:800;line-height:1.1;margin:2px 0 8px}
-.kv{display:flex;justify-content:space-between;margin:4px 0;font-size:13px}.kv span:first-child{color:var(--dim)}
-.receipt{border-color:#2f4a36;background:#141c17}.receipt.no{border-color:#5a2a2a;background:#1c1414}
-.file{padding:7px 8px;border-radius:7px;cursor:pointer;font:12.5px Consolas,monospace;display:flex;justify-content:space-between}.file:hover{background:#1f1f28}.file.on{background:#25252f}
-.empty{color:var(--dim);font-size:13px;padding:20px 4px;text-align:center}
-/* 12-03 UI v2 — 첫 화면(큰 입력창·바로가기), 미리보기 칸, 줄 수 */
-body.wide{grid-template-columns:240px minmax(0,1fr) 600px}
-.home{max-width:760px;width:100%;margin:8vh auto 0;display:flex;flex-direction:column;gap:14px}
-.home h1{font-size:30px;margin:0;text-align:center;font-weight:800}.home .sub{text-align:center;color:var(--dim);margin-top:-6px}
-.ask-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 10px}
-.ask-box textarea{width:100%;min-height:96px;resize:vertical;background:transparent;border:0;color:var(--ink);font:inherit;font-size:15px;outline:none}
-.ask-box .bar{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.fold{display:flex;align-items:center;gap:6px;background:#22222c;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--dim);max-width:60%;cursor:pointer}
-.fold span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.send{margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:18px;font-weight:800}.send:disabled{opacity:.35}
-.qs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.qs button{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--dim);font-size:13px}.qs button:hover{color:var(--ink);border-color:#3a3a48}
-.grp{font-size:11.5px;color:var(--dim);padding:10px 10px 4px;text-transform:none}
-.item .ago{font-size:11px;color:#6d6b7a;white-space:nowrap}
-.tool .a{color:#8fd6a0}.tool .r{color:#ef9a98}.tool .v{color:var(--ink);opacity:.85}
-.pv{display:flex;flex-direction:column;height:100%;gap:8px}.pv .bar{display:flex;gap:6px;align-items:center}
-.pv .bar select{flex:1;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:5px 8px;font:inherit;font-size:12.5px}
-.pv .bar button{background:#2a2a35;border:0;border-radius:7px;padding:5px 10px;font-size:12.5px}
-.pv iframe{flex:1;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:420px}
-.rb.full{padding:10px;display:flex;flex-direction:column}
-.keycard input{width:100%;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
-</style></head><body>
+.shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.shots img{width:180px;border:1px solid var(--line);border-radius:8px}.shots.big img{width:100%}
+/* ── 첫 화면 (Raycast 식 입력) ── */
+.homev{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:12vh 24px 40px;overflow:auto;min-height:0}
+.homev h1{font-size:28px;margin:0 0 6px;font-weight:800}.homev .sub{color:var(--dim);margin-bottom:22px;text-align:center}
+.cmd{width:100%;max-width:720px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.cmd textarea{width:100%;min-height:92px;resize:none;background:transparent;border:0;color:var(--ink);font:inherit;font-size:16px;outline:none;padding:16px 18px 6px}
+.cmd .bar{display:flex;align-items:center;gap:8px;padding:8px 10px 10px 12px;border-top:1px solid var(--line);background:#1d1d21}
+.fold{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink);max-width:55%;cursor:pointer}.fold span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:7px;padding:3px 8px;cursor:pointer;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kbd{margin-left:auto;font:11px Consolas,monospace;color:var(--faint)}
+.send{background:var(--acc);border:0;border-radius:8px;color:#fff;font-weight:700;padding:7px 14px}.send:disabled{opacity:.35}
+.qs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px;max-width:720px}.qs button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--dim);font-size:13px}.qs button:hover{color:var(--ink);border-color:#3a3a42}
+.homev .card{width:100%;max-width:720px;margin-bottom:12px}
+.homev input{background:#141417;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font:inherit}
+/* ── 오른쪽: 결과(Bolt/v0) ── */
+#ws{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.tabs{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--pane);min-height:48px}
+.tabs button{background:none;border:0;padding:5px 11px;border-radius:7px;color:var(--dim);font-size:13px}.tabs .on{background:var(--card2);color:var(--ink)}
+.tabs .sp{flex:1}.tabs select{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:4px 8px;font:inherit;font-size:12.5px;max-width:200px}
+.tabs .tb{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;color:var(--ink)}
+.wsb{flex:1;overflow:auto;min-height:0}.wsb.pv{padding:10px;display:flex}
+.wsb iframe{flex:1;width:100%;height:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+.empty{color:var(--faint);font-size:13px;padding:60px 20px;text-align:center}
+.files{display:grid;grid-template-columns:260px 1fr;height:100%}.files .fl{border-right:1px solid var(--line);overflow:auto;padding:8px}
+.file{padding:6px 8px;border-radius:7px;cursor:pointer;font:12.5px Consolas,monospace;display:flex;justify-content:space-between;gap:8px}.file:hover{background:#202024}.file.on{background:var(--card2)}
+.files pre{margin:0;border:0;border-radius:0;max-height:none;height:100%;background:#111114}
+.rcw{padding:22px;max-width:640px}
+.receipt{border-color:#2f4a36;background:#141c17;border-radius:14px;padding:18px 20px}.receipt.no{border-color:#5a2a2a;background:#1c1414}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:4px 0 10px}
+.kv{display:flex;justify-content:space-between;margin:5px 0;font-size:13.5px}.kv span:first-child{color:var(--dim)}
+.rl{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}.rl .mk{width:16px;flex:none;text-align:center}
+</style></head><body class="home">
 <aside class="l">
   <div class="logo">Rookery <span>v__VERSION__</span></div>
-  <button class="new" id="new"></button>
+  <button class="new" id="new"><span id="newTx"></span><kbd>Ctrl+N</kbd></button>
   <div class="list" id="list"></div>
-  <div class="foot">
-    <div><span data-t="mode"></span><div class="seg" id="mode"></div></div>
-    <div id="keyline"></div>
-    <div id="stats"></div>
-    <div><a id="lang">한국어 / English</a></div>
-  </div>
+  <div class="foot" id="foot"></div>
 </aside>
-<main class="c" id="center"></main>
-<aside class="r">
-  <div class="tabs" id="tabs"></div>
-  <div class="rb" id="right"></div>
-</aside>
+<section class="chat" id="chat"></section>
+<section id="ws"><div class="tabs" id="tabs"></div><div class="wsb" id="wsb"></div></section>
 <script>
 const T="__TOKEN__";
 const L={
@@ -148,35 +150,43 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  st:{plan:"Promise",decide:"Decision",work:"Work",check:"Check",learn:"Learning",done:"Done"},
  noFiles:"No files changed yet.",noReceipt:"The receipt appears here when the task is done.",
  rcpt:"Receipt",passTxt:"passed",failTxt:"not passed",predR:"Rookery predicted",hit:"right",miss:"missed",aiR:"AI",cost:"Cost",time:"Time",
- won:u=>`$${u.toFixed(4)}`,secs:s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`,
+ won:u=>`${u.toFixed(4)}`,secs:s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`,
  saveR:"Open receipt",openF:"Open folder",lockedNote:"Checks were locked before any work, and the result was judged only by them.",
  plan:(u,f,p)=>p?"Pro — unlimited":`Free this month ${Math.min(u,f)}/${f}`,payH:"You've used this month's free tasks",payS:(f,pr)=>`${f} tasks a month are free. To keep going, get Pro (${pr}/month, unlimited) and enter the key you receive by email. AI costs still go to your own OpenAI account.`,buy:"Get Pro",licPh:"Pro key (from the email)",licSave:"Use key",licBad:"Could not verify this key (mistyped or cancelled).",
  stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0} · Brier ${c.brier!=null?c.brier.toFixed(2):"-"}`,running:"running"}};
+const L2={
+ ko:{pvWait:"페이지가 만들어지면 여기에 바로 떠요",stepPlan:"확인 방법 약속",stepDecide:"AI 고르기",stepWork:"만들기",stepCheck:"확인하기",stepReceipt:"확인서",
+  sPlan:"확인 방법을 정하는 중…",sConfirm:"약속을 보고 '이대로 시작'을 눌러 주세요",sDecide:"맞는 AI 를 고르는 중…",sThink:"생각하는 중…",sAsk:"허락을 기다려요",sCheck:"확인하는 중…",sLearn:"떨어진 이유를 배우는 중…",
+  sPass:(m,n)=>`통과 ${m}/${n}`,sFail:(m,n)=>`못 넘음 ${m}/${n}`,retry:(a,b)=>`다시 ${a}/${b}판`,ctrlEnter:"Ctrl+Enter 로 맡기기",go2:"맡기기"},
+ en:{pvWait:"The page shows up here as soon as it is written",stepPlan:"Promise the checks",stepDecide:"Pick the AI",stepWork:"Build",stepCheck:"Check",stepReceipt:"Receipt",
+  sPlan:"Deciding how to check…",sConfirm:"Review the promise, then press Start",sDecide:"Picking the right AI…",sThink:"Thinking…",sAsk:"Waiting for your OK",sCheck:"Checking…",sLearn:"Learning why it failed…",
+  sPass:(m,n)=>`Passed ${m}/${n}`,sFail:(m,n)=>`Not passed ${m}/${n}`,retry:(a,b)=>`retry ${a}/${b}`,ctrlEnter:"Ctrl+Enter to start",go2:"Start"}};
+for(const k of ["ko","en"])Object.assign(L[k],L2[k]);
 let lang=(navigator.language||"en").startsWith("ko")?"ko":"en";
-let S={}, view=null /* run id or null(compose) */, R=null /* reduced run */, es=null, tab="prog", fileSel=null, fileText="", draft=null, showKey=false;
-const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={},view=null,R=null,es=null,tab="preview",fileSel=null,fileText="",draft=null,showKey=false,needPay=false,folderNow=null,pvSel=null,pvShown="";
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const t=k=>L[lang][k];
 const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"x-rookery-token":T,"content-type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
+const tagOf=k=>k==="ai"?`<span class="tag ai">${t("tagAI")}</span>`:k==="page"?`<span class="tag pg">${t("tagP")}</span>`:`<span class="tag m">${t("tagM")}</span>`;
+const shotUrl=file=>`/api/shot?run=${view}&file=${encodeURIComponent(file)}&t=${T}`;
+function shotsOf(rd,big){const sh=(rd&&rd.shots)||[];return sh.length?`<div class="shots ${big?"big":""}">${sh.map(x=>`<img src="${shotUrl(x.file)}" title="${esc(x.page)}">`).join("")}</div>`:""}
 
 /* ── 사건 → 한 일의 모양 ── */
-function fresh(){return {task:"",folder:"",plan:null,locked:null,confirming:false,rounds:[],asks:[],done:null,error:null,ended:false,files:{},usd:0,startAt:Date.now(),stage:null}}
-function cur(){return R.rounds[R.rounds.length-1]}
-function tagOf(k){return k==="ai"?`<span class="tag ai">${t("tagAI")}</span>`:k==="page"?`<span class="tag pg">${t("tagP")}</span>`:`<span class="tag m">${t("tagM")}</span>`}
-const shotUrl=file=>`/api/shot?run=${view}&file=${encodeURIComponent(file)}&t=${T}`;
-function shotsOf(rd,big){const sh=(rd&&rd.shots)||[];return sh.length?`<div class="shots ${big?"big":""}">${sh.map(x=>`<a href="${shotUrl(x.file)}" target="_blank"><img src="${shotUrl(x.file)}" title="${esc(x.page)}"></a>`).join("")}</div>`:""}
+function fresh(){return {task:"",folder:"",plan:null,locked:null,confirming:false,rounds:[],asks:[],done:null,error:null,ended:false,files:{},usd:0,startAt:Date.now(),stage:null,last:null,notes:[]}}
+const cur=()=>R.rounds[R.rounds.length-1];
 function reduce(ev){
   const d=ev.data||{};
   switch(ev.type){
     case "task":R.task=d.task;R.folder=d.folder;break;
     case "plan":R.plan=d;if(!R.locked)draft=JSON.parse(JSON.stringify({commands:d.commands,files:d.files,criteria:d.criteria,pages:d.pages||[]}));break;
-    case "note":R.notes=(R.notes||[]).concat(d.text);break;
+    case "note":R.notes.push(d.text);break;
     case "shot":{const rd=R.rounds.find(x=>x.n===d.round)||cur();if(rd)(rd.shots=rd.shots||[]).push(d);break}
     case "stage":R.stage=d.stage;if(d.stage==="confirm")R.confirming=true;break;
     case "locked":R.locked=d;R.confirming=false;break;
-    case "decide":R.rounds.push({n:d.round,of:d.of,dec:d,tools:[],says:[],summary:"",check:null,learn:null});if(!R.locked&&R.plan)R.locked=R.plan;R.confirming=false;break;
-    case "tool":if(cur())cur().tools.push(d);if(d.name==="write"&&d.path){const o=R.files[d.path]||{a:0,r:0,isNew:d.isNew};o.a+=d.added||0;o.r+=d.removed||0;o.b=d.bytes;R.files[d.path]=o;R.pvTick=(R.pvTick||0)+1}break;
+    case "decide":R.rounds.push({n:d.round,of:d.of,dec:d,tools:[],says:[],summary:"",check:null,learn:null});if(!R.locked&&R.plan)R.locked=R.plan;R.confirming=false;R.stage="work";break;
+    case "tool":if(cur())cur().tools.push(d);R.last=d;if(d.name==="write"&&d.path){const o=R.files[d.path]||{a:0,r:0,isNew:d.isNew};o.a+=d.added||0;o.r+=d.removed||0;R.files[d.path]=o;R.pvTick=(R.pvTick||0)+1}break;
     case "ran":if(cur())cur().tools.push({name:"ran",code:d.code,out:d.out});break;
-    case "auto":if(cur())cur().tools.push({name:"auto",command:d.command,level:d.level});break;
+    case "auto":if(cur())cur().tools.push({name:"auto",command:d.command});break;
     case "say":if(cur())cur().says.push(d.text);break;
     case "summary":if(cur())cur().summary=d.text;break;
     case "approve":R.asks.push({...d,round:cur()?.n??0,state:"wait"});break;
@@ -189,150 +199,157 @@ function reduce(ev){
     case "end":R.ended=true;break;
   }
 }
+/* ── 지금 무엇을 하나 — Raycast 식 한 줄 ── */
+function now(){
+  if(R.error)return {cls:"no",tx:t("err")};
+  if(R.done){const d=R.done;if(d.stopped&&!d.total)return {cls:"no",tx:t("stopped")[d.stopped]||t("doneNo")};return d.passed?{cls:"ok",tx:t("sPass")(d.met??0,d.total??0)}:{cls:"no",tx:t("sFail")(d.met??0,d.total??0)}}
+  if(R.ended)return {cls:"no",tx:t("doneNo")};
+  if(R.asks.some(a=>a.state==="wait"))return {cls:"wait",tx:t("sAsk")};
+  if(R.confirming)return {cls:"wait",tx:t("sConfirm")};
+  if(!R.plan)return {cls:"",tx:t("sPlan")};
+  if(!R.rounds.length)return {cls:"",tx:t("sDecide")};
+  if(R.stage==="check")return {cls:"",tx:t("sCheck")};
+  if(R.stage==="learn")return {cls:"",tx:t("sLearn")};
+  const x=R.last;if(x&&x.name)return {cls:"",tx:`${t("verb")[x.name]||x.name} ${x.path||x.command||""}`};
+  return {cls:"",tx:t("sThink")};
+}
+const 초=()=>Math.round((Date.now()-R.startAt)/1000);
+function statusBar(){
+  const n=now(),run=!R.ended&&!R.done;
+  return `<div class="pill ${n.cls}">${run&&!n.cls?`<span class="dot"></span>`:n.cls==="ok"?"✓":n.cls==="no"?"✗":n.cls==="wait"?"●":""}<span class="tx">${esc(n.tx)}</span></div>
+   <span class="meta" id="meta">${t("secs")(R.done?.sec??초())} · ${t("won")(R.usd||0)}</span>${run?`<button class="stop" id="stopRun">${t("stop")}</button>`:""}`;
+}
+/* ── 단계 체크리스트 — Devin/Jules ── */
+function steps(){
+  const rd=cur(),lk=R.locked||R.plan,ex=(R.done&&!R.done.passed);
+  const s=[];
+  s.push({st:R.locked||R.rounds.length?"done":R.confirming?"wait":R.ended?"fail":"now",b:t("stepPlan"),d:lk?`${(lk.commands||[]).length+(lk.files||[]).length+((lk.pages||[]).length)} ${t("tagM")} · ${(lk.criteria||[]).length} ${t("tagAI")}`:""});
+  s.push({st:R.rounds.length?"done":R.locked&&!R.ended?"now":"todo",b:t("stepDecide"),d:rd?`${rd.dec.seat} · ${t("pred")} ${Math.round(rd.dec.predicted*100)}%`:""});
+  const 쓴=rd?rd.tools.filter(x=>x.name==="write"):[],막=rd?rd.tools.filter(x=>x.name&&x.name!=="ran"&&x.name!=="auto").slice(-1)[0]:null;
+  s.push({st:!rd?"todo":rd.check||R.done?"done":R.ended?"fail":R.stage==="check"?"done":"now",b:t("stepWork")+(R.rounds.length>1?` · ${t("retry")(rd.n,rd.of)}`:""),
+    d:rd?(막?`${t("verb")[막.name]||막.name} ${막.path||막.command||""}${쓴.length?` · ✎ ${쓴.length}`:""}`:t("sThink")):""});
+  const c=rd?.check;
+  s.push({st:c?(c.passed?"done":(R.done?"fail":"done")):R.stage==="check"&&!R.ended?"now":"todo",b:t("stepCheck")+(rd?.learn?` → ${t("chg")[rd.learn.change]||""}`:""),d:c?`${c.met}/${c.total}`:""});
+  s.push({st:R.done?(R.done.passed?"done":"fail"):"todo",b:t("stepReceipt"),d:R.done?`${t("won")(R.done.usd||0)} · ${t("secs")(R.done.sec||0)}`:""});
+  const ic={done:"✓",fail:"✕",now:"",wait:"!",todo:""};
+  return `<div class="steps">${s.map((x,i)=>`<div class="st ${x.st}"><span class="ic">${ic[x.st]||i+1}</span><div class="t"><b>${esc(x.b)}</b>${x.d?`<div>${esc(x.d)}</div>`:""}</div></div>`).join("")}</div>`;
+}
+/* ── 대화 흐름 ── */
+function promise(){
+  const p=R.plan;if(!p)return "";
+  const live=R.confirming&&!R.ended;
+  if(!live)return ""; // 잠긴 뒤엔 체크리스트와 확인 카드가 말한다 — 같은 목록을 두 번 늘어놓지 않는다
+  const list=(k,label,isCode)=>{const arr=draft[k]||[];
+    return `<div class="sec">${label}</div>`+arr.map((v,i)=>`<div class="edit"><input data-k="${k}" data-i="${i}" value="${esc(v)}"><button data-del="${k}:${i}">×</button></div>`).join("")+`<button class="addrow" data-add="${k}">${t("add")}</button>`};
+  const pages=(draft.pages||[]).map((x,i)=>`<div class="chk"><span class="mk">◉</span><span style="flex:1"><b>${esc(x.path)}</b> ${tagOf("page")}${x.script?`<details><summary class="small dim">${t("script")}</summary><pre>${esc(x.script)}</pre></details>`:""}${x.afterReload?`<details><summary class="small dim">${t("afterReload")}</summary><pre>${esc(x.afterReload)}</pre></details>`:""}</span><button class="x" data-delp="${i}">×</button></div>`).join("");
+  return `<div class="card" style="border-color:#4a3f7a"><div class="h">${t("promiseH")} <span class="tag">${t("lockTag")}</span></div><div class="small dim">${t("promiseS")}</div>
+   ${list("commands",t("cmds"),true)}${list("files",t("files"),false)}${pages?`<div class="sec">${t("pages")}</div>${pages}`:""}${list("criteria",t("crit"),false)}
+   ${R.notes.includes("no-browser")?`<div class="small w" style="margin-top:6px">${t("noBrowser")}</div>`:""}
+   <details style="margin-top:8px"><summary class="small dim" style="cursor:pointer">${t("brief")}</summary><pre>${esc(p.brief)}</pre></details>
+   <div class="btns"><button class="b" id="startPlan">${t("start")}</button><button class="b g" id="cancelPlan">${t("cancel")}</button></div></div>`;
+}
+function roundCards(rd){
+  const d=rd.dec;let h="";
+  if(d.why)h+=`<div class="card"><div class="h">${t("decideH")} <span class="tag">${t("round")(rd.n,rd.of)}</span></div><div><b>${esc(d.seat)}</b> · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b></div><div class="small dim" style="margin-top:4px">${esc(d.why)}</div></div>`;
+  const log=rd.tools.map(x=>x.name==="ran"?`<pre>exit ${esc(x.code)}\n${esc(x.out)}</pre>`:x.name==="auto"?`<div>▶ <span class="v">${esc(x.command)}</span> <span class="small">· ${t("autoRan")}</span></div>`
+    :`<div>${x.name==="write"?"✎":x.name==="run"?"▶":x.name==="page"?"◉":"·"} <span class="v">${esc(t("verb")[x.name]||x.name)}</span> ${esc(x.path||x.command||"")}${x.name==="write"?` <span class="a">+${x.added??0}</span> <span class="r">−${x.removed??0}</span>`:""}</div>`).join("");
+  if(log||rd.summary)h+=`<div class="card"><div class="log">${log}</div>${rd.summary?`<div class="small" style="margin-top:8px">${esc(rd.summary)}</div>`:""}</div>`;
+  for(const a of R.asks.filter(a=>a.round===rd.n))h+=`<div class="card ask ${a.level==="danger"?"danger":""}"><div class="h">${t("askH")} <span class="tag ${a.level}">${esc(t("lv")[a.level]||a.level)}</span></div><pre style="margin-top:0">${esc(a.command)}</pre>
+    ${a.state==="wait"&&!R.ended?`<div class="btns"><button class="b" data-ap="${a.id}:1">${t("allow")}</button><button class="b g" data-ap="${a.id}:0">${t("deny")}</button>${a.level!=="danger"?`<button class="b g" data-ap="${a.id}:all">${t("allowAll")}</button>`:""}</div>`:`<div class="small ${a.state==="ok"?"p":"f"}">${a.state==="ok"?"✓ "+t("allow"):"✗ "+t("deny")}</div>`}</div>`;
+  if(rd.check){const c=rd.check;h+=`<div class="card ${c.passed?"okc":"noc"}"><div class="h">${t("checkH")} <span class="${c.passed?"p":"f"}">${c.met}/${c.total}</span></div>${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}${shotsOf(rd)}</div>`}
+  if(rd.learn){const l=rd.learn;h+=`<div class="card"><div class="h">${t("learnH")} — ${esc(t("chg")[l.change]||l.change)}</div>${l.lesson?`<div class="small">${esc(l.lesson)}</div>`:""}</div>`}
+  return h;
+}
+function keyCard(){return `<div class="card"><div class="h">${t("keyH")}</div><div style="display:flex;gap:8px"><input id="key" type="password" placeholder="sk-..." autocomplete="off" style="flex:1"><button class="b" id="saveKey">${t("save")}</button></div><div class="small dim" style="margin-top:8px">${t("keyNote")}</div><div class="small f" id="keyErr"></div></div>`}
+function payCard(){return `<div class="card" style="border-color:#5a4a20"><div class="h">${t("payH")}</div><div class="small">${esc(t("payS")(S.free||10,"$"+(S.price||9)))}</div><div class="btns"><button class="b" id="buy">${t("buy")}</button></div><div style="display:flex;gap:8px;margin-top:10px"><input id="lic" placeholder="${esc(t("licPh"))}" style="flex:1"><button class="b g" id="licSave">${t("licSave")}</button></div><div class="small f" id="licErr"></div></div>`}
+function homeView(){
+  if(folderNow==null)folderNow=(S.recent||[])[0]||"";
+  const 이름=folderNow?folderNow.split(/[\\/]/).filter(Boolean).pop():t("pickFolder");
+  const recent=(S.recent||[]).filter(f=>f!==folderNow).slice(0,3).map(f=>`<span class="chip" title="${esc(f)}">${esc(f.split(/[\\/]/).filter(Boolean).pop())}</span>`).join("");
+  return `<div class="homev">${(!S.hasKey||showKey)?keyCard():""}${needPay||(!S.pro&&(S.used||0)>=(S.free||10))?payCard():""}
+   <h1>${t("heroH")}</h1><div class="sub">${t("heroS")}</div>
+   <div class="cmd"><textarea id="task" placeholder="${esc(t("taskPh"))}"></textarea>
+    <div class="bar"><span class="fold" id="pick" title="${esc(folderNow||t("folderPh"))}">📁 <span>${esc(이름)}</span> ▾</span>${recent}
+     <span class="small f" id="cerr"></span><span class="kbd">${t("ctrlEnter")}</span><button class="send" id="go" ${S.hasKey?"":"disabled"}>${t("go2")}</button></div></div>
+   <div class="qs">${t("qs").map(([a],i)=>`<button data-qs="${i}">${esc(a)}</button>`).join("")}</div></div>`;
+}
+function chatView(){
+  let h=`<div class="status" id="status">${statusBar()}</div><div class="flow" id="flow">${steps()}<div class="me">${esc(R.task)}<div class="small dim">📁 ${esc(R.folder)}</div></div>`;
+  h+=promise();for(const rd of R.rounds)h+=roundCards(rd);
+  if(R.error)h+=`<div class="card noc"><div class="h f">${t("err")}</div><pre>${esc(R.error)}</pre></div>`;
+  return h+`</div>`;
+}
+/* ── 오른쪽 결과 ── */
+/* 미리보기는 **이미 쓴** 페이지만 — 약속에만 있고 아직 없는 파일을 띄우면 "not found" 가 뜬다(12-03 화면 점검) */
+function pages(){const 쓴=Object.keys(R.files);return [...new Set([...(((R.locked||R.plan||{}).pages)||[]).map(p=>p.path).filter(p=>쓴.includes(p)||R.done),...쓴.filter(p=>/\.html?$/i.test(p))])]}
+function wsTabs(){
+  const pv=pages();if(!pvSel||!pv.includes(pvSel))pvSel=pv[0]||null;
+  return ["preview","files","receipt"].map(k=>`<button class="${tab===k?"on":""}" data-tab="${k}">${t("tabs")[k]}${k==="files"&&Object.keys(R.files).length?` ${Object.keys(R.files).length}`:""}</button>`).join("")
+   +`<span class="sp"></span>`+(tab==="preview"&&pv.length?`<select id="pvSel">${pv.map(p=>`<option ${p===pvSel?"selected":""}>${esc(p)}</option>`).join("")}</select><button class="tb" id="pvReload">↻</button><button class="tb" id="pvOpen">${t("pvOpen")}</button>`:"")
+   +(tab==="receipt"&&R.done?`<button class="tb" id="openR">${t("saveR")}</button><button class="tb" id="openF">${t("openF")}</button>`:"");
+}
+function wsBody(){
+  if(tab==="preview"){if(!pvSel||!S.preview)return `<div class="empty">${!R.done&&!R.ended?`<span class="spin"></span> ${t("pvWait")}`:t("pvNone")}</div>`;
+    return `<iframe id="pvFrame" src="${esc(`${S.preview}/${view}/${pvSel.split("/").map(encodeURIComponent).join("/")}`)}?v=${R.pvTick||0}"></iframe>`}
+  if(tab==="files"){const fs=Object.entries(R.files);if(!fs.length)return `<div class="empty">${t("noFiles")}</div>`;
+    return `<div class="files"><div class="fl">${fs.map(([p,o])=>`<div class="file ${fileSel===p?"on":""}" data-file="${esc(p)}"><span>${esc(p)}</span><span><span class="p">+${o.a??0}</span> <span class="f">−${o.r??0}</span></span></div>`).join("")}</div><pre>${esc(fileSel?fileText:"")}</pre></div>`}
+  const d=R.done;if(!d)return `<div class="empty">${t("noReceipt")}</div>`;
+  const hit=(d.predicted??0)>=.5===!!d.passed,rd=R.rounds.find(x=>x.n===d.round)||cur();
+  return `<div class="rcw"><div class="receipt ${d.passed?"":"no"}"><div class="small dim">${t("rcpt")}</div><div class="big ${d.passed?"p":"f"}">${d.met??0} / ${d.total??0} ${d.passed?t("passTxt"):t("failTxt")}</div>
+   ${d.predicted!=null?`<div class="kv"><span>${t("predR")}</span><span>${Math.round(d.predicted*100)}% → ${hit?t("hit"):t("miss")}</span></div>`:""}
+   ${d.seat?`<div class="kv"><span>${t("aiR")}</span><span>${esc(d.seat)} · ${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span></div>`:""}
+   <div class="kv"><span>${t("cost")}</span><span>${t("won")(d.usd||0)}</span></div><div class="kv"><span>${t("time")}</span><span>${t("secs")(d.sec||0)}</span></div>
+   <div style="margin-top:12px">${(d.results||[]).map(r=>`<div class="rl"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span style="flex:1">${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div>
+   ${shotsOf(rd,true)}</div><div class="small dim" style="margin-top:12px">${t("lockedNote")}</div></div>`;
+}
 /* ── 그리기 ── */
 function paintLeft(){
-  $("#new").textContent=t("newTask");
-  const 줄=r=>{const res=r.result;const badge=res?(res.total?`<b class="${res.passed?"p":"f"}">${res.met??0}/${res.total}</b>`:`<b class="f">✗</b>`):r.done?"":`<span class="spin"></span>`;
+  $("#newTx").textContent=t("newTask");
+  const 줄=r=>{const res=r.result;const badge=res?(res.total?`<b class="${res.passed?"p":"f"}">${res.met??0}/${res.total}</b>`:`<b class="f">✕</b>`):r.done?"":`<span class="spin"></span>`;
     const s=Math.max(0,Math.round((Date.now()-Date.parse(r.at))/1000));
     return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="tx" title="${esc(r.task)}">${esc(r.task)}</span><span class="ago">${esc(t("ago")(s))}</span>${badge}</div>`};
   const 도는=(S.runs||[]).filter(r=>!r.done),끝=(S.runs||[]).filter(r=>r.done);
   $("#list").innerHTML=(도는.length?`<div class="grp">${t("grpRun")}</div>`+도는.map(줄).join(""):"")+(끝.length?`<div class="grp">${t("grpDone")}</div>`+끝.map(줄).join(""):"");
   document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
-  $("#mode").innerHTML=["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("");
+  $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#1d2a1f;border:1px solid #2f4a36;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
+   <div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
+   <div>${S.hasKey?`${esc(t("keyOn")(S.keyTail))} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div>
+   <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small">${esc(t("stats")(S.card||{}))}</div><div><a id="lang">한국어 / English</a></div>`;
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
-  $("#upd")?.remove();
-  if(S.update){const u=document.createElement("div");u.id="upd";u.style.cssText="background:#1d2a1f;border:1px solid #2f4a36;border-radius:8px;padding:8px 10px;color:var(--ink);cursor:pointer";
-    u.innerHTML=`<b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div>`;if(S.zip)u.onclick=()=>api("/api/update",{});$(".foot").prepend(u)}
-  $("#keyline").innerHTML=S.hasKey?`${esc(t("keyOn")(S.keyTail))} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`;
-  const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;view=null;paint()};
-  $("#stats").innerHTML=`<div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div>${esc(t("stats")(S.card||{}))}</div>`;
-  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  const u=$("#upd");if(u&&S.zip)u.onclick=()=>api("/api/update",{});
+  const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;goHome()};
+  $("#lang").onclick=()=>{lang=lang==="ko"?"en":"ko";api("/api/settings",{lang});paint()};
 }
-function keyCard(){return `<div class="card keycard"><div class="h">${t("keyH")}</div><div class="row"><input id="key" type="password" placeholder="sk-..." autocomplete="off"><button class="b" id="saveKey">${t("save")}</button></div>
-  <div class="small dim" style="margin-top:8px">${t("keyNote")}</div><div class="small f" id="keyErr"></div></div>`}
-function payCard(){return `<div class="card" style="border-color:#5a4a20"><div class="h">${t("payH")}</div><div class="small">${esc(t("payS")(S.free||10,S.price||9))}</div>
-  <div class="btns"><button class="b" id="buy">${t("buy")}</button></div><div class="row" style="margin-top:10px"><input id="lic" placeholder="${esc(t("licPh"))}" style="flex:1;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 11px;font:inherit"><button class="b g" id="licSave">${t("licSave")}</button></div><div class="small f" id="licErr"></div></div>`}
-let needPay=false, folderNow=null;
-function compose(){
-  const recent=(S.recent||[]).filter(f=>f!==folderNow).slice(0,3).map(f=>`<span class="chip" title="${esc(f)}" style="margin-left:4px">${esc(f.split(/[\\/]/).filter(Boolean).pop())}</span>`).join("");
-  if(folderNow==null)folderNow=(S.recent||[])[0]||"";
-  const 이름=folderNow?folderNow.split(/[\\/]/).filter(Boolean).pop():t("pickFolder");
-  return `${(!S.hasKey||showKey)?keyCard():""}${needPay||(!S.pro&&(S.used||0)>=(S.free||10))?payCard():""}
-  <div class="home"><h1>${t("heroH")}</h1><div class="sub">${t("heroS")}</div>
-   <div class="ask-box"><textarea id="task" placeholder="${esc(t("taskPh"))}"></textarea>
-    <div class="bar"><span class="fold" id="pick" title="${esc(folderNow||t("folderPh"))}">📁 <span>${esc(이름)}</span> ▾</span>${recent?`<span class="small dim" style="overflow:hidden;white-space:nowrap">${recent}</span>`:""}
-     <span class="small f" id="cerr"></span><button class="send" id="go" title="${esc(t("go"))}" ${S.hasKey?"":"disabled"}>↑</button></div></div>
-   <div class="qs">${t("qs").map(([a,b],i)=>`<button data-qs="${i}">${esc(a)}</button>`).join("")}</div></div>`;
+function paintWs(){
+  if(!view)return;
+  $("#tabs").innerHTML=wsTabs();
+  const key=tab==="preview"?`pv:${pvSel}:${R.pvTick||0}`:"";
+  if(!(key&&key===pvShown&&$("#pvFrame"))){$("#wsb").className="wsb"+(tab==="preview"?" pv":"");$("#wsb").innerHTML=wsBody();pvShown=key}
+  wireWs();
 }
-function promise(){
-  const p=R.plan;if(!p)return "";
-  const live=R.confirming&&!R.ended;
-  const list=(k,label,tag,isCode)=>{
-    const arr=live?draft[k]:((R.locked||p)[k]||[]);
-    if(!live&&!arr.length)return "";
-    const items=live?arr.map((v,i)=>`<div class="edit"><input data-k="${k}" data-i="${i}" value="${esc(v)}"><button data-del="${k}:${i}" title="×">×</button></div>`).join("")+`<button class="addrow" data-add="${k}">${t("add")}</button>`
-      :arr.map(v=>`<div class="chk"><span class="mk dim">▢</span><span>${isCode?`<code>${esc(v)}</code>`:esc(v)} <span class="tag ${tag==="ai"?"ai":"m"}">${tag==="ai"?t("tagAI"):t("tagM")}</span></span></div>`).join("");
-    return `<div class="sec">${label}</div>${items}`;
-  };
-  return `<div class="card"><div class="h">① ${t("promiseH")} <span class="tag">${live?t("lockTag"):"🔒 "+t("lockedTag")}</span></div>
-   ${live?`<div class="small dim">${t("promiseS")}</div>`:""}
-   ${list("commands",t("cmds"),"m",true)}${list("files",t("files"),"m",false)}${pagesList(live)}${list("criteria",t("crit"),"ai",false)}
-   ${(R.notes||[]).includes("no-browser")?`<div class="small w" style="margin-top:6px">${t("noBrowser")}</div>`:""}
-   <details style="margin-top:8px"><summary class="small dim" style="cursor:pointer">${t("brief")}</summary><pre>${esc(p.brief)}</pre></details>
-   ${live?`<div class="btns"><button class="b" id="startPlan">${t("start")}</button><button class="b g" id="cancelPlan">${t("cancel")}</button></div>`:""}</div>`;
+function paint(){
+  document.body.classList.toggle("home",!view);
+  paintLeft();
+  const c=$("#chat");
+  if(!view){const keep=$("#task")?.value;c.innerHTML=homeView();if(keep)$("#task").value=keep;wireHome();return}
+  const f=$("#flow"),atEnd=!f||f.scrollHeight-f.scrollTop-f.clientHeight<90,keep=f?.scrollTop||0;
+  c.innerHTML=chatView();wireChat();const f2=$("#flow");f2.scrollTop=atEnd?f2.scrollHeight:keep;
+  paintWs();
 }
-function pagesList(live){
-  const arr=live?(draft.pages||[]):(((R.locked||R.plan).pages)||[]);
-  if(!arr.length)return "";
-  return `<div class="sec">${t("pages")}</div>`+arr.map((p,i)=>`<div class="chk"><span class="mk dim">▢</span><span style="flex:1"><b>${esc(p.path)}</b> ${tagOf("page")}
-    ${p.script?`<details><summary class="small dim" style="cursor:pointer">${t("script")}</summary><pre>${esc(p.script)}</pre></details>`:""}
-    ${p.afterReload?`<details><summary class="small dim" style="cursor:pointer">${t("afterReload")}</summary><pre>${esc(p.afterReload)}</pre></details>`:""}</span>
-    ${live?`<button class="addrow" style="border:0;font-size:16px" data-delp="${i}">×</button>`:""}</div>`).join("");
-}
-function roundCards(rd){
-  const d=rd.dec;let h=`<div class="card"><div class="h">② ${t("decideH")} <span class="tag">${t("round")(rd.n,rd.of)}</span><span class="tag">${esc(t("via")[d.via]||d.via)}</span></div>
-   <div><b>${esc(d.seat)}</b> · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b></div>${d.why?`<div class="small dim" style="margin-top:4px">${esc(d.why)}</div>`:""}</div>`;
-  const tools=rd.tools.map(x=>x.name==="ran"?`<pre>exit ${esc(x.code)}\n${esc(x.out)}</pre>`:x.name==="auto"?`<div>▶ ${esc(x.command)} <span class="small">· ${t("autoRan")}</span></div>`
-    :`<div>${x.name==="write"?"✎":x.name==="run"?"▶":x.name==="page"?"◉":"·"} <span class="v">${esc((t("verb")[x.name])||x.name)}</span> ${esc(x.path||x.command||"")}${x.name==="write"?` <span class="a">+${x.added??0}</span> <span class="r">−${x.removed??0}</span>${x.isNew?` <span class="small dim">(${t("newFile")})</span>`:""}`:""}</div>`).join("");
-  const working=!rd.check&&!R.ended;
-  h+=`<div class="card"><div class="h">③ ${working?`<span class="spin"></span> ${t("workH")}`:t("workDone")}</div><div class="tool">${tools||"…"}</div>${rd.says.slice(-2).map(s=>`<div class="small dim" style="margin-top:6px">${esc(s)}</div>`).join("")}${rd.summary?`<pre>${esc(rd.summary)}</pre>`:""}</div>`;
-  for(const a of R.asks.filter(a=>a.round===rd.n)) h+=`<div class="card ask ${a.level==="danger"?"danger":""}"><div class="h">${t("askH")} <span class="tag ${a.level}">${esc(t("lv")[a.level]||a.level)}</span></div><pre style="margin-top:0">${esc(a.command)}</pre>
-    ${a.state==="wait"&&!R.ended?`<div class="btns"><button class="b" data-ap="${a.id}:1">${t("allow")}</button><button class="b g" data-ap="${a.id}:0">${t("deny")}</button>${a.level!=="danger"?`<button class="b g" data-ap="${a.id}:all">${t("allowAll")}</button>`:""}</div>`:`<div class="small ${a.state==="ok"?"p":"f"}">${a.state==="ok"?"✓ "+t("allow"):"✗ "+t("deny")}</div>`}</div>`;
-  if(rd.check){const c=rd.check;h+=`<div class="card ${c.passed?"okc":"noc"}"><div class="h">④ ${t("checkH")} <span class="${c.passed?"p":"f"}">${c.met}/${c.total}</span></div>${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}${shotsOf(rd)}</div>`}
-  if(rd.learn){const l=rd.learn;h+=`<div class="card"><div class="h">⑤ ${t("learnH")} — ${esc(t("chg")[l.change]||l.change)}</div>${l.lesson?`<div>${esc(l.lesson)}</div>`:""}${l.what?`<div class="small dim">${esc(l.what)}</div>`:""}</div>`}
-  return h;
-}
-function center(){
-  if(!view)return compose();
-  let h="";
-  h+=`<div class="me">${esc(R.task)}<div class="small dim">📁 ${esc(R.folder)}</div></div>`;
-  if(!R.plan&&!R.ended&&!R.error)h+=`<div class="card"><span class="spin"></span> ${t("st").plan}…</div>`;
-  h+=promise();
-  for(const rd of R.rounds)h+=roundCards(rd);
-  if(R.done){const d=R.done;h+=`<div class="card ${d.passed?"okc":"noc"}"><div class="h ${d.passed?"p":"f"}">${d.passed?t("doneOk"):(d.stopped?t("stopped")[d.stopped]||t("doneNo"):t("doneNo"))}</div><div class="small dim">${t("won")(d.usd||0)}${lang==="ko"?` ($${(d.usd||0).toFixed(4)})`:""}</div></div>`}
-  if(R.error)h+=`<div class="card noc"><div class="h f">${t("err")}</div><pre>${esc(R.error)}</pre></div>`;
-  return h;
-}
-function right(){
-  $("#tabs").innerHTML=["prog","preview","files","receipt"].map(k=>`<button class="${tab===k?"on":""}" data-tab="${k}">${t("tabs")[k]}${k==="files"&&view?` ${Object.keys(R.files).length||""}`:""}</button>`).join("");
-  document.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{tab=x.dataset.tab;paintRight()});
-  document.body.classList.toggle("wide",tab==="preview"&&!!view);$("#right").classList.toggle("full",tab==="preview"&&!!view);
-  if(!view)return `<div class="empty">${t("noReceipt")}</div>`;
-  if(tab==="prog"){
-    const st=t("st"),rows=[];
-    const mk=(state)=>state==="ok"?`<span class="mk p">✓</span>`:state==="no"?`<span class="mk f">✗</span>`:state==="now"?`<span class="mk"><span class="spin"></span></span>`:`<span class="mk dim">·</span>`;
-    rows.push([R.locked?"ok":R.plan?(R.confirming?"now":"ok"):R.ended?"no":"now",st.plan,R.plan?`${(R.locked||R.plan).commands.length+(R.locked||R.plan).files.length+((R.locked||R.plan).pages||[]).length} ${t("tagM")} · ${(R.locked||R.plan).criteria.length} ${t("tagAI")}`:""]);
-    for(const rd of R.rounds){
-      rows.push(["ok",`${st.decide} · ${t("round")(rd.n,rd.of)}`,`${rd.dec.seat} · ${Math.round(rd.dec.predicted*100)}%`]);
-      rows.push([rd.check?"ok":R.ended?"no":"now",st.work,`${rd.tools.filter(x=>x.name==="write").length} ✎`]);
-      if(rd.check||!R.ended)rows.push([rd.check?(rd.check.passed?"ok":"no"):"wait",st.check,rd.check?`${rd.check.met}/${rd.check.total}`:""]);
-      if(rd.learn)rows.push(["ok",st.learn,t("chg")[rd.learn.change]||rd.learn.change]);
-    }
-    if(R.done)rows.push([R.done.passed?"ok":"no",st.done,t("won")(R.done.usd||0)]);
-    return (!R.ended?`<button class="b r" id="stopRun" style="width:100%;margin-bottom:10px">${t("stop")}</button>`:"")+rows.map(([s,a,b])=>`<div class="step">${mk(s)}<span class="t">${esc(a)}</span><span class="small dim">${esc(b)}</span></div>`).join("")+`<div class="small dim" style="margin-top:10px">${t("cost")}: ${t("won")(R.usd||0)}</div>`;
-  }
-  if(tab==="preview"){
-    const 쪽=[...new Set([...(((R.locked||R.plan||{}).pages)||[]).map(p=>p.path),...Object.keys(R.files).filter(p=>/\.html?$/i.test(p))])];
-    if(!쪽.length||!S.preview)return `<div class="empty">${t("pvNone")}</div>`;
-    if(!pvSel||!쪽.includes(pvSel))pvSel=쪽[0];
-    const src=`${S.preview}/${view}/${pvSel.split("/").map(encodeURIComponent).join("/")}`;
-    return `<div class="pv"><div class="bar"><select id="pvSel">${쪽.map(p=>`<option ${p===pvSel?"selected":""}>${esc(p)}</option>`).join("")}</select><button id="pvReload">${t("pvReload")}</button><button id="pvOpen">${t("pvOpen")}</button></div>
-      <iframe id="pvFrame" src="${esc(src)}?v=${R.pvTick||0}"></iframe></div>`;
-  }
-  if(tab==="files"){
-    const fs=Object.entries(R.files);
-    if(!fs.length)return `<div class="empty">${t("noFiles")}</div>`;
-    return fs.map(([p,o])=>`<div class="file ${fileSel===p?"on":""}" data-file="${esc(p)}"><span>${esc(p)}${o.isNew?` <span class="small dim">(${t("newFile")})</span>`:""}</span><span><span class="p">+${o.a??0}</span> <span class="f">−${o.r??0}</span></span></div>`).join("")+(fileSel?`<pre style="max-height:none">${esc(fileText)}</pre>`:"");
-  }
-  const d=R.done;if(!d)return `<div class="empty">${t("noReceipt")}</div>`;
-  const tot=d.total??0,met=d.met??0,hit=(d.predicted??0)>=.5===!!d.passed;
-  return `<div class="card receipt ${d.passed?"":"no"}"><div class="small dim">${t("rcpt")} · ${new Date().toLocaleString()}</div>
-   <div class="big ${d.passed?"p":"f"}">${met} / ${tot} ${d.passed?t("passTxt"):t("failTxt")}</div>
-   ${d.predicted!=null?`<div class="kv"><span>${t("predR")}</span><span>${Math.round(d.predicted*100)}% → ${hit?t("hit"):t("miss")}</span></div>`:""}
-   ${d.seat?`<div class="kv"><span>${t("aiR")}</span><span>${esc(d.seat)} · ${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span></div>`:""}
-   <div class="kv"><span>${t("cost")}</span><span>${t("won")(d.usd||0)}</span></div><div class="kv"><span>${t("time")}</span><span>${t("secs")(d.sec||0)}</span></div>
-   <div style="margin-top:10px">${(d.results||[]).map(r=>`<div class="step"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span class="t">${esc(r.what)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div>
-   ${shotsOf(R.rounds.find(x=>x.n===d.round)||R.rounds[R.rounds.length-1],true)}
-   <div class="btns"><button class="b" id="openR">${t("saveR")}</button><button class="b g" id="openF">${t("openF")}</button></div></div>
-   <div class="small dim" style="margin-top:12px">${t("lockedNote")}</div>`;
-}
-let pvSel=null,pvShown="";
-function paintRight(){
-  // 미리보기는 같은 주소면 다시 그리지 않는다 — 사건마다 iframe 을 갈면 깜빡이고 손님이 누르던 게 날아간다
-  if(tab==="preview"&&view){const html=right();const key=(html.match(/src="([^"]+)"/)||[])[1]||html;if(key===pvShown&&$("#pvFrame"))return;pvShown=key;$("#right").innerHTML=html;wireRight();return}
-  pvShown="";$("#right").innerHTML=right();wireRight()}
-function paint(){paintLeft();const c=$("#center"),keep=c.scrollTop,atEnd=c.scrollHeight-c.scrollTop-c.clientHeight<80;c.innerHTML=center();wireCenter();if(view&&atEnd)c.scrollTop=c.scrollHeight;else c.scrollTop=keep;paintRight()}
 /* ── 손 ── */
-function wireCenter(){
+function wireHome(){
   const sk=$("#saveKey");if(sk)sk.onclick=async()=>{$("#keyErr").textContent="";const r=await api("/api/key",{key:$("#key").value});if(r.error){$("#keyErr").textContent=r.error==="key-401"?t("key401"):t("badKey");return}showKey=false;await load()};
   const by=$("#buy");if(by)by.onclick=()=>api("/api/buy",{});
   const ls=$("#licSave");if(ls)ls.onclick=async()=>{$("#licErr").textContent="";const r=await api("/api/license",{key:$("#lic").value});if(r.error){$("#licErr").textContent=t("licBad");return}needPay=false;await load()};
-  const pk=$("#pick");if(pk)pk.onclick=async()=>{const keep=$("#task")?.value??"";const r=await api("/api/pick-folder");if(r.folder){folderNow=r.folder;paint();$("#task").value=keep}};
-  document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>{const keep=$("#task")?.value??"";folderNow=x.title;paint();$("#task").value=keep});
+  const pk=$("#pick");if(pk)pk.onclick=async()=>{const r=await api("/api/pick-folder");if(r.folder){folderNow=r.folder;paint()}};
+  document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>{folderNow=x.title;paint()});
   document.querySelectorAll("[data-qs]").forEach(x=>x.onclick=()=>{const ta=$("#task");ta.value=t("qs")[+x.dataset.qs][1];ta.focus()});
-  const ta0=$("#task");if(ta0)ta0.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))$("#go")?.click()};
+  const ta=$("#task");if(ta){ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("#go")?.click()}};setTimeout(()=>ta.focus(),0)}
   const go=$("#go");if(go)go.onclick=async()=>{const task=$("#task").value.trim(),folder=(folderNow||"").trim();if(!folder){$("#cerr").textContent=t("noFolderYet");return}if(!task){$("#task").focus();return}
-    const r=await api("/api/run",{task,folder,lang});if(r.error==="license"){needPay=true;paint();return}if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
+    go.disabled=true;const r=await api("/api/run",{task,folder,lang});go.disabled=false;if(r.error==="license"){needPay=true;paint();return}if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
+}
+function wireChat(){
+  const st=$("#stopRun");if(st)st.onclick=()=>{st.disabled=true;api("/api/stop",{run:view})};
   document.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{draft[x.dataset.k][+x.dataset.i]=x.value});
   document.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const[k,i]=x.dataset.del.split(":");draft[k].splice(+i,1);paint()});
   document.querySelectorAll("[data-delp]").forEach(x=>x.onclick=()=>{draft.pages.splice(+x.dataset.delp,1);paint()});
@@ -341,23 +358,29 @@ function wireCenter(){
   const cp=$("#cancelPlan");if(cp)cp.onclick=()=>api("/api/plan",{run:view,ok:false});
   document.querySelectorAll("[data-ap]").forEach(x=>x.onclick=()=>{const[id,v]=x.dataset.ap.split(":");x.parentElement.querySelectorAll("button").forEach(b=>b.disabled=true);api("/api/approve",{run:view,id,ok:v!=="0",all:v==="all"})});
 }
-function wireRight(){
-  document.querySelectorAll("[data-file]").forEach(x=>x.onclick=async()=>{fileSel=x.dataset.file;const r=await api(`/api/file?run=${view}&path=${encodeURIComponent(fileSel)}`);fileText=r.text??"(…)";paintRight()});
-  const st=$("#stopRun");if(st)st.onclick=()=>{st.disabled=true;api("/api/stop",{run:view})};
-  const ps=$("#pvSel");if(ps)ps.onchange=()=>{pvSel=ps.value;paintRight()};
+function wireWs(){
+  document.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{tab=x.dataset.tab;paintWs()});
+  const ps=$("#pvSel");if(ps)ps.onchange=()=>{pvSel=ps.value;paintWs()};
   const pr=$("#pvReload");if(pr)pr.onclick=()=>{const f=$("#pvFrame");if(f)f.src=f.src.replace(/\?v=.*$/,"")+"?v="+Date.now()};
-  const po=$("#pvOpen");if(po)po.onclick=()=>window.open($("#pvFrame").src,"_blank");
+  const po=$("#pvOpen");if(po)po.onclick=()=>window.open($("#pvFrame")?.src,"_blank");
   const o=$("#openR");if(o)o.onclick=()=>api("/api/open",{run:view,what:"receipt"});
   const f=$("#openF");if(f)f.onclick=()=>api("/api/open",{run:view,what:"folder"});
+  document.querySelectorAll("[data-file]").forEach(x=>x.onclick=async()=>{fileSel=x.dataset.file;const r=await api(`/api/file?run=${view}&path=${encodeURIComponent(fileSel)}`);fileText=r.text??"(…)";pvShown="";paintWs()});
 }
 function open(id){
-  if(es)es.close();view=id;R=fresh();tab="prog";pvSel=null;pvShown="";fileSel=null;draft=null;paint();
+  if(es)es.close();view=id;R=fresh();tab="preview";fileSel=null;draft=null;pvSel=null;pvShown="";paint();
   es=new EventSource(`/api/events?run=${id}&t=${T}`);
-  let q=null;es.onmessage=m=>{const ev=JSON.parse(m.data);reduce(ev);if(ev.type==="done")tab="receipt";if(ev.type==="end"){es.close();load()}
+  let q=null;es.onmessage=m=>{const ev=JSON.parse(m.data);reduce(ev);
+    if(ev.type==="task"&&ev.data?.at)R.startAt=Date.parse(ev.data.at);
+    if(ev.type==="done"){tab="receipt";pvShown=""}
+    if(ev.type==="end"){es.close();load()}
     if(!q)q=requestAnimationFrame(()=>{q=null;if(!(R.confirming&&document.activeElement&&document.activeElement.dataset.k))paint()})};
 }
-$("#new").onclick=()=>{if(es)es.close();view=null;R=null;paint()};
-$("#lang").onclick=()=>{lang=lang==="ko"?"en":"ko";api("/api/settings",{lang});paint()};
+function goHome(){if(es)es.close();view=null;R=null;paint()}
+$("#new").onclick=goHome;
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();goHome()}});
+// 시계 — 상태 줄의 걸린 시간만 1초마다 바꾼다(전체를 다시 그리지 않는다)
+setInterval(()=>{if(view&&R&&!R.done&&!R.ended){const m=$("#meta");if(m)m.textContent=`${t("secs")(초())} · ${t("won")(R.usd||0)}`}},1000);
 async function load(){S=await api("/api/state");if(S.lang)lang=S.lang;paint()}
 load();
 </script></body></html>

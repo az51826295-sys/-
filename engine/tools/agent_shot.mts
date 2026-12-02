@@ -34,6 +34,7 @@ try {
   if (더할) { await 더할.click(); await 쉼(200); const 칸 = await p.$$('[data-k="criteria"]'); await 칸[칸.length - 1].type(영어 ? "Each item has its own delete button" : "항목마다 삭제 단추가 있다"); }
   await p.screenshot({ path: `${OUT}/2-약속.png` });
   await p.click("#startPlan");
+  await 쉼(9000); await p.screenshot({ path: `${OUT}/2b-일.png` });
   for (let i = 0; i < 300; i++) {
     await 쉼(1000);
     for (const 단추 of await p.$$('[data-ap$=":1"]')) {
