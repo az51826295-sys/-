@@ -242,14 +242,14 @@ const SYS = [
  */
 export async function decideFor(
   brain: AIProvider,
-  input: { task: string; kind: string; seats: Seat[]; ledger: LedgerEntry[] },
+  input: { task: string; kind: string; seats: Seat[]; ledger: LedgerEntry[]; lang?: string },
   meter: (usage: { model: string; inputTokens: number; outputTokens: number }) => number = () => 0,
 ): Promise<Decision> {
   const ids = input.seats.map((s) => s.id);
   try {
     const r = await brain.generateStructuredOutput({
       systemInstructions: SYS,
-      input: ["## Facts", ledgerFacts(input.seats, input.ledger, input.kind), "", "## This task", `kind: ${input.kind}`, `request: ${input.task.slice(0, 2000)}`].join("\n"),
+      input: ["## Facts", ledgerFacts(input.seats, input.ledger, input.kind), "", "## This task", `kind: ${input.kind}`, `request: ${input.task.slice(0, 2000)}`, ...(input.lang ? ["", `Write the why and risk fields in ${input.lang}.`] : [])].join("\n"),
       schema, schemaName: "director_decision", maxTokens: 16000, tier: "judgment",
     });
     const usd = meter({ model: r.model, inputTokens: r.inputTokens ?? 0, outputTokens: r.outputTokens ?? 0 });
@@ -342,7 +342,7 @@ export function fastPath(seats: Seat[], ledger: LedgerEntry[], kind: string): De
 /** 판단의 문 — 장부가 답하면 값 0, 아니면 판단자 한 번. 손님 쪽에서 부르는 것은 이것 하나다. */
 export async function decide(
   brain: AIProvider,
-  input: { task: string; kind: string; seats: Seat[]; ledger: LedgerEntry[] },
+  input: { task: string; kind: string; seats: Seat[]; ledger: LedgerEntry[]; lang?: string },
   meter?: (usage: { model: string; inputTokens: number; outputTokens: number }) => number,
 ): Promise<Decision> {
   return fastPath(input.seats, input.ledger, input.kind) ?? decideFor(brain, input, meter);
@@ -432,7 +432,7 @@ export function lineageOf(ledger: (LedgerEntry & { id?: string })[], failed: Led
 
 export async function learnFor(
   brain: AIProvider,
-  input: { seats: Seat[]; ledger: LedgerEntry[]; failed: LedgerEntry & { id?: string; parent?: string } },
+  input: { seats: Seat[]; ledger: LedgerEntry[]; failed: LedgerEntry & { id?: string; parent?: string }; lang?: string },
   meter: (usage: { model: string; inputTokens: number; outputTokens: number }) => number = () => 0,
 ): Promise<Lesson | null> {
   const 판들 = lineageOf(input.ledger as (LedgerEntry & { id?: string })[], input.failed).map((e, i) =>
@@ -443,7 +443,7 @@ export async function learnFor(
       systemInstructions: LEARN_SYS,
       input: ["## Facts", ledgerFacts(input.seats, input.ledger, input.failed.kind), "",
         "## The task", `kind: ${input.failed.kind}`, `request: ${input.failed.task.slice(0, 2000)}`, "",
-        "## Attempts of this task (oldest first)", ...판들].join("\n"),
+        "## Attempts of this task (oldest first)", ...판들, ...(input.lang ? ["", `Write the what, lesson and why fields in ${input.lang}.`] : [])].join("\n"),
       schema: learnSchema, schemaName: "director_learn", maxTokens: 16000, tier: "judgment",
     });
     const usd = meter({ model: r.model, inputTokens: r.inputTokens ?? 0, outputTokens: r.outputTokens ?? 0 });

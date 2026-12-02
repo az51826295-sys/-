@@ -18,6 +18,7 @@ import { z } from "zod";
 import { decide, escalate, learnFor, roundsOf, scorecard, normalizeEntry, type Seat, type LedgerEntry } from "../../../src/lib/director/index";
 import { makeOpenAIBrain } from "../../../src/lib/director/openaiBrain";
 import { costOf, isPriced } from "../../../src/lib/costs/pricing";
+import { 화면보기, 브라우저경로, type PageCheck } from "./browser";
 
 export type Row = LedgerEntry & { id: string };
 export type Emit = (type: string, data: Record<string, unknown>) => void;
@@ -83,17 +84,25 @@ const planSchema = z.object({
   brief: z.string().describe("Clear instructions for the AI that will do the work: goal, files to create or change, constraints. 3-10 lines."),
   commands: z.array(z.string()).describe("Shell commands that exit 0 only if the work is right (run a test, run the script, build). Empty if nothing can be run. Max 3."),
   files: z.array(z.string()).describe("Paths (relative to the work folder) that must exist when done. Max 8."),
-  criteria: z.array(z.string()).describe("1-5 checks a reviewer can decide by READING the result files. Concrete, not vague."),
+  criteria: z.array(z.string()).describe("1-5 checks a reviewer can decide by READING the result files (and looking at page screenshots). Concrete, not vague."),
+  pages: z.array(z.object({
+    path: z.string().describe("HTML file in the work folder, relative path"),
+    script: z.string().describe("Body of an async JS function run INSIDE the loaded page. Interact (click, type, dispatch events) and return true only if the behavior is right. Empty string to only check it loads without errors."),
+    afterReload: z.string().describe("Body of an async JS function run after reloading the page (localStorage persists). Return true if right. Empty string if not needed."),
+  })).describe("Browser checks for web pages/games made in the folder: opened in a real browser, page errors are counted, scripts must return true, a screenshot is taken. [] if there is no web page. Max 2."),
 });
 const PLAN_SYS = `You plan one task for an AI agent that works inside ONE folder on the user's computer.
 Write the brief for the worker, and LOCK how the result will be checked BEFORE any work is done.
-Prefer machine checks (commands, files) — they cost nothing and cannot be talked into passing.
+Prefer machine checks (commands, files, browser page checks) — they cost nothing and cannot be talked into passing.
+If the task makes a web page or browser game, ALWAYS add a page check that really interacts with it (e.g. type into the input, click add, check the list grew; afterReload: check it is still there).
+Write the brief and criteria in the same language as the task.
 Commands run in the work folder on {OS} with its default shell. Only use tools that surely exist there (node/python only if the folder or task implies them).
 Never plan anything that deletes files outside the folder, installs system software, or touches credentials.`;
 
 /* ─────────── ④ 확인 — 읽어서 보는 기준 ─────────── */
 const judgeSchema = z.object({ results: z.array(z.object({ criterion: z.string(), pass: z.boolean(), why: z.string() })) });
-const JUDGE_SYS = `You review the result of a task against fixed criteria. You see the files the agent wrote or changed.
+const JUDGE_SYS = `You review the result of a task against fixed criteria. You see the files the agent wrote or changed, and screenshots of its pages if any.
+Write each "why" in the same language as the criterion.
 For EACH criterion answer pass true/false with one short reason. Be strict: if you cannot see evidence, it fails.`;
 
 /* ─────────── ③ 일 — 도구 ─────────── */
@@ -106,6 +115,8 @@ const WORK_TOOLS = [
     parameters: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path", "content"] } },
   { type: "function" as const, name: "run_command", description: "Run a shell command in the work folder. The user must approve it. Use it to test your work.", strict: false,
     parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] } },
+  { type: "function" as const, name: "check_page", description: "Open an HTML file of the work folder in a real headless browser. Returns page errors, the result of your script (body of an async function that should return true) and the visible text. Use it to test web pages/games.", strict: false,
+    parameters: { type: "object", properties: { path: { type: "string" }, script: { type: "string" }, afterReload: { type: "string" } }, required: ["path"] } },
   { type: "function" as const, name: "done", description: "Call when the task is complete. Give a short summary of what you did.", strict: false,
     parameters: { type: "object", properties: { summary: { type: "string" } }, required: ["summary"] } },
 ];
@@ -113,14 +124,18 @@ const WORK_SYS = `You are a careful agent working inside ONE folder on the user'
 Rules: stay inside the folder · write whole files · test your work with run_command when it can be run · never touch credentials, never install system software, never delete things you did not create.
 When finished, call done with a short summary. Your work will be checked by fixed checks you can see below — make them pass honestly.`;
 
-export type Plan = { kind: string; brief: string; commands: string[]; files: string[]; criteria: string[] };
-export type RunInput = { task: string; folder: string; home: string; key: string; brain?: string; maxRounds?: number;
+export type Plan = { kind: string; brief: string; commands: string[]; files: string[]; criteria: string[]; pages: PageCheck[] };
+export type RunInput = { task: string; folder: string; home: string; key: string; brain?: string; maxRounds?: number; lang?: string;
   ask: (command: string) => Promise<boolean>; emit: Emit; stopped: () => boolean;
   /** 12-02 **약속 잠그기 전 사람 차례** — 사람이 기준을 고쳐서 돌려주거나(null 이면 그만). 없으면 그대로 간다. */
   confirmPlan?: (plan: Plan) => Promise<Plan | null> };
 
 export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: number }> {
   const { emit } = inp;
+  /** 기계 확인 글 — 사람 말로(12-02: 한국어 화면에 "exists" 가 섞여 있었다) */
+  const ko = inp.lang === "Korean";
+  const 글 = (k: string) => (ko ? ({ exists: "있음", missing: "없음", deny: "허락받지 못해 못 돌림", opens: "오류 없이 열린다", inter: "눌러 보는 시험", reload: "새로고침 뒤", zero: "오류 0", noload: "안 열림", notrun: "안 돌림", tru: "true 를 돌려줌" } as Record<string, string>)[k]
+    : ({ exists: "exists", missing: "missing", deny: "not allowed to run", opens: "opens without errors", inter: "interaction test", reload: "after reload", zero: "0 errors", noload: "did not load", notrun: "not run", tru: "returned true" } as Record<string, string>)[k]) ?? k;
   const db = store(inp.home);
   const OS = process.platform === "win32" ? "Windows (cmd.exe)" : process.platform === "darwin" ? "macOS (zsh)" : "Linux (sh)";
   const brainId = inp.brain || "gpt-5.6-luna";
@@ -145,14 +160,17 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   } as never) as { output: z.infer<typeof planSchema>; model: string; inputTokens: number; outputTokens: number };
   let 계획: Plan = p.output; 총 += meter(p);
   계획.commands = 계획.commands.slice(0, 3); 계획.files = 계획.files.slice(0, 8); 계획.criteria = 계획.criteria.slice(0, 5);
-  emit("plan", { kind: 계획.kind, brief: 계획.brief, commands: 계획.commands, files: 계획.files, criteria: 계획.criteria, usd: 총 });
+  계획.pages = (계획.pages ?? []).filter((x) => x?.path).slice(0, 2);
+  if (계획.pages.length && !브라우저경로()) { emit("note", { text: "no-browser" }); 계획.pages = []; }
+  emit("plan", { kind: 계획.kind, brief: 계획.brief, commands: 계획.commands, files: 계획.files, criteria: 계획.criteria, pages: 계획.pages, usd: 총 });
   if (inp.confirmPlan) {
     emit("stage", { stage: "confirm" });
     const 고친 = await inp.confirmPlan(계획);
     if (!고친 || inp.stopped()) { emit("done", { passed: false, stopped: "cancel", usd: 총 }); return { passed: false, usd: 총 }; }
     const 깎기 = (a: unknown, n: number) => (Array.isArray(a) ? a.map(String).map((x) => x.trim()).filter(Boolean).slice(0, n) : []);
-    계획 = { ...계획, commands: 깎기(고친.commands, 5), files: 깎기(고친.files, 12), criteria: 깎기(고친.criteria, 8) };
-    emit("locked", { commands: 계획.commands, files: 계획.files, criteria: 계획.criteria });
+    const 쪽 = Array.isArray(고친.pages) ? 고친.pages.filter((x) => x && typeof x.path === "string" && x.path.trim()).map((x) => ({ path: String(x.path).trim(), script: String(x.script ?? ""), afterReload: String(x.afterReload ?? "") })).slice(0, 3) : [];
+    계획 = { ...계획, commands: 깎기(고친.commands, 5), files: 깎기(고친.files, 12), criteria: 깎기(고친.criteria, 8), pages: 쪽 };
+    emit("locked", { commands: 계획.commands, files: 계획.files, criteria: 계획.criteria, pages: 계획.pages });
   }
   const 시작 = Date.now();
   let 마지막: { results: { what: string; pass: boolean; why: string; kind: string }[]; met: number; total: number; seat: string; predicted: number; round: number } | null = null;
@@ -162,7 +180,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   };
 
   // ② 자리
-  let d = await decide(brain, { task: inp.task, kind: 계획.kind, seats, ledger: db.ledger() }, meter);
+  let d = await decide(brain, { task: inp.task, kind: 계획.kind, seats, ledger: db.ledger(), lang: inp.lang }, meter);
   총 += d.usd;
   const 끝판 = Math.min(inp.maxRounds ?? 4, roundsOf(d.effort));
   let parent: string | undefined, 덧말 = "", 앞실패 = "";
@@ -180,6 +198,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
     let 일값 = 0, 요약 = "";
     const 확인글 = [계획.commands.length ? `Commands that must exit 0:\n${계획.commands.map((c) => `- ${c}`).join("\n")}` : "",
       계획.files.length ? `Files that must exist:\n${계획.files.map((f) => `- ${f}`).join("\n")}` : "",
+      계획.pages.length ? `Browser checks (the page is opened, page errors must be 0, scripts must return true):\n${계획.pages.map((p) => `- ${p.path}${p.script ? `\n  script: ${p.script}` : ""}${p.afterReload ? `\n  after reload: ${p.afterReload}` : ""}`).join("\n")}` : "",
       `Reviewer criteria:\n${계획.criteria.map((c) => `- ${c}`).join("\n")}`].filter(Boolean).join("\n\n");
     let input: unknown = [{ role: "user", content: [`## Task\n${inp.task}`, `## Brief\n${계획.brief}${덧말 ? `\n\n## Change for this attempt\n${덧말}` : ""}`,
       앞실패 ? `## The previous attempt FAILED these checks\n${앞실패}` : "", `## How it will be checked\n${확인글}`, `## Folder now\n${목록(root, ".", 2).slice(0, 120).join("\n") || "(empty)"}`].filter(Boolean).join("\n\n") }];
@@ -205,6 +224,11 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
             if (!(await inp.ask(a.command))) out = "The user did not allow this command.";
             else { const x = await 명령돌리기(a.command, root); out = `exit ${x.code}\n${x.out}`; emit("ran", { command: a.command, code: x.code, out: x.out.slice(-1500) }); }
           }
+          else if (c.name === "check_page") {
+            emit("tool", { name: "page", path: a.path });
+            const pr = await 화면보기(root, { path: a.path, script: a.script, afterReload: a.afterReload });
+            out = JSON.stringify({ loaded: pr.loaded, errors: pr.errors, script: pr.script, afterReload: pr.reload, text: pr.text.slice(0, 1500), unmeasured: pr.unmeasured });
+          }
           else if (c.name === "done") { 요약 = a.summary ?? ""; out = "ok"; 끝 = true; }
           else out = `unknown tool ${c.name}`;
         } catch (e) { out = `error: ${(e as Error).message}`; }
@@ -221,11 +245,22 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
     const 결과: { what: string; pass: boolean; why: string; kind: string }[] = [];
     for (const cmd of 계획.commands) {
       if (inp.stopped()) break;
-      if (!(await inp.ask(cmd))) { 결과.push({ what: `\`${cmd}\``, pass: false, why: "not allowed to run", kind: "machine" }); continue; }
+      if (!(await inp.ask(cmd))) { 결과.push({ what: `\`${cmd}\``, pass: false, why: 글("deny"), kind: "machine" }); continue; }
       const x = await 명령돌리기(cmd, root);
       결과.push({ kind: "machine", what: `\`${cmd}\``, pass: x.code === 0, why: `exit ${x.code}${x.code === 0 ? "" : ` · ${x.out.trim().split("\n").slice(-3).join(" | ").slice(0, 300)}`}` });
     }
-    for (const f of 계획.files) { let ok = false; try { ok = existsSync(안(root, f)); } catch { /* 밖 */ } 결과.push({ what: f, pass: ok, why: ok ? "exists" : "missing", kind: "machine" }); }
+    for (const f of 계획.files) { let ok = false; try { ok = existsSync(안(root, f)); } catch { /* 밖 */ } 결과.push({ what: f, pass: ok, why: ok ? 글("exists") : 글("missing"), kind: "machine" }); }
+    const 그림: string[] = [];
+    for (let k = 0; k < 계획.pages.length && !inp.stopped(); k++) {
+      const pc = 계획.pages[k];
+      const pr = await 화면보기(root, pc, join(root, ".rookery", "shots"), `${row.id}-${k}`);
+      if (pr.unmeasured) { emit("note", { text: `page ${pc.path}: ${pr.unmeasured}` }); continue; }
+      if (pr.shot) 그림.push(pr.shot);
+      if (pr.shotFile) emit("shot", { page: pc.path, file: `.rookery/shots/${pr.shotFile}`, round: 판 });
+      결과.push({ kind: "page", what: `${pc.path} — ${글("opens")}`, pass: pr.loaded && pr.errors.length === 0, why: pr.errors.length ? pr.errors.slice(0, 3).join(" | ") : pr.loaded ? 글("zero") : 글("noload") });
+      if (pc.script?.trim()) 결과.push({ kind: "page", what: `${pc.path} — ${글("inter")}`, pass: !!pr.script?.pass, why: pr.script?.why === "returned true" ? 글("tru") : pr.script?.why ?? 글("notrun") });
+      if (pc.afterReload?.trim()) 결과.push({ kind: "page", what: `${pc.path} — ${글("reload")}`, pass: !!pr.reload?.pass, why: pr.reload?.why === "returned true" ? 글("tru") : pr.reload?.why ?? 글("notrun") });
+    }
     if (계획.criteria.length) {
       const 볼것 = [...new Set([...쓴파일, ...계획.files.map((f) => f)])].filter((f) => { try { return existsSync(안(root, f)) && statSync(안(root, f)).isFile(); } catch { return false; } });
       let 글 = "", 남 = 60_000;
@@ -233,6 +268,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
       try {
         const j = await brain.generateStructuredOutput({ systemInstructions: JUDGE_SYS,
           input: `## Task\n${inp.task}\n\n## Criteria\n${계획.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\n## Agent summary\n${요약 || "(none)"}\n\n## Files\n${글 || "(no files were written)"}`,
+          ...(그림.length ? { images: 그림.slice(0, 2) } : {}),
           schema: judgeSchema as never, schemaName: "agent_judge", maxTokens: 16000, tier: "judgment" } as never) as { output: z.infer<typeof judgeSchema>; model: string; inputTokens: number; outputTokens: number };
         총 += meter(j);
         for (let i = 0; i < 계획.criteria.length; i++) { const r = j.output.results[i]; 결과.push({ what: 계획.criteria[i], pass: !!r?.pass, why: r?.why ?? "no answer", kind: "ai" }); }
@@ -243,7 +279,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
     const 장 = db.ledger(); const i = 장.findIndex((e) => e.id === row.id);
     const 떨어진것 = 결과.filter((x) => !x.pass).map((x) => `${x.what.slice(0, 80)} (${x.why.slice(0, 80)})`).join("; ").slice(0, 500);
     if (i >= 0) { 장[i] = { ...장[i], passed, score: { met, total: 결과.length }, usd: 일값, ...(떨어진것 ? { failedChecks: 떨어진것 } : {}), sec: Math.round((Date.now() - t0) / 1000),
-      machine: 계획.commands.length ? (결과.slice(0, 계획.commands.length).every((x) => x.pass) ? "pass" : "fail") : undefined }; db.saveLedger(장); }
+      machine: 결과.some((x) => x.kind !== "ai") ? (결과.filter((x) => x.kind !== "ai").every((x) => x.pass) ? "pass" : "fail") : undefined }; db.saveLedger(장); }
     emit("checked", { round: 판, passed, met, total: 결과.length, results: 결과, usd: 총 });
     마지막 = { results: 결과, met, total: 결과.length, seat: d.seat, predicted: d.predictedPass, round: 판 };
     if (passed) return 끝내기(true);
@@ -252,7 +288,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
     // ⑤ 배우기 — **판이 남지 않아도** 교훈은 남긴다(다음 같은 종류 일의 판단자가 읽는다)
     emit("stage", { stage: "learn", round: 판 });
     const 떨 = db.ledger().find((e) => e.id === row.id)!;
-    const L = await learnFor(brain, { seats, ledger: db.ledger(), failed: 떨 }, meter);
+    const L = await learnFor(brain, { seats, ledger: db.ledger(), failed: 떨, lang: inp.lang }, meter);
     if (L) { 총 += L.usd; const 장2 = db.ledger(); const k = 장2.findIndex((e) => e.id === row.id); if (k >= 0) { 장2[k].lesson = L.lesson; db.saveLedger(장2); } }
     emit("learn", { change: L?.change ?? "seat", what: L?.what ?? "", lesson: L?.lesson ?? "", why: L?.why ?? "" });
     앞실패 = 결과.filter((x) => !x.pass).map((x) => `- ${x.what}: ${x.why}`).join("\n");

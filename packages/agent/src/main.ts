@@ -85,15 +85,17 @@ function 확인서(r: Run): string | null {
   const 잠금 = [...r.events].reverse().find((e) => e.type === "locked" || e.type === "plan")?.data as Record<string, any> | undefined;
   if (!d) return null;
   const 파일 = [...new Set(r.events.filter((e) => e.type === "tool" && (e.data as any).name === "write").map((e) => (e.data as any).path as string))];
-  const 줄 = (d.results ?? []).map((x: any) => `<tr><td class="${x.pass ? "p" : "f"}">${x.pass ? "✓" : "✗"}</td><td>${이스(x.what)}<div class="w">${이스(x.why)}</div></td><td class="k">${x.kind === "ai" ? "AI review" : "machine"}</td></tr>`).join("");
+  const 줄 = (d.results ?? []).map((x: any) => `<tr><td class="${x.pass ? "p" : "f"}">${x.pass ? "✓" : "✗"}</td><td>${이스(x.what)}<div class="w">${이스(x.why)}</div></td><td class="k">${x.kind === "ai" ? "AI review" : x.kind === "page" ? "browser" : "machine"}</td></tr>`).join("");
+  const 마지막판 = d.round ?? 1;
+  const 사진 = r.events.filter((e) => e.type === "shot" && (e.data as any).round === 마지막판).map((e) => `<figure style="margin:14px 0"><img src="${이스(String((e.data as any).file).replace(".rookery/", ""))}" style="width:100%;border:1px solid #2a2a35;border-radius:8px"><figcaption class="s">${이스((e.data as any).page)}</figcaption></figure>`).join("");
   const html = `<!doctype html><meta charset="utf-8"><title>Rookery receipt</title><style>body{font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;background:#111115;color:#ecebf2;max-width:720px;margin:40px auto;padding:0 20px}
 h1{font-size:40px;margin:4px 0;color:${d.passed ? "#5fc27a" : "#ef6f6c"}}.s{color:#8e8c9c;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:14px}td{border-bottom:1px solid #2a2a35;padding:8px 6px;vertical-align:top}
 .p{color:#5fc27a}.f{color:#ef6f6c}.w{color:#8e8c9c;font-size:12.5px}.k{color:#8e8c9c;font-size:12px;white-space:nowrap}.g{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin-top:12px;font-size:14px}</style>
 <div class="s">Rookery receipt · ${이스(new Date(r.at).toLocaleString())}</div><h1>${d.met ?? 0} / ${d.total ?? 0} ${d.passed ? "passed" : "not passed"}</h1>
-<div>${이스(r.task)}</div><div class="g"><span class="s">Checks</span><span>locked before any work (${(잠금?.commands?.length ?? 0) + (잠금?.files?.length ?? 0)} machine · ${잠금?.criteria?.length ?? 0} AI review)</span>
+<div>${이스(r.task)}</div><div class="g"><span class="s">Checks</span><span>locked before any work (${(잠금?.commands?.length ?? 0) + (잠금?.files?.length ?? 0) + (잠금?.pages?.length ?? 0)} machine · ${잠금?.criteria?.length ?? 0} AI review)</span>
 <span class="s">Rookery predicted</span><span>${Math.round((d.predicted ?? 0) * 100)}%</span><span class="s">AI</span><span>${이스(d.seat)} · round ${d.round ?? 1}</span>
 <span class="s">Cost</span><span>$${Number(d.usd ?? 0).toFixed(4)}</span><span class="s">Time</span><span>${d.sec ?? "?"}s</span><span class="s">Files</span><span>${파일.map(이스).join(", ") || "—"}</span></div>
-<table>${줄}</table><p class="s">Made with Rookery — AI makes. Machines check. Rookery decides.</p>`;
+<table>${줄}</table>${사진}<p class="s">Made with Rookery — AI makes. Machines check. Rookery decides.</p>`;
   const 곳 = join(r.folder, ".rookery"); mkdirSync(곳, { recursive: true });
   const f = join(곳, `receipt-${r.id}.html`); writeFileSync(f, html);
   return f;
@@ -144,7 +146,8 @@ const server = http.createServer(async (req, res) => {
     runs.set(r.id, r);
     json(res, 200, { run: r.id });
     보내기(r, "task", { task, folder: r.folder });
-    runTask({ task, folder, home: HOME, key: c.key, brain: c.brain,
+    const 말 = String(b.lang ?? c.lang ?? "");
+    runTask({ task, folder, home: HOME, key: c.key, brain: c.brain, lang: 말 === "ko" ? "Korean" : 말 === "en" ? "English" : undefined,
       emit: (type, data) => 보내기(r, type, data),
       stopped: () => r.stopped,
       confirmPlan: (plan) => new Promise((ok) => { r.planWait = ok; }),
@@ -200,6 +203,13 @@ const server = http.createServer(async (req, res) => {
     const f = r ? 안(r.folder, url.searchParams.get("path") ?? "") : null;
     if (!f || !existsSync(f)) { json(res, 404, { error: "file" }); return; }
     json(res, 200, { path: relative(r.folder, f), text: readFileSync(f, "utf8").slice(0, 200_000) }); return;
+  }
+  if (url.pathname === "/api/shot") { // 화면 사진 — 그 일의 폴더 .rookery/shots 안에서만
+    const id = url.searchParams.get("run") ?? ""; const r = runs.get(id) ?? (() => { try { return JSON.parse(readFileSync(join(RUNS, `${id.replace(/[^a-f0-9]/g, "")}.json`), "utf8")); } catch { return null; } })();
+    const p = url.searchParams.get("file") ?? "";
+    const f = r && p.startsWith(".rookery/shots/") && p.endsWith(".png") ? 안(r.folder, p) : null;
+    if (!f || !existsSync(f)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { "content-type": "image/png", "cache-control": "no-store" }); res.end(readFileSync(f)); return;
   }
   if (url.pathname === "/api/open" && req.method === "POST") {
     const b = await body(req); const id = String(b.run ?? ""); const r = runs.get(id) ?? (() => { try { return JSON.parse(readFileSync(join(RUNS, `${id.replace(/[^a-f0-9]/g, "")}.json`), "utf8")); } catch { return null; } })();

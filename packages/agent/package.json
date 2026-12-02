@@ -15,7 +15,8 @@
   },
   "dependencies": {
     "openai": "^7.7.0",
-    "zod": "^4.4.3"
+    "zod": "^4.4.3",
+    "puppeteer-core": "^24.10.0"
   },
   "license": "UNLICENSED",
   "private": true

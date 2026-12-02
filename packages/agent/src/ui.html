@@ -27,7 +27,9 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0e0e12;border:1px sol
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .h{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--dim);font-weight:400}
-.tag.ai{border-color:#4a3f7a;color:#b9aef5}.tag.m{border-color:#2f4a36;color:#8fd6a0}.tag.danger{border-color:#6b2b2b;color:#ff9b98}.tag.risky{border-color:#5a4a20;color:var(--warn)}
+.tag.ai{border-color:#4a3f7a;color:#b9aef5}.tag.pg{border-color:#24506b;color:#8fc8ef}
+.shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.shots img{width:220px;border:1px solid var(--line);border-radius:8px;cursor:zoom-in}
+.shots.big img{width:100%}.tag.m{border-color:#2f4a36;color:#8fd6a0}.tag.danger{border-color:#6b2b2b;color:#ff9b98}.tag.risky{border-color:#5a4a20;color:var(--warn)}
 .me{align-self:flex-end;background:var(--acc2);border-radius:12px 12px 2px 12px;padding:10px 14px;max-width:78%}
 .me .small{margin-top:4px}
 .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -88,7 +90,7 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  noFolder:"폴더를 찾을 수 없어요.",needBoth:"폴더와 할 일을 둘 다 적어 주세요.",
  promiseH:"약속 — 이렇게 확인할게요",lockTag:"일 시작 전에 잠금",promiseS:"고칠 게 있으면 지금 고치세요. 일이 끝나면 이 기준으로만 판정합니다.",lockedTag:"잠금",
  cmds:"돌려 볼 명령 (0 으로 끝나야 통과)",files:"있어야 할 파일",crit:"읽어서 볼 기준",add:"+ 추가",start:"이대로 시작",cancel:"그만",brief:"일하는 AI 에게 줄 설명",
- tagM:"기계",tagAI:"AI 판정",
+ tagM:"기계",tagAI:"AI 판정",tagP:"화면",pages:"화면으로 볼 것 (브라우저로 열어 눌러 본다)",script:"시험 스크립트",afterReload:"새로고침 뒤",shots:"화면",noBrowser:"Edge/Chrome 을 못 찾아 화면 확인은 뺐어요.",
  decideH:"로키의 결정",round:(a,b)=>`${a}/${b}판`,effort:{light:"가볍게",normal:"보통",thorough:"꼼꼼히"},pred:"통과 예측",via:{judge:"판단자",ledger:"장부가 답함",learn:"배워서 다시",escalate:"한 칸 위로",guard:"기본값",explore:"떠보기"},
  workH:"일하는 중",workDone:"일함",askH:"허락이 필요해요",lv:{danger:"지우기·밖으로 보내기",risky:"설치·인터넷·이동",safe:"일반"},allow:"허락",deny:"거절",allowAll:"이번 일 동안 전부",
  autoRan:"묻지 않고 돌림",checkH:"확인",learnH:"배우기",chg:{seat:"AI 를 바꿔 다시",design:"같은 AI, 한 가지만 바꿔 다시",stop:"그만 — 이 방식으로는 안 됩니다"},
@@ -110,7 +112,7 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  noFolder:"Folder not found.",needBoth:"Fill in both the folder and the task.",
  promiseH:"Promise — this is how it will be checked",lockTag:"locked before work",promiseS:"Change anything now. When the work is done, it is judged only by these checks.",lockedTag:"locked",
  cmds:"Commands to run (must exit 0)",files:"Files that must exist",crit:"Criteria to read",add:"+ add",start:"Start with these",cancel:"Cancel",brief:"Brief for the AI",
- tagM:"machine",tagAI:"AI review",
+ tagM:"machine",tagAI:"AI review",tagP:"browser",pages:"Pages to open (in a real browser, with clicks)",script:"test script",afterReload:"after reload",shots:"Screens",noBrowser:"No Edge/Chrome found — page checks were dropped.",
  decideH:"Rookery's decision",round:(a,b)=>`round ${a}/${b}`,effort:{light:"light",normal:"normal",thorough:"thorough"},pred:"predicted pass",via:{judge:"judge",ledger:"ledger answered",learn:"learned retry",escalate:"one step up",guard:"fallback",explore:"exploring"},
  workH:"Working",workDone:"Worked",askH:"Needs your OK",lv:{danger:"delete / send out",risky:"install / network / move",safe:"normal"},allow:"Allow",deny:"Deny",allowAll:"Allow all for this task",
  autoRan:"ran without asking",checkH:"Check",learnH:"Learning",chg:{seat:"Try a different AI",design:"Same AI, change one thing",stop:"Stop — this approach will not work"},
@@ -132,11 +134,16 @@ const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"x-rookery-token":T,"co
 /* ── 사건 → 한 일의 모양 ── */
 function fresh(){return {task:"",folder:"",plan:null,locked:null,confirming:false,rounds:[],asks:[],done:null,error:null,ended:false,files:{},usd:0,startAt:Date.now(),stage:null}}
 function cur(){return R.rounds[R.rounds.length-1]}
+function tagOf(k){return k==="ai"?`<span class="tag ai">${t("tagAI")}</span>`:k==="page"?`<span class="tag pg">${t("tagP")}</span>`:`<span class="tag m">${t("tagM")}</span>`}
+const shotUrl=file=>`/api/shot?run=${view}&file=${encodeURIComponent(file)}&t=${T}`;
+function shotsOf(rd,big){const sh=(rd&&rd.shots)||[];return sh.length?`<div class="shots ${big?"big":""}">${sh.map(x=>`<a href="${shotUrl(x.file)}" target="_blank"><img src="${shotUrl(x.file)}" title="${esc(x.page)}"></a>`).join("")}</div>`:""}
 function reduce(ev){
   const d=ev.data||{};
   switch(ev.type){
     case "task":R.task=d.task;R.folder=d.folder;break;
-    case "plan":R.plan=d;if(!R.locked)draft=JSON.parse(JSON.stringify({commands:d.commands,files:d.files,criteria:d.criteria}));break;
+    case "plan":R.plan=d;if(!R.locked)draft=JSON.parse(JSON.stringify({commands:d.commands,files:d.files,criteria:d.criteria,pages:d.pages||[]}));break;
+    case "note":R.notes=(R.notes||[]).concat(d.text);break;
+    case "shot":{const rd=R.rounds.find(x=>x.n===d.round)||cur();if(rd)(rd.shots=rd.shots||[]).push(d);break}
     case "stage":R.stage=d.stage;if(d.stage==="confirm")R.confirming=true;break;
     case "locked":R.locked=d;R.confirming=false;break;
     case "decide":R.rounds.push({n:d.round,of:d.of,dec:d,tools:[],says:[],summary:"",check:null,learn:null});if(!R.locked&&R.plan)R.locked=R.plan;R.confirming=false;break;
@@ -189,9 +196,18 @@ function promise(){
   };
   return `<div class="card"><div class="h">① ${t("promiseH")} <span class="tag">${live?t("lockTag"):"🔒 "+t("lockedTag")}</span></div>
    ${live?`<div class="small dim">${t("promiseS")}</div>`:""}
-   ${list("commands",t("cmds"),"m",true)}${list("files",t("files"),"m",false)}${list("criteria",t("crit"),"ai",false)}
+   ${list("commands",t("cmds"),"m",true)}${list("files",t("files"),"m",false)}${pagesList(live)}${list("criteria",t("crit"),"ai",false)}
+   ${(R.notes||[]).includes("no-browser")?`<div class="small w" style="margin-top:6px">${t("noBrowser")}</div>`:""}
    <details style="margin-top:8px"><summary class="small dim" style="cursor:pointer">${t("brief")}</summary><pre>${esc(p.brief)}</pre></details>
    ${live?`<div class="btns"><button class="b" id="startPlan">${t("start")}</button><button class="b g" id="cancelPlan">${t("cancel")}</button></div>`:""}</div>`;
+}
+function pagesList(live){
+  const arr=live?(draft.pages||[]):(((R.locked||R.plan).pages)||[]);
+  if(!arr.length)return "";
+  return `<div class="sec">${t("pages")}</div>`+arr.map((p,i)=>`<div class="chk"><span class="mk dim">▢</span><span style="flex:1"><b>${esc(p.path)}</b> ${tagOf("page")}
+    ${p.script?`<details><summary class="small dim" style="cursor:pointer">${t("script")}</summary><pre>${esc(p.script)}</pre></details>`:""}
+    ${p.afterReload?`<details><summary class="small dim" style="cursor:pointer">${t("afterReload")}</summary><pre>${esc(p.afterReload)}</pre></details>`:""}</span>
+    ${live?`<button class="addrow" style="border:0;font-size:16px" data-delp="${i}">×</button>`:""}</div>`).join("");
 }
 function roundCards(rd){
   const d=rd.dec;let h=`<div class="card"><div class="h">② ${t("decideH")} <span class="tag">${t("round")(rd.n,rd.of)}</span><span class="tag">${esc(t("via")[d.via]||d.via)}</span></div>
@@ -202,7 +218,7 @@ function roundCards(rd){
   h+=`<div class="card"><div class="h">③ ${working?`<span class="spin"></span> ${t("workH")}`:t("workDone")}</div><div class="tool">${tools||"…"}</div>${rd.says.slice(-2).map(s=>`<div class="small dim" style="margin-top:6px">${esc(s)}</div>`).join("")}${rd.summary?`<pre>${esc(rd.summary)}</pre>`:""}</div>`;
   for(const a of R.asks.filter(a=>a.round===rd.n)) h+=`<div class="card ask ${a.level==="danger"?"danger":""}"><div class="h">${t("askH")} <span class="tag ${a.level}">${esc(t("lv")[a.level]||a.level)}</span></div><pre style="margin-top:0">${esc(a.command)}</pre>
     ${a.state==="wait"&&!R.ended?`<div class="btns"><button class="b" data-ap="${a.id}:1">${t("allow")}</button><button class="b g" data-ap="${a.id}:0">${t("deny")}</button>${a.level!=="danger"?`<button class="b g" data-ap="${a.id}:all">${t("allowAll")}</button>`:""}</div>`:`<div class="small ${a.state==="ok"?"p":"f"}">${a.state==="ok"?"✓ "+t("allow"):"✗ "+t("deny")}</div>`}</div>`;
-  if(rd.check){const c=rd.check;h+=`<div class="card ${c.passed?"okc":"noc"}"><div class="h">④ ${t("checkH")} <span class="${c.passed?"p":"f"}">${c.met}/${c.total}</span></div>${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} <span class="tag ${r.kind==="ai"?"ai":"m"}">${r.kind==="ai"?t("tagAI"):t("tagM")}</span><div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div>`}
+  if(rd.check){const c=rd.check;h+=`<div class="card ${c.passed?"okc":"noc"}"><div class="h">④ ${t("checkH")} <span class="${c.passed?"p":"f"}">${c.met}/${c.total}</span></div>${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}${shotsOf(rd)}</div>`}
   if(rd.learn){const l=rd.learn;h+=`<div class="card"><div class="h">⑤ ${t("learnH")} — ${esc(t("chg")[l.change]||l.change)}</div>${l.lesson?`<div>${esc(l.lesson)}</div>`:""}${l.what?`<div class="small dim">${esc(l.what)}</div>`:""}</div>`}
   return h;
 }
@@ -224,7 +240,7 @@ function right(){
   if(tab==="prog"){
     const st=t("st"),rows=[];
     const mk=(state)=>state==="ok"?`<span class="mk p">✓</span>`:state==="no"?`<span class="mk f">✗</span>`:state==="now"?`<span class="mk"><span class="spin"></span></span>`:`<span class="mk dim">·</span>`;
-    rows.push([R.locked?"ok":R.plan?(R.confirming?"now":"ok"):R.ended?"no":"now",st.plan,R.plan?`${(R.locked||R.plan).commands.length+(R.locked||R.plan).files.length} ${t("tagM")} · ${(R.locked||R.plan).criteria.length} ${t("tagAI")}`:""]);
+    rows.push([R.locked?"ok":R.plan?(R.confirming?"now":"ok"):R.ended?"no":"now",st.plan,R.plan?`${(R.locked||R.plan).commands.length+(R.locked||R.plan).files.length+((R.locked||R.plan).pages||[]).length} ${t("tagM")} · ${(R.locked||R.plan).criteria.length} ${t("tagAI")}`:""]);
     for(const rd of R.rounds){
       rows.push(["ok",`${st.decide} · ${t("round")(rd.n,rd.of)}`,`${rd.dec.seat} · ${Math.round(rd.dec.predicted*100)}%`]);
       rows.push([rd.check?"ok":R.ended?"no":"now",st.work,`${rd.tools.filter(x=>x.name==="write").length} ✎`]);
@@ -247,6 +263,7 @@ function right(){
    ${d.seat?`<div class="kv"><span>${t("aiR")}</span><span>${esc(d.seat)} · ${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span></div>`:""}
    <div class="kv"><span>${t("cost")}</span><span>${t("won")(d.usd||0)}</span></div><div class="kv"><span>${t("time")}</span><span>${t("secs")(d.sec||0)}</span></div>
    <div style="margin-top:10px">${(d.results||[]).map(r=>`<div class="step"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span class="t">${esc(r.what)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div>
+   ${shotsOf(R.rounds.find(x=>x.n===d.round)||R.rounds[R.rounds.length-1],true)}
    <div class="btns"><button class="b" id="openR">${t("saveR")}</button><button class="b g" id="openF">${t("openF")}</button></div></div>
    <div class="small dim" style="margin-top:12px">${t("lockedNote")}</div>`;
 }
@@ -258,9 +275,10 @@ function wireCenter(){
   const pk=$("#pick");if(pk)pk.onclick=async()=>{const r=await api("/api/pick-folder");if(r.folder)$("#folder").value=r.folder};
   document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>$("#folder").value=x.title);
   const go=$("#go");if(go)go.onclick=async()=>{const task=$("#task").value.trim(),folder=$("#folder").value.trim();if(!task||!folder){$("#cerr").textContent=t("needBoth");return}
-    const r=await api("/api/run",{task,folder});if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
+    const r=await api("/api/run",{task,folder,lang});if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
   document.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{draft[x.dataset.k][+x.dataset.i]=x.value});
   document.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const[k,i]=x.dataset.del.split(":");draft[k].splice(+i,1);paint()});
+  document.querySelectorAll("[data-delp]").forEach(x=>x.onclick=()=>{draft.pages.splice(+x.dataset.delp,1);paint()});
   document.querySelectorAll("[data-add]").forEach(x=>x.onclick=()=>{draft[x.dataset.add].push("");paint();const ins=document.querySelectorAll(`[data-k="${x.dataset.add}"]`);ins[ins.length-1]?.focus()});
   const sp=$("#startPlan");if(sp)sp.onclick=()=>{sp.disabled=true;api("/api/plan",{run:view,ok:true,plan:draft})};
   const cp=$("#cancelPlan");if(cp)cp.onclick=()=>api("/api/plan",{run:view,ok:false});
