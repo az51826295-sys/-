@@ -22,6 +22,9 @@ const 끝층 = Number(process.argv[2] ?? 100);
 /** `--끝만` — 맨 윗 티어 한 칸만 돌린다. 대조군 열한 개를 100층까지 돌리면 한 시간이 넘는데,
     "끝이 닫히는가" 하나만 묻고 싶을 때가 있다(10-11: T10 줄이 턴 바닥으로 못 재졌다). */
 const 끝만 = process.argv.includes("--끝만");
+/** `--강화=N` (12-02) — 낀 장비를 전부 +N 으로 벼린 채 잰다. 강화가 생겨서 **T1+10 으로 20층을 넘어 버리면 T2 가 장식**이 된다 —
+    그 구멍은 강화 0 으로 재는 판에선 절대 안 보인다. */
+const 강화 = Number((process.argv.find((a) => a.startsWith("--강화=")) ?? "--강화=0").split("=")[1]);
 
 type 한판 = { 층: number; 깸: number; 전멸: number; 턴: number; 체력: number; 레벨: number; 공격: number; 금화: number };
 
@@ -38,7 +41,7 @@ try {
   await page.goto(주소, { waitUntil: "networkidle2", timeout: 60_000 });
   await new Promise((r) => setTimeout(r, 1800));
 
-  const 본 = await page.evaluate(([끝층, 끝만]: [number, boolean]) => {
+  const 본 = await page.evaluate(([끝층, 끝만, 강화]: [number, boolean, number]) => {
     const w = window as any;
     for (let i = 1; i < 9999; i++) clearInterval(i);
     try { localStorage.clear(); } catch { /* 없어도 된다 */ }
@@ -109,6 +112,7 @@ try {
             if (w.만들기(고를)) { const t = w.S.가방.장비[w.S.가방.장비.length - 1]; w.장착(t.id, c.id); }
           }
         }
+        for (const x of w.S.가방.장비) if (x.누구 != null) x.강화 = 강화;
       };
 
       let 최저 = 100;
@@ -155,7 +159,9 @@ try {
     if (끝만) return { 장비: 오르기(true) } as any;
     return { 맨몸: 오르기(false), T1: 오르기(true, 5), T2: 오르기(true, 10), T3: 오르기(true, 20), T4: 오르기(true, 30), T5: 오르기(true, 40), T6: 오르기(true, 50), T7: 오르기(true, 60), T8: 오르기(true, 70), T9: 오르기(true, 80), 장비: 오르기(true) };
     void 0;
-  }, [끝층, 끝만] as any);
+  }, [끝층, 끝만, 강화] as any);
+  if (강화) console.log(`
+** 낀 장비 전부 +${강화} 로 잼 **`);
 
   for (const 이름 of (끝만 ? ["장비"] : ["맨몸", "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "장비"]) as any[]) {
     const r = (본 as any)[이름];
