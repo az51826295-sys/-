@@ -80,3 +80,4 @@ GOCSPX-*
 engine/work/datasets/
 engine/work/clip-env/
 engine/data/lcb/
+packages/agent/dist

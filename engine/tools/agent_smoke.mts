@@ -11,7 +11,7 @@ import { join } from "node:path";
 for (const l of readFileSync(".env.local", "utf8").split(/\r?\n/)) { const i = l.indexOf("="); if (i > 0 && /^[A-Z_]+$/.test(l.slice(0, i))) process.env[l.slice(0, i)] ??= l.slice(i + 1).replace(/^"|"$/g, ""); }
 const 일 = process.argv[2] ?? "Create greet.js exporting a function greet(name) that returns 'Hello, <name>!' and a test file test.js that uses node:assert to check greet('Rookery') and exits non-zero on failure.";
 const home = mkdtempSync(join(tmpdir(), "rk-home-")), 폴더 = mkdtempSync(join(tmpdir(), "rk-work-"));
-const app = spawn(process.execPath, ["packages/agent/dist/agent.mjs", "--no-open"], { env: { ...process.env, ROOKERY_AGENT_HOME: home, OPENAI_API_KEY: "" } });
+const app = spawn(process.execPath, [process.env.AGENT_BIN ?? "packages/agent/dist/agent.mjs", "--no-open"], { env: { ...process.env, ROOKERY_AGENT_HOME: home, OPENAI_API_KEY: "" } });
 const 주소 = await new Promise<string>((res, rej) => { app.stdout.on("data", (b) => { const m = /http:\/\/127\.0\.0\.1:\d+\/\?t=\w+/.exec(String(b)); if (m) res(m[0]); }); setTimeout(() => rej(new Error("no start")), 15000); });
 const u = new URL(주소), T = u.searchParams.get("t")!, base = `${u.protocol}//${u.host}`;
 const api = (p: string, b?: unknown) => fetch(base + p, { method: b ? "POST" : "GET", headers: { "x-rookery-token": T, "content-type": "application/json" }, body: b ? JSON.stringify(b) : undefined }).then((r) => r.json());
