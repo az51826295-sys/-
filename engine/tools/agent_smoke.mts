@@ -21,7 +21,7 @@ try {
   const k = await api("/api/key", { key: process.env.OPENAI_API_KEY }); console.log("열쇠 저장:", k.ok ? "ok" : k.error);
   const r = await api("/api/run", { task: 일, folder: 폴더 }); console.log("run", r.run ?? r.error);
   const res = await fetch(`${base}/api/events?run=${r.run}&t=${T}`);
-  const rd = res.body!.getReader(); let buf = "";
+  const rd = res.body!.getReader(); let buf = ""; let 마지막계획: unknown = null;
   for (;;) {
     const { value, done } = await rd.read(); if (done) break;
     buf += new TextDecoder().decode(value);
@@ -30,7 +30,8 @@ try {
       if (!줄.startsWith("data: ")) continue;
       const ev = JSON.parse(줄.slice(6)), d = ev.data;
       if (ev.type === "approve") { const ok = !process.env.SMOKE_DENY && /^node\s/.test(d.command); console.log(`  허락? ${d.command} → ${ok ? "예" : "아니오"}`); await api("/api/approve", { run: r.run, id: d.id, ok }); }
-      else if (ev.type === "plan") console.log(`계획: kind=${d.kind} · 명령 ${JSON.stringify(d.commands)} · 파일 ${JSON.stringify(d.files)} · 기준 ${d.criteria.length}`);
+      else if (ev.type === "stage" && d.stage === "confirm") await api("/api/plan", { run: r.run, ok: true, plan: 마지막계획 });
+      else if (ev.type === "plan" && (마지막계획 = d)) console.log(`계획: kind=${d.kind} · 명령 ${JSON.stringify(d.commands)} · 파일 ${JSON.stringify(d.files)} · 기준 ${d.criteria.length}`);
       else if (ev.type === "decide") console.log(`결정: ${d.seat}/${d.effort} 예측 ${Math.round(d.predicted * 100)}% (${d.via})`);
       else if (ev.type === "tool") console.log(`  ${d.name} ${d.path ?? d.command ?? ""}`);
       else if (ev.type === "checked") console.log(`확인 ${d.met}/${d.total}:`, d.results.map((x: { pass: boolean; what: string }) => `${x.pass ? "✓" : "✗"} ${x.what.slice(0, 50)}`).join(" | "));

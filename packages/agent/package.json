@@ -1,6 +1,6 @@
 {
   "name": "rookery-agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A desktop AI agent that picks the right AI for each task, locks how the result will be checked before any work, runs real checks, and learns from failures. Your OpenAI key, your folder, your ledger.",
   "type": "module",
   "bin": {

@@ -2,142 +2,284 @@
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rookery</title>
 <style>
-:root{--bg:#121216;--card:#1b1b22;--line:#2c2c37;--ink:#ecebf2;--dim:#9a98a8;--acc:#7c6cf0;--ok:#5fc27a;--bad:#ef6f6c;--warn:#e9b75a}
+:root{--bg:#111115;--pane:#17171d;--card:#1d1d25;--line:#2a2a35;--ink:#ecebf2;--dim:#8e8c9c;--acc:#7c6cf0;--acc2:#2c2840;--ok:#5fc27a;--bad:#ef6f6c;--warn:#e9b75a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Malgun Gothic",system-ui,sans-serif}
-header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line)}
-header b{font-size:18px;letter-spacing:.3px}
-header .tag{color:var(--dim);font-size:13px}
-header .sp{flex:1}
-header button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;padding:5px 10px;cursor:pointer}
-main{max-width:920px;margin:0 auto;padding:20px 22px 60px;display:grid;gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.card h2{margin:0 0 10px;font-size:15px;color:var(--dim);font-weight:600}
-input,textarea{width:100%;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
-textarea{min-height:96px;resize:vertical}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI","Malgun Gothic",system-ui,sans-serif;display:grid;grid-template-columns:240px minmax(0,1fr) 380px;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre{font-family:Consolas,"D2Coding",monospace}
+code{background:#0e0e12;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12.5px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0e0e12;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;max-height:260px;overflow:auto;margin:8px 0 0}
+.p{color:var(--ok)}.f{color:var(--bad)}.w{color:var(--warn)}.dim{color:var(--dim)}.small{font-size:12.5px}
+/* 왼쪽 */
+.l{background:var(--pane);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.logo{font-weight:800;font-size:17px;padding:16px 14px 10px;display:flex;align-items:baseline;gap:6px}.logo span{font-size:11px;color:var(--dim);font-weight:400}
+.new{margin:0 12px 12px;background:var(--acc);border:0;border-radius:8px;padding:9px;font-weight:700;color:#fff}
+.list{flex:1;overflow:auto;padding:0 8px}
+.item{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--dim);font-size:13px;cursor:pointer}
+.item:hover{background:#1f1f28}.item.on{background:#25252f;color:var(--ink)}
+.item .tx{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item b{font-weight:700;font-size:12px}
+.foot{border-top:1px solid var(--line);padding:10px 12px;font-size:12px;color:var(--dim);display:grid;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{flex:1;background:none;border:0;padding:5px 0;color:var(--dim);font-size:11.5px}.seg .on{background:var(--acc2);color:var(--ink)}
+.foot a{color:var(--acc);cursor:pointer}
+/* 가운데 */
+.c{overflow:auto;padding:22px 28px 80px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.h{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--dim);font-weight:400}
+.tag.ai{border-color:#4a3f7a;color:#b9aef5}.tag.m{border-color:#2f4a36;color:#8fd6a0}.tag.danger{border-color:#6b2b2b;color:#ff9b98}.tag.risky{border-color:#5a4a20;color:var(--warn)}
+.me{align-self:flex-end;background:var(--acc2);border-radius:12px 12px 2px 12px;padding:10px 14px;max-width:78%}
+.me .small{margin-top:4px}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.b{background:var(--acc);border:0;border-radius:8px;padding:8px 14px;font-weight:700;color:#fff}.b.g{background:#2a2a35;color:var(--ink)}.b.r{background:#4a2427;color:#ffb3b0}.b:disabled{opacity:.4;cursor:default}
+.chk{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.chk .mk{width:18px;flex:none;text-align:center;margin-top:1px}
+.edit{display:flex;gap:6px;align-items:center;margin:5px 0}.edit input{flex:1;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px}
+.edit button{background:none;border:0;color:var(--dim);font-size:16px;padding:0 4px}
+.addrow{background:none;border:1px dashed var(--line);border-radius:7px;color:var(--dim);padding:4px 10px;font-size:12px;margin-top:2px}
+.sec{font-size:12px;color:var(--dim);margin-top:10px}
+.ask{border-color:#5a4a20;background:#211d13}.ask.danger{border-color:#6b2b2b;background:#241415}
+.tool{font:12.5px/1.6 Consolas,monospace;color:var(--dim)}.tool div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okc{border-color:#2f4a36}.noc{border-color:#5a2a2a}
+.compose input,.compose textarea{width:100%;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
+.compose textarea{min-height:120px;resize:vertical;margin-top:12px}
 .row{display:flex;gap:8px;align-items:center}
-.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
-.btn.ghost{background:#2a2a35;color:var(--ink)}
-.btn.bad{background:#4a2427;color:#ffb3b0}
-.btn:disabled{opacity:.45;cursor:default}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.small{font-size:12.5px;color:var(--dim)}
-.tl{display:grid;gap:10px}
-.ev{border-left:3px solid var(--line);padding:4px 0 4px 12px}
-.ev .h{font-weight:600}
-.ev.plan{border-color:#6aa9ff}.ev.decide{border-color:var(--acc)}.ev.work{border-color:#5a5a6a}.ev.check{border-color:var(--warn)}
-.ev.learn{border-color:#c69bff}.ev.ok{border-color:var(--ok)}.ev.no{border-color:var(--bad)}.ev.ask{border-color:var(--warn);background:#221d14;border-radius:0 8px 8px 0;padding:10px 12px}
-.tool{font:12.5px/1.5 Consolas,monospace;color:var(--dim)}
-pre{white-space:pre-wrap;word-break:break-word;background:#0e0e12;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12.5px/1.5 Consolas,monospace;max-height:220px;overflow:auto;margin:6px 0 0}
-ul.ck{margin:6px 0 0;padding-left:18px}ul.ck li{margin:2px 0}
-.p{color:var(--ok)}.f{color:var(--bad)}
-.stat{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--dim)}.stat b{color:var(--ink);font-size:16px;display:block}
-table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;color:var(--dim)}td.t{color:var(--ink);max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hide{display:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{margin:30px 0 4px}.hero h1{font-size:26px;margin:0 0 4px}.hero div{color:var(--dim)}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.stopbar{position:sticky;top:-22px;z-index:2;display:flex;justify-content:flex-end;margin:-8px 0 -6px}
+/* 오른쪽 */
+.r{background:var(--pane);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);padding:12px 16px 0}.tabs button{background:none;border:0;padding:6px 0 8px;color:var(--dim);border-bottom:2px solid transparent}.tabs .on{color:var(--ink);border-color:var(--acc)}
+.rb{flex:1;overflow:auto;padding:14px 16px}
+.step{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}.step .mk{width:18px;text-align:center;flex:none}.step .t{flex:1}
+.big{font-size:36px;font-weight:800;line-height:1.1;margin:2px 0 8px}
+.kv{display:flex;justify-content:space-between;margin:4px 0;font-size:13px}.kv span:first-child{color:var(--dim)}
+.receipt{border-color:#2f4a36;background:#141c17}.receipt.no{border-color:#5a2a2a;background:#1c1414}
+.file{padding:7px 8px;border-radius:7px;cursor:pointer;font:12.5px Consolas,monospace;display:flex;justify-content:space-between}.file:hover{background:#1f1f28}.file.on{background:#25252f}
+.empty{color:var(--dim);font-size:13px;padding:20px 4px;text-align:center}
+.keycard input{width:100%;background:#111116;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit}
 </style></head><body>
-<header><b>Rookery</b><span class="tag" data-t="tag"></span><span class="sp"></span><span class="small" id="cost"></span><button id="lang">한국어 / EN</button></header>
-<main>
-  <section class="card hide" id="keyCard">
-    <h2 data-t="keyH"></h2>
-    <div class="row"><input id="key" type="password" placeholder="sk-..." autocomplete="off"><button class="btn" id="saveKey" data-t="save"></button></div>
-    <div class="small" style="margin-top:8px" data-t="keyNote"></div>
-    <div class="small f" id="keyErr"></div>
-  </section>
-
-  <section class="card" id="taskCard">
-    <h2 data-t="taskH"></h2>
-    <div class="row"><input id="folder" data-tp="folderPh"><button class="btn ghost" id="pick" data-t="pick"></button></div>
-    <div class="chips" id="recent"></div>
-    <textarea id="task" style="margin-top:12px" data-tp="taskPh"></textarea>
-    <div class="row" style="margin-top:10px;justify-content:space-between">
-      <span class="small" id="keyLine"></span>
-      <span class="row"><button class="btn bad hide" id="stop" data-t="stop"></button><button class="btn" id="go" data-t="go"></button></span>
-    </div>
-  </section>
-
-  <section class="card hide" id="runCard"><h2 data-t="runH"></h2><div class="tl" id="tl"></div></section>
-
-  <section class="card">
-    <h2 data-t="cardH"></h2>
-    <div class="stat" id="stat"></div>
-    <table style="margin-top:10px"><thead><tr><th data-t="cTask"></th><th>AI</th><th data-t="cPred"></th><th data-t="cRes"></th><th>$</th></tr></thead><tbody id="ledger"></tbody></table>
-  </section>
-</main>
+<aside class="l">
+  <div class="logo">Rookery <span>v__VERSION__</span></div>
+  <button class="new" id="new"></button>
+  <div class="list" id="list"></div>
+  <div class="foot">
+    <div><span data-t="mode"></span><div class="seg" id="mode"></div></div>
+    <div id="keyline"></div>
+    <div id="stats"></div>
+    <div><a id="lang">한국어 / English</a></div>
+  </div>
+</aside>
+<main class="c" id="center"></main>
+<aside class="r">
+  <div class="tabs" id="tabs"></div>
+  <div class="rb" id="right"></div>
+</aside>
 <script>
 const T="__TOKEN__";
 const L={
- ko:{tag:"AI가 만들고, 기계가 확인하고, 로키가 정한다",keyH:"OpenAI 열쇠",save:"저장",keyNote:"열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 OpenAI 로만 갑니다. AI 값은 내 OpenAI 계정에서 나갑니다.",
-  taskH:"일 맡기기",folderPh:"작업 폴더 (로키는 이 폴더 안에서만 읽고 씁니다)",pick:"폴더 고르기",taskPh:"무엇을 할까요? 예) 이 폴더에 할 일 목록 웹페이지를 만들어 줘. 항목 추가·삭제가 되고 새로고침해도 남아야 해.",
-  go:"맡기기",stop:"멈추기",runH:"진행",cardH:"로키 장부",cTask:"일",cPred:"예측",cRes:"결과",
-  plan:"계획 — 확인 방법을 먼저 잠갔습니다",kind:"종류",cmds:"돌려 볼 명령",files:"있어야 할 파일",crit:"읽어서 볼 기준",
-  decide:"로키의 결정",round:"판",effort:{light:"가볍게",normal:"보통",thorough:"꼼꼼히"},pred:"통과 예측",
-  work:"일하는 중",check:"확인",learn:"배우기",chg:{seat:"AI를 바꿔 다시",design:"같은 AI, 한 가지만 바꿔 다시",stop:"그만 — 이 방식은 안 됩니다"},
-  ask:"이 명령을 돌려도 될까요?",allow:"허락",deny:"거절",allowAll:"이번 일 동안 전부 허락",
-  pass:"통과",fail:"실패",doneOk:"끝 — 확인을 전부 넘었습니다",doneNo:"끝 — 확인을 넘지 못했습니다",err:"오류",
-  keyOn:k=>`열쇠 …${k} 사용 중 · `,change:"바꾸기",noKey:"먼저 OpenAI 열쇠를 넣어 주세요.",
-  stat:c=>[["끝난 일",c["판"]],["통과",c["통과"]],["일 값",`${(c["달러"]||0).toFixed(3)}`],["판단 값",`${(c["판단값"]||0).toFixed(3)}`],["예측 정확도",c.brier!=null?c.brier.toFixed(3):"-"]]},
- en:{tag:"AI makes. Machines check. Rookery decides.",keyH:"OpenAI key",save:"Save",keyNote:"Your key is stored only on this computer (~/.rookery/agent) and goes only to OpenAI. AI costs are billed to your OpenAI account.",
-  taskH:"Give a task",folderPh:"Work folder (Rookery only reads and writes inside it)",pick:"Choose folder",taskPh:"What should be done? e.g. Make a to-do list web page in this folder. Add and delete items, and keep them after a reload.",
-  go:"Start",stop:"Stop",runH:"Progress",cardH:"Rookery ledger",cTask:"Task",cPred:"Predicted",cRes:"Result",
-  plan:"Plan — checks locked before any work",kind:"Kind",cmds:"Commands to run",files:"Files that must exist",crit:"Criteria to read",
-  decide:"Rookery's decision",round:"Round",effort:{light:"light",normal:"normal",thorough:"thorough"},pred:"predicted pass",
-  work:"Working",check:"Check",learn:"Learning",chg:{seat:"Try a different AI",design:"Same AI, change one thing",stop:"Stop — this approach will not work"},
-  ask:"Allow this command?",allow:"Allow",deny:"Deny",allowAll:"Allow all for this task",
-  pass:"pass",fail:"fail",doneOk:"Done — every check passed",doneNo:"Done — the checks did not pass",err:"Error",
-  keyOn:k=>`Using key …${k} · `,change:"change",noKey:"Add your OpenAI key first.",
-  stat:c=>[["Finished",c["판"]],["Passed",c["통과"]],["Work cost",`${(c["달러"]||0).toFixed(3)}`],["Judging",`${(c["판단값"]||0).toFixed(3)}`],["Brier",c.brier!=null?c.brier.toFixed(3):"-"]]},
-};
-let lang=(navigator.language||"en").startsWith("ko")?"ko":"en", S={}, run=null, es=null;
+ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
+ modeNote:{every:"명령마다 묻습니다(같은 명령은 한 번만).",risky:"설치·인터넷·이동 같은 명령만 묻습니다. 시험 돌리기는 묻지 않아요.",auto:"묻지 않고 돌립니다. 지우기·밖으로 보내기는 그래도 묻습니다."},
+ keyOn:k=>`열쇠 …${k}`,change:"바꾸기",keyH:"OpenAI 열쇠를 넣어 주세요",keyNote:"열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 OpenAI 로만 갑니다. AI 값은 내 OpenAI 계정에서 나가요.",save:"저장",
+ badKey:"OpenAI 열쇠 모양이 아니에요 (sk-…).",key401:"OpenAI 가 이 열쇠를 거절했어요(401).",
+ heroH:"무엇을 맡길까요?",heroS:"로키가 확인 방법을 먼저 약속하고, 맞는 AI 에 시키고, 기계로 확인합니다.",
+ folderPh:"작업 폴더 — 로키는 이 폴더 안에서만 읽고 씁니다",pick:"폴더 고르기",taskPh:"예) 이 폴더에 할 일 목록 웹페이지를 만들어 줘. 항목 추가·삭제가 되고 새로고침해도 남아야 해.",go:"맡기기",
+ noFolder:"폴더를 찾을 수 없어요.",needBoth:"폴더와 할 일을 둘 다 적어 주세요.",
+ promiseH:"약속 — 이렇게 확인할게요",lockTag:"일 시작 전에 잠금",promiseS:"고칠 게 있으면 지금 고치세요. 일이 끝나면 이 기준으로만 판정합니다.",lockedTag:"잠금",
+ cmds:"돌려 볼 명령 (0 으로 끝나야 통과)",files:"있어야 할 파일",crit:"읽어서 볼 기준",add:"+ 추가",start:"이대로 시작",cancel:"그만",brief:"일하는 AI 에게 줄 설명",
+ tagM:"기계",tagAI:"AI 판정",
+ decideH:"로키의 결정",round:(a,b)=>`${a}/${b}판`,effort:{light:"가볍게",normal:"보통",thorough:"꼼꼼히"},pred:"통과 예측",via:{judge:"판단자",ledger:"장부가 답함",learn:"배워서 다시",escalate:"한 칸 위로",guard:"기본값",explore:"떠보기"},
+ workH:"일하는 중",workDone:"일함",askH:"허락이 필요해요",lv:{danger:"지우기·밖으로 보내기",risky:"설치·인터넷·이동",safe:"일반"},allow:"허락",deny:"거절",allowAll:"이번 일 동안 전부",
+ autoRan:"묻지 않고 돌림",checkH:"확인",learnH:"배우기",chg:{seat:"AI 를 바꿔 다시",design:"같은 AI, 한 가지만 바꿔 다시",stop:"그만 — 이 방식으로는 안 됩니다"},
+ doneOk:"끝 — 약속한 확인을 전부 넘었어요",doneNo:"끝 — 약속한 확인을 넘지 못했어요",stopped:{cancel:"약속 단계에서 그만뒀어요",user:"멈췄어요",learn:"로키가 그만하자고 했어요",top:"더 올릴 AI 가 없어요"},
+ err:"오류",stop:"멈추기",
+ tabs:{prog:"진행",files:"바뀐 파일",receipt:"확인서"},
+ st:{plan:"약속",decide:"로키의 결정",work:"일",check:"확인",learn:"배우기",done:"끝"},
+ noFiles:"아직 바뀐 파일이 없어요.",noReceipt:"일이 끝나면 확인서가 여기 나와요.",
+ rcpt:"확인서",passTxt:"통과",failTxt:"못 넘음",predR:"로키 예측",hit:"맞음",miss:"빗나감",aiR:"일한 AI",cost:"든 돈",time:"걸린 시간",
+ won:u=>`약 ${Math.max(1,Math.round(u*1400)).toLocaleString()}원`,secs:s=>s>=60?`${Math.floor(s/60)}분 ${s%60}초`:`${s}초`,
+ saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
+ stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0} · 예측 정확도 ${c.brier!=null?c.brier.toFixed(2):"-"}`,running:"진행 중"},
+en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
+ modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
+ keyOn:k=>`Key …${k}`,change:"change",keyH:"Add your OpenAI key",keyNote:"Your key is stored only on this computer (~/.rookery/agent) and goes only to OpenAI. AI costs are billed to your OpenAI account.",save:"Save",
+ badKey:"That does not look like an OpenAI key (sk-…).",key401:"OpenAI rejected this key (401).",
+ heroH:"What should be done?",heroS:"Rookery promises how the result will be checked first, picks the right AI, then checks with machines.",
+ folderPh:"Work folder — Rookery only reads and writes inside it",pick:"Choose folder",taskPh:"e.g. Make a to-do list web page in this folder. Add and delete items, and keep them after a reload.",go:"Start",
+ noFolder:"Folder not found.",needBoth:"Fill in both the folder and the task.",
+ promiseH:"Promise — this is how it will be checked",lockTag:"locked before work",promiseS:"Change anything now. When the work is done, it is judged only by these checks.",lockedTag:"locked",
+ cmds:"Commands to run (must exit 0)",files:"Files that must exist",crit:"Criteria to read",add:"+ add",start:"Start with these",cancel:"Cancel",brief:"Brief for the AI",
+ tagM:"machine",tagAI:"AI review",
+ decideH:"Rookery's decision",round:(a,b)=>`round ${a}/${b}`,effort:{light:"light",normal:"normal",thorough:"thorough"},pred:"predicted pass",via:{judge:"judge",ledger:"ledger answered",learn:"learned retry",escalate:"one step up",guard:"fallback",explore:"exploring"},
+ workH:"Working",workDone:"Worked",askH:"Needs your OK",lv:{danger:"delete / send out",risky:"install / network / move",safe:"normal"},allow:"Allow",deny:"Deny",allowAll:"Allow all for this task",
+ autoRan:"ran without asking",checkH:"Check",learnH:"Learning",chg:{seat:"Try a different AI",design:"Same AI, change one thing",stop:"Stop — this approach will not work"},
+ doneOk:"Done — every promised check passed",doneNo:"Done — the promised checks did not pass",stopped:{cancel:"Cancelled at the promise step",user:"Stopped",learn:"Rookery decided to stop",top:"No stronger AI left"},
+ err:"Error",stop:"Stop",
+ tabs:{prog:"Progress",files:"Changed files",receipt:"Receipt"},
+ st:{plan:"Promise",decide:"Decision",work:"Work",check:"Check",learn:"Learning",done:"Done"},
+ noFiles:"No files changed yet.",noReceipt:"The receipt appears here when the task is done.",
+ rcpt:"Receipt",passTxt:"passed",failTxt:"not passed",predR:"Rookery predicted",hit:"right",miss:"missed",aiR:"AI",cost:"Cost",time:"Time",
+ won:u=>`$${u.toFixed(4)}`,secs:s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`,
+ saveR:"Open receipt",openF:"Open folder",lockedNote:"Checks were locked before any work, and the result was judged only by them.",
+ stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0} · Brier ${c.brier!=null?c.brier.toFixed(2):"-"}`,running:"running"}};
+let lang=(navigator.language||"en").startsWith("ko")?"ko":"en";
+let S={}, view=null /* run id or null(compose) */, R=null /* reduced run */, es=null, tab="prog", fileSel=null, fileText="", draft=null, showKey=false;
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const t=k=>L[lang][k];
 const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"x-rookery-token":T,"content-type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
-function t(k){return L[lang][k]}
-function paint(){document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll("[data-tp]").forEach(e=>e.placeholder=t(e.dataset.tp))}
-async function load(){
-  S=await api("/api/state"); if(S.lang) lang=S.lang; paint();
-  $("#keyCard").classList.toggle("hide",S.hasKey);
-  $("#keyLine").innerHTML=S.hasKey?`${t("keyOn")(esc(S.keyTail))}<a href="#" id="chg" style="color:var(--acc)">${t("change")}</a>`:`<span class="f">${t("noKey")}</span>`;
-  const c=$("#chg"); if(c) c.onclick=e=>{e.preventDefault();$("#keyCard").classList.remove("hide")};
-  $("#recent").innerHTML=(S.recent||[]).map(f=>`<span class="chip" title="${esc(f)}">${esc(f)}</span>`).join("");
-  document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>$("#folder").value=x.title);
-  if(!$("#folder").value&&S.recent?.[0]) $("#folder").value=S.recent[0];
-  const c2=S.card||{}; $("#stat").innerHTML=t("stat")(c2).map(([a,b])=>`<div>${esc(a)}<b>${esc(b??0)}</b></div>`).join("");
-  $("#ledger").innerHTML=(S.ledger||[]).map(r=>`<tr><td class="t" title="${esc(r.task)}">${esc(r.task)}</td><td>${esc(r.seat)}</td><td>${Math.round((r.predictedPass||0)*100)}%</td><td class="${r.passed===undefined?"":r.passed?"p":"f"}">${r.passed===undefined?"…":r.passed?"✓":"✗"}${r.score?` ${r.score.met}/${r.score.total}`:""}</td><td>${r.usd!=null?r.usd.toFixed(3):""}</td></tr>`).join("");
-}
-$("#lang").onclick=()=>{lang=lang==="ko"?"en":"ko";api("/api/lang",{lang});load()};
-$("#saveKey").onclick=async()=>{$("#keyErr").textContent="";const r=await api("/api/key",{key:$("#key").value});if(r.error){$("#keyErr").textContent=r.error;return}$("#key").value="";load()};
-$("#pick").onclick=async()=>{const r=await api("/api/pick-folder");if(r.folder)$("#folder").value=r.folder};
-function add(cls,html){const d=document.createElement("div");d.className="ev "+cls;d.innerHTML=html;$("#tl").appendChild(d);d.scrollIntoView({block:"nearest",behavior:"smooth"});return d}
-let workBox=null;
-function on(ev){
+
+/* ── 사건 → 한 일의 모양 ── */
+function fresh(){return {task:"",folder:"",plan:null,locked:null,confirming:false,rounds:[],asks:[],done:null,error:null,ended:false,files:{},usd:0,startAt:Date.now(),stage:null}}
+function cur(){return R.rounds[R.rounds.length-1]}
+function reduce(ev){
   const d=ev.data||{};
   switch(ev.type){
-   case "plan": add("plan",`<div class="h">${t("plan")}</div><div class="small">${t("kind")}: <b>${esc(d.kind)}</b></div><pre>${esc(d.brief)}</pre>
-     ${d.commands.length?`<div class="small" style="margin-top:6px">${t("cmds")}</div><ul class="ck">${d.commands.map(c=>`<li><code>${esc(c)}</code></li>`).join("")}</ul>`:""}
-     ${d.files.length?`<div class="small" style="margin-top:6px">${t("files")}</div><ul class="ck">${d.files.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}
-     <div class="small" style="margin-top:6px">${t("crit")}</div><ul class="ck">${d.criteria.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`);break;
-   case "decide": add("decide",`<div class="h">${t("decide")} · ${t("round")} ${d.round}/${d.of}</div><div><b>${esc(d.seat)}</b> · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round(d.predicted*100)}%</b></div>${d.why?`<div class="small">${esc(d.why)}</div>`:""}`);break;
-   case "stage": if(d.stage==="work"){workBox=add("work",`<div class="h">${t("work")}</div><div class="tool"></div>`)} break;
-   case "tool": if(workBox){const x=workBox.querySelector(".tool");x.innerHTML+=`<div>${d.name==="write"?"✎ ":d.name==="run"?"▶ ":"· "}${esc(d.name)} ${esc(d.path||d.command||"")}${d.bytes!=null?` (${d.bytes}B)`:""}</div>`} break;
-   case "ran": if(workBox){workBox.querySelector(".tool").innerHTML+=`<pre>exit ${esc(d.code)}\n${esc(d.out)}</pre>`} break;
-   case "say": if(workBox) workBox.insertAdjacentHTML("beforeend",`<div class="small" style="margin-top:4px">${esc(d.text)}</div>`); break;
-   case "summary": if(workBox) workBox.insertAdjacentHTML("beforeend",`<pre>${esc(d.text)}</pre>`); break;
-   case "approve": {const b=add("ask",`<div class="h">${t("ask")}</div><pre>${esc(d.command)}</pre><div class="row" style="margin-top:8px"><button class="btn" data-a="1">${t("allow")}</button><button class="btn ghost" data-a="0">${t("deny")}</button><button class="btn ghost" data-a="all">${t("allowAll")}</button></div>`);
-     b.querySelectorAll("button").forEach(x=>x.onclick=()=>{api("/api/approve",{run,id:d.id,ok:x.dataset.a!=="0",all:x.dataset.a==="all"});b.querySelectorAll("button").forEach(y=>y.disabled=true)});break}
-   case "checked": add(d.passed?"ok":"no",`<div class="h">${t("check")} · ${d.met}/${d.total}</div><ul class="ck">${d.results.map(r=>`<li class="${r.pass?"p":"f"}">${r.pass?"✓":"✗"} ${esc(r.what)} <span class="small">— ${esc(r.why)}</span></li>`).join("")}</ul>`);break;
-   case "learn": add("learn",`<div class="h">${t("learn")} — ${esc(t("chg")[d.change]||d.change)}</div>${d.lesson?`<div>${esc(d.lesson)}</div>`:""}${d.what?`<div class="small">${esc(d.what)}</div>`:""}`);break;
-   case "cost": $("#cost").textContent=`$${(d.usd||0).toFixed(3)}`;break;
-   case "done": add(d.passed?"ok":"no",`<div class="h">${d.passed?t("doneOk"):t("doneNo")}</div><div class="small">$${(d.usd||0).toFixed(3)}</div>`);$("#cost").textContent=`$${(d.usd||0).toFixed(3)}`;break;
-   case "error": add("no",`<div class="h">${t("err")}</div><pre>${esc(d.message)}</pre>`);break;
-   case "end": $("#go").disabled=false;$("#stop").classList.add("hide");es&&es.close();load();break;
+    case "task":R.task=d.task;R.folder=d.folder;break;
+    case "plan":R.plan=d;if(!R.locked)draft=JSON.parse(JSON.stringify({commands:d.commands,files:d.files,criteria:d.criteria}));break;
+    case "stage":R.stage=d.stage;if(d.stage==="confirm")R.confirming=true;break;
+    case "locked":R.locked=d;R.confirming=false;break;
+    case "decide":R.rounds.push({n:d.round,of:d.of,dec:d,tools:[],says:[],summary:"",check:null,learn:null});if(!R.locked&&R.plan)R.locked=R.plan;R.confirming=false;break;
+    case "tool":if(cur())cur().tools.push(d);if(d.name==="write"&&d.path)R.files[d.path]=d.bytes;break;
+    case "ran":if(cur())cur().tools.push({name:"ran",code:d.code,out:d.out});break;
+    case "auto":if(cur())cur().tools.push({name:"auto",command:d.command,level:d.level});break;
+    case "say":if(cur())cur().says.push(d.text);break;
+    case "summary":if(cur())cur().summary=d.text;break;
+    case "approve":R.asks.push({...d,round:cur()?.n??0,state:"wait"});break;
+    case "approved":{const a=R.asks.find(x=>x.id===d.id);if(a)a.state=d.ok?"ok":"no";break}
+    case "checked":if(cur())cur().check=d;R.usd=d.usd??R.usd;break;
+    case "learn":if(cur())cur().learn=d;break;
+    case "cost":R.usd=d.usd;break;
+    case "done":R.done=d;R.usd=d.usd??R.usd;break;
+    case "error":R.error=d.message;break;
+    case "end":R.ended=true;break;
   }
 }
-$("#go").onclick=async()=>{
-  const task=$("#task").value.trim(),folder=$("#folder").value.trim(); if(!task||!folder) return;
-  const r=await api("/api/run",{task,folder}); if(r.error){alert(r.error==="key"?t("noKey"):r.error);return}
-  run=r.run; $("#tl").innerHTML=""; $("#runCard").classList.remove("hide"); $("#go").disabled=true; $("#stop").classList.remove("hide"); workBox=null;
-  es=new EventSource(`/api/events?run=${run}&t=${T}`); es.onmessage=m=>on(JSON.parse(m.data));
-};
-$("#stop").onclick=()=>api("/api/stop",{run});
+/* ── 그리기 ── */
+function paintLeft(){
+  $("#new").textContent=t("newTask");
+  $("#list").innerHTML=(S.runs||[]).map(r=>{const res=r.result;const badge=res?(res.total?`<b class="${res.passed?"p":"f"}">${res.met??0}/${res.total}</b>`:`<b class="f">✗</b>`):r.done?"":`<b class="w">${t("running")}</b>`;
+    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="tx" title="${esc(r.task)}">${esc(r.task)}</span>${badge}</div>`}).join("");
+  document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
+  $("#mode").innerHTML=["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("");
+  document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
+  $("#keyline").innerHTML=S.hasKey?`${esc(t("keyOn")(S.keyTail))} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`;
+  const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;view=null;paint()};
+  $("#stats").textContent=t("stats")(S.card||{});
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+}
+function keyCard(){return `<div class="card keycard"><div class="h">${t("keyH")}</div><div class="row"><input id="key" type="password" placeholder="sk-..." autocomplete="off"><button class="b" id="saveKey">${t("save")}</button></div>
+  <div class="small dim" style="margin-top:8px">${t("keyNote")}</div><div class="small f" id="keyErr"></div></div>`}
+function compose(){
+  const recent=(S.recent||[]).map(f=>`<span class="chip" title="${esc(f)}">${esc(f)}</span>`).join("");
+  return `${(!S.hasKey||showKey)?keyCard():""}<div class="hero"><h1>${t("heroH")}</h1><div>${t("heroS")}</div></div>
+  <div class="card compose"><div class="row"><input id="folder" placeholder="${esc(t("folderPh"))}" value="${esc((S.recent||[])[0]||"")}"><button class="b g" id="pick">${t("pick")}</button></div>
+  <div class="chips">${recent}</div><textarea id="task" placeholder="${esc(t("taskPh"))}"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:10px"><span class="small f" id="cerr" style="flex:1"></span><button class="b" id="go" ${S.hasKey?"":"disabled"}>${t("go")}</button></div></div>`;
+}
+function promise(){
+  const p=R.plan;if(!p)return "";
+  const live=R.confirming&&!R.ended;
+  const list=(k,label,tag,isCode)=>{
+    const arr=live?draft[k]:((R.locked||p)[k]||[]);
+    if(!live&&!arr.length)return "";
+    const items=live?arr.map((v,i)=>`<div class="edit"><input data-k="${k}" data-i="${i}" value="${esc(v)}"><button data-del="${k}:${i}" title="×">×</button></div>`).join("")+`<button class="addrow" data-add="${k}">${t("add")}</button>`
+      :arr.map(v=>`<div class="chk"><span class="mk dim">▢</span><span>${isCode?`<code>${esc(v)}</code>`:esc(v)} <span class="tag ${tag==="ai"?"ai":"m"}">${tag==="ai"?t("tagAI"):t("tagM")}</span></span></div>`).join("");
+    return `<div class="sec">${label}</div>${items}`;
+  };
+  return `<div class="card"><div class="h">① ${t("promiseH")} <span class="tag">${live?t("lockTag"):"🔒 "+t("lockedTag")}</span></div>
+   ${live?`<div class="small dim">${t("promiseS")}</div>`:""}
+   ${list("commands",t("cmds"),"m",true)}${list("files",t("files"),"m",false)}${list("criteria",t("crit"),"ai",false)}
+   <details style="margin-top:8px"><summary class="small dim" style="cursor:pointer">${t("brief")}</summary><pre>${esc(p.brief)}</pre></details>
+   ${live?`<div class="btns"><button class="b" id="startPlan">${t("start")}</button><button class="b g" id="cancelPlan">${t("cancel")}</button></div>`:""}</div>`;
+}
+function roundCards(rd){
+  const d=rd.dec;let h=`<div class="card"><div class="h">② ${t("decideH")} <span class="tag">${t("round")(rd.n,rd.of)}</span><span class="tag">${esc(t("via")[d.via]||d.via)}</span></div>
+   <div><b>${esc(d.seat)}</b> · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b></div>${d.why?`<div class="small dim" style="margin-top:4px">${esc(d.why)}</div>`:""}</div>`;
+  const tools=rd.tools.map(x=>x.name==="ran"?`<pre>exit ${esc(x.code)}\n${esc(x.out)}</pre>`:x.name==="auto"?`<div>▶ ${esc(x.command)} <span class="small">· ${t("autoRan")}</span></div>`
+    :`<div>${x.name==="write"?"✎":x.name==="run"?"▶":"·"} ${esc(x.name)} ${esc(x.path||x.command||"")}${x.bytes!=null?` (${x.bytes}B)`:""}</div>`).join("");
+  const working=!rd.check&&!R.ended;
+  h+=`<div class="card"><div class="h">③ ${working?`<span class="spin"></span> ${t("workH")}`:t("workDone")}</div><div class="tool">${tools||"…"}</div>${rd.says.slice(-2).map(s=>`<div class="small dim" style="margin-top:6px">${esc(s)}</div>`).join("")}${rd.summary?`<pre>${esc(rd.summary)}</pre>`:""}</div>`;
+  for(const a of R.asks.filter(a=>a.round===rd.n)) h+=`<div class="card ask ${a.level==="danger"?"danger":""}"><div class="h">${t("askH")} <span class="tag ${a.level}">${esc(t("lv")[a.level]||a.level)}</span></div><pre style="margin-top:0">${esc(a.command)}</pre>
+    ${a.state==="wait"&&!R.ended?`<div class="btns"><button class="b" data-ap="${a.id}:1">${t("allow")}</button><button class="b g" data-ap="${a.id}:0">${t("deny")}</button>${a.level!=="danger"?`<button class="b g" data-ap="${a.id}:all">${t("allowAll")}</button>`:""}</div>`:`<div class="small ${a.state==="ok"?"p":"f"}">${a.state==="ok"?"✓ "+t("allow"):"✗ "+t("deny")}</div>`}</div>`;
+  if(rd.check){const c=rd.check;h+=`<div class="card ${c.passed?"okc":"noc"}"><div class="h">④ ${t("checkH")} <span class="${c.passed?"p":"f"}">${c.met}/${c.total}</span></div>${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} <span class="tag ${r.kind==="ai"?"ai":"m"}">${r.kind==="ai"?t("tagAI"):t("tagM")}</span><div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div>`}
+  if(rd.learn){const l=rd.learn;h+=`<div class="card"><div class="h">⑤ ${t("learnH")} — ${esc(t("chg")[l.change]||l.change)}</div>${l.lesson?`<div>${esc(l.lesson)}</div>`:""}${l.what?`<div class="small dim">${esc(l.what)}</div>`:""}</div>`}
+  return h;
+}
+function center(){
+  if(!view)return compose();
+  let h="";
+  h+=`<div class="me">${esc(R.task)}<div class="small dim">📁 ${esc(R.folder)}</div></div>`;
+  if(!R.plan&&!R.ended&&!R.error)h+=`<div class="card"><span class="spin"></span> ${t("st").plan}…</div>`;
+  h+=promise();
+  for(const rd of R.rounds)h+=roundCards(rd);
+  if(R.done){const d=R.done;h+=`<div class="card ${d.passed?"okc":"noc"}"><div class="h ${d.passed?"p":"f"}">${d.passed?t("doneOk"):(d.stopped?t("stopped")[d.stopped]||t("doneNo"):t("doneNo"))}</div><div class="small dim">${t("won")(d.usd||0)}${lang==="ko"?` ($${(d.usd||0).toFixed(4)})`:""}</div></div>`}
+  if(R.error)h+=`<div class="card noc"><div class="h f">${t("err")}</div><pre>${esc(R.error)}</pre></div>`;
+  return h;
+}
+function right(){
+  $("#tabs").innerHTML=["prog","files","receipt"].map(k=>`<button class="${tab===k?"on":""}" data-tab="${k}">${t("tabs")[k]}${k==="files"&&view?` ${Object.keys(R.files).length||""}`:""}</button>`).join("");
+  document.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{tab=x.dataset.tab;paintRight()});
+  if(!view)return `<div class="empty">${t("noReceipt")}</div>`;
+  if(tab==="prog"){
+    const st=t("st"),rows=[];
+    const mk=(state)=>state==="ok"?`<span class="mk p">✓</span>`:state==="no"?`<span class="mk f">✗</span>`:state==="now"?`<span class="mk"><span class="spin"></span></span>`:`<span class="mk dim">·</span>`;
+    rows.push([R.locked?"ok":R.plan?(R.confirming?"now":"ok"):R.ended?"no":"now",st.plan,R.plan?`${(R.locked||R.plan).commands.length+(R.locked||R.plan).files.length} ${t("tagM")} · ${(R.locked||R.plan).criteria.length} ${t("tagAI")}`:""]);
+    for(const rd of R.rounds){
+      rows.push(["ok",`${st.decide} · ${t("round")(rd.n,rd.of)}`,`${rd.dec.seat} · ${Math.round(rd.dec.predicted*100)}%`]);
+      rows.push([rd.check?"ok":R.ended?"no":"now",st.work,`${rd.tools.filter(x=>x.name==="write").length} ✎`]);
+      if(rd.check||!R.ended)rows.push([rd.check?(rd.check.passed?"ok":"no"):"wait",st.check,rd.check?`${rd.check.met}/${rd.check.total}`:""]);
+      if(rd.learn)rows.push(["ok",st.learn,t("chg")[rd.learn.change]||rd.learn.change]);
+    }
+    if(R.done)rows.push([R.done.passed?"ok":"no",st.done,t("won")(R.done.usd||0)]);
+    return (!R.ended?`<button class="b r" id="stopRun" style="width:100%;margin-bottom:10px">${t("stop")}</button>`:"")+rows.map(([s,a,b])=>`<div class="step">${mk(s)}<span class="t">${esc(a)}</span><span class="small dim">${esc(b)}</span></div>`).join("")+`<div class="small dim" style="margin-top:10px">${t("cost")}: ${t("won")(R.usd||0)}</div>`;
+  }
+  if(tab==="files"){
+    const fs=Object.entries(R.files);
+    if(!fs.length)return `<div class="empty">${t("noFiles")}</div>`;
+    return fs.map(([p,b])=>`<div class="file ${fileSel===p?"on":""}" data-file="${esc(p)}"><span>${esc(p)}</span><span class="dim">${b??""}B</span></div>`).join("")+(fileSel?`<pre style="max-height:none">${esc(fileText)}</pre>`:"");
+  }
+  const d=R.done;if(!d)return `<div class="empty">${t("noReceipt")}</div>`;
+  const tot=d.total??0,met=d.met??0,hit=(d.predicted??0)>=.5===!!d.passed;
+  return `<div class="card receipt ${d.passed?"":"no"}"><div class="small dim">${t("rcpt")} · ${new Date().toLocaleString()}</div>
+   <div class="big ${d.passed?"p":"f"}">${met} / ${tot} ${d.passed?t("passTxt"):t("failTxt")}</div>
+   ${d.predicted!=null?`<div class="kv"><span>${t("predR")}</span><span>${Math.round(d.predicted*100)}% → ${hit?t("hit"):t("miss")}</span></div>`:""}
+   ${d.seat?`<div class="kv"><span>${t("aiR")}</span><span>${esc(d.seat)} · ${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span></div>`:""}
+   <div class="kv"><span>${t("cost")}</span><span>${t("won")(d.usd||0)}</span></div><div class="kv"><span>${t("time")}</span><span>${t("secs")(d.sec||0)}</span></div>
+   <div style="margin-top:10px">${(d.results||[]).map(r=>`<div class="step"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span class="t">${esc(r.what)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div>
+   <div class="btns"><button class="b" id="openR">${t("saveR")}</button><button class="b g" id="openF">${t("openF")}</button></div></div>
+   <div class="small dim" style="margin-top:12px">${t("lockedNote")}</div>`;
+}
+function paintRight(){$("#right").innerHTML=right();wireRight()}
+function paint(){paintLeft();const c=$("#center"),keep=c.scrollTop,atEnd=c.scrollHeight-c.scrollTop-c.clientHeight<80;c.innerHTML=center();wireCenter();if(view&&atEnd)c.scrollTop=c.scrollHeight;else c.scrollTop=keep;paintRight()}
+/* ── 손 ── */
+function wireCenter(){
+  const sk=$("#saveKey");if(sk)sk.onclick=async()=>{$("#keyErr").textContent="";const r=await api("/api/key",{key:$("#key").value});if(r.error){$("#keyErr").textContent=r.error==="key-401"?t("key401"):t("badKey");return}showKey=false;await load()};
+  const pk=$("#pick");if(pk)pk.onclick=async()=>{const r=await api("/api/pick-folder");if(r.folder)$("#folder").value=r.folder};
+  document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>$("#folder").value=x.title);
+  const go=$("#go");if(go)go.onclick=async()=>{const task=$("#task").value.trim(),folder=$("#folder").value.trim();if(!task||!folder){$("#cerr").textContent=t("needBoth");return}
+    const r=await api("/api/run",{task,folder});if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
+  document.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{draft[x.dataset.k][+x.dataset.i]=x.value});
+  document.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const[k,i]=x.dataset.del.split(":");draft[k].splice(+i,1);paint()});
+  document.querySelectorAll("[data-add]").forEach(x=>x.onclick=()=>{draft[x.dataset.add].push("");paint();const ins=document.querySelectorAll(`[data-k="${x.dataset.add}"]`);ins[ins.length-1]?.focus()});
+  const sp=$("#startPlan");if(sp)sp.onclick=()=>{sp.disabled=true;api("/api/plan",{run:view,ok:true,plan:draft})};
+  const cp=$("#cancelPlan");if(cp)cp.onclick=()=>api("/api/plan",{run:view,ok:false});
+  document.querySelectorAll("[data-ap]").forEach(x=>x.onclick=()=>{const[id,v]=x.dataset.ap.split(":");x.parentElement.querySelectorAll("button").forEach(b=>b.disabled=true);api("/api/approve",{run:view,id,ok:v!=="0",all:v==="all"})});
+}
+function wireRight(){
+  document.querySelectorAll("[data-file]").forEach(x=>x.onclick=async()=>{fileSel=x.dataset.file;const r=await api(`/api/file?run=${view}&path=${encodeURIComponent(fileSel)}`);fileText=r.text??"(…)";paintRight()});
+  const st=$("#stopRun");if(st)st.onclick=()=>{st.disabled=true;api("/api/stop",{run:view})};
+  const o=$("#openR");if(o)o.onclick=()=>api("/api/open",{run:view,what:"receipt"});
+  const f=$("#openF");if(f)f.onclick=()=>api("/api/open",{run:view,what:"folder"});
+}
+function open(id){
+  if(es)es.close();view=id;R=fresh();tab="prog";fileSel=null;draft=null;paint();
+  es=new EventSource(`/api/events?run=${id}&t=${T}`);
+  let q=null;es.onmessage=m=>{const ev=JSON.parse(m.data);reduce(ev);if(ev.type==="done")tab="receipt";if(ev.type==="end"){es.close();load()}
+    if(!q)q=requestAnimationFrame(()=>{q=null;if(!(R.confirming&&document.activeElement&&document.activeElement.dataset.k))paint()})};
+}
+$("#new").onclick=()=>{if(es)es.close();view=null;R=null;paint()};
+$("#lang").onclick=()=>{lang=lang==="ko"?"en":"ko";api("/api/settings",{lang});paint()};
+async function load(){S=await api("/api/state");if(S.lang)lang=S.lang;paint()}
 load();
 </script></body></html>
