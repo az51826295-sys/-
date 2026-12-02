@@ -50,7 +50,10 @@ export default function CheckInPopup({ name, lang = "ko" }: { name: string | nul
 
   /* 11-22: 대화방 안에서는 안 띄운다. 방에는 하트 0 카드가 같은 단추(출석하고 하트 받기)를
    * 캐릭터 말투로 이미 내민다 — 처음 온 사람이 창 세 겹을 닫아야 말을 걸 수 있었다. */
-  const 방 = 대화방인가(usePathname());
+  /* 12-02: 결제창에서도 안 띄운다 — 사러 온 사람 앞에서 무제한 상품을 가렸다(화면 점검 사진).
+   * 결제창 안에도 출석 안내 칸이 따로 있다. */
+  const path = usePathname();
+  const 방 = 대화방인가(path) || path === "/dot/pay";
   if (!열림 || 방) return null;
   return (
     <>
