@@ -211,7 +211,8 @@ const server = http.createServer(async (req, res) => {
       const 목록 = (x: unknown) => (Array.isArray(x) ? x.filter((y) => typeof y === "string").slice(-500) : undefined);
       if (목록(u.archived)) n.archived = 목록(u.archived); if (목록(u.seen)) n.seen = 목록(u.seen);
       if (u.sort === "updated" || u.sort === "created") n.sort = u.sort; if (u.group === "folder" || u.group === "none") n.group = u.group;
-      if (typeof u.compact === "boolean") n.compact = u.compact; c.ui = n;
+      for (const k of ["compact", "triedPal", "modeSet", "gsHide"]) if (typeof u[k] === "boolean") n[k] = u[k];
+      c.ui = n;
     }
     db.saveConfig(c); json(res, 200, { ok: true }); return;
   }
