@@ -14,7 +14,7 @@ import { startDirectorServer } from "../../../src/lib/director/server";
 import { makeOpenAIBrain } from "../../../src/lib/director/openaiBrain";
 import { costOf } from "../../../src/lib/costs/pricing";
 
-const VERSION = "0.5.6";
+const VERSION = "0.5.7";
 if (process.argv[2] === "app") {
   await import("../../agent/src/main");
 } else {

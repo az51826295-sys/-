@@ -32,7 +32,7 @@ function 두예측(rows: { passed?: boolean; predictedPass: number; basePredicte
   return { pair: { n: 둘.length, rookery: b((e) => e.predictedPass), machine: b((e) => e.basePredicted!) } };
 }
 
-const VERSION = process.env.ROOKERY_TEST_VERSION || "0.5.6";   // 시험용 덮어쓰기: 낡은 판인 척해서 새 판 알림을 본다
+const VERSION = process.env.ROOKERY_TEST_VERSION || "0.5.7";   // 시험용 덮어쓰기: 낡은 판인 척해서 새 판 알림을 본다
 /** 받는 곳 — 공개 저장소의 한 경로(늘 최신으로 덮어쓴다). 브라우저 확장으로는 10MB 넘는 파일을 Releases 에 못 올려 저장소 파일로 둔다(12-03). */
 const RELEASES = "https://github.com/az51826295-sys/rookery-director/raw/main/download/Rookery-windows.zip";
 /** **새 판 알림** (12-03 사장님 "업데이트는 어캐해?") — 켤 때 한 번 npm 의 최신 번호만 묻는다(우리 서버 없음, 손님 정보 안 보냄). */
