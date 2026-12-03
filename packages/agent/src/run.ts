@@ -10,13 +10,15 @@
  * 장부·자리 파일은 손님 컴퓨터(~/.rookery/agent). 손님 열쇠는 OpenAI 로만 간다.
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, renameSync, cpSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync, renameSync, cpSync, rmSync, appendFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { randomBytes } from "node:crypto";
 import OpenAI from "openai";
+import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { decide, escalate, learnFor, roundsOf, scorecard, normalizeEntry, type Seat, type LedgerEntry } from "../../../src/lib/director/index";
 import { makeOpenAIBrain } from "../../../src/lib/director/openaiBrain";
+import { makeAnthropicBrain } from "../../../src/lib/director/anthropicBrain";
 import { costOf, isPriced } from "../../../src/lib/costs/pricing";
 import { 화면보기, 브라우저경로, type PageCheck } from "./browser";
 
@@ -30,18 +32,40 @@ export const SEATS_OPENAI: Seat[] = [
   { id: "gpt-5", outPerMTok: 10, sees: true, note: "Strong general work; follows formats well." },
   { id: "gpt-5.3-codex", outPerMTok: 14, note: "Code only. Best for multi-file programming." },
 ];
+/** 12-03 Anthropic 열쇠가 있으면 같이 앉는다. 값은 pricing.ts 에 적힌 것만(값 모르는 모델은 장부가 조용히 틀린다). */
+export const SEATS_CLAUDE: Seat[] = [
+  { id: "claude-haiku-4-5", outPerMTok: 5, sees: true, note: "Anthropic. Fast and cheap; reading, small edits." },
+  { id: "claude-sonnet-5", outPerMTok: 10, sees: true, note: "Anthropic. Strong coding agent; careful multi-step tool use." },
+  { id: "claude-opus-5", outPerMTok: 25, sees: true, note: "Anthropic. Hardest tasks; most expensive." },
+];
+const 회사 = (seat: string) => (seat.startsWith("claude") ? "anthropic" : "openai");
 function 읽기<T>(f: string, 기본: T): T { try { return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as T) : 기본; } catch { return 기본; } }
 function 쓰기(f: string, v: unknown) { mkdirSync(dirname(f), { recursive: true }); const t = `${f}.tmp`; writeFileSync(t, JSON.stringify(v, null, 1)); renameSync(t, f); }
 export function store(home: string) {
   const 자리파일 = join(home, "seats.json"), 장부파일 = join(home, "ledger.json"), 설정파일 = join(home, "config.json");
   return {
-    seats(): Seat[] { if (!existsSync(자리파일)) 쓰기(자리파일, SEATS_OPENAI); const s = 읽기<Seat[]>(자리파일, SEATS_OPENAI); return Array.isArray(s) && s.length ? s : SEATS_OPENAI; },
+    seats(): Seat[] {
+      if (!existsSync(자리파일)) 쓰기(자리파일, [...SEATS_OPENAI, ...SEATS_CLAUDE]);
+      const s = 읽기<Seat[]>(자리파일, SEATS_OPENAI), 있는 = Array.isArray(s) && s.length ? s : SEATS_OPENAI;
+      // 옛 파일(OpenAI 만)에 Claude 자리를 덧붙인다 — 손님이 고친 자리는 그대로
+      return [...있는, ...SEATS_CLAUDE.filter((c) => !있는.some((x) => x.id === c.id))];
+    },
     ledger(): Row[] { return 읽기<Row[]>(장부파일, []).map(normalizeEntry); },
     saveLedger(rows: Row[]) { 쓰기(장부파일, rows); },
-    config(): { key?: string; brain?: string; recent?: string[]; lang?: string } { return 읽기(설정파일, {}); },
+    config(): { key?: string; anthropicKey?: string; brain?: string; recent?: string[]; lang?: string } { return 읽기(설정파일, {}); },
     saveConfig(c: Record<string, unknown>) { 쓰기(설정파일, { ...this.config(), ...c }); },
     scorecard() { return scorecard(this.ledger(), { seats: this.seats() }); },
   };
+}
+
+/* ─────────── 배우는 자(12-03) ───────────
+ * 일 하나 = 한 줄(learn.jsonl, 이 컴퓨터에만). 무엇을 시켰고 · 어떻게 계획했고 · 어느 AI 가 · 몇 판 만에 · 무엇이 떨어졌고 · 무슨 교훈을 남겼나.
+ * **아직 학습은 하지 않는다** — 나중에 작은 모델을 가르칠 재료를 모으는 것뿐. 파일 내용·열쇠는 안 적는다(이름만). 어디로도 안 보낸다. */
+export function 배움기록(home: string, 줄: Record<string, unknown>) {
+  try { mkdirSync(home, { recursive: true }); appendFileSync(join(home, "learn.jsonl"), JSON.stringify(줄) + "\n"); } catch { /* 기록 실패가 일을 막지 않는다 */ }
+}
+export function 배움개수(home: string): number {
+  try { const f = join(home, "learn.jsonl"); return existsSync(f) ? readFileSync(f, "utf8").split("\n").filter(Boolean).length : 0; } catch { return 0; }
 }
 
 /* ─────────── 폴더 안에서만 ─────────── */
@@ -182,7 +206,7 @@ Rules: stay inside the folder · write whole files · test your work with run_co
 When finished, call done with a short summary. Your work will be checked by fixed checks you can see below — make them pass honestly.`;
 
 export type Plan = { kind: string; brief: string; commands: string[]; files: string[]; criteria: string[]; pages: PageCheck[] };
-export type RunInput = { task: string; folder: string; home: string; key: string; brain?: string; maxRounds?: number; lang?: string;
+export type RunInput = { task: string; folder: string; home: string; key?: string; anthropicKey?: string; brain?: string; maxRounds?: number; lang?: string;
   ask: (command: string) => Promise<boolean>; emit: Emit; stopped: () => boolean;
   /** 12-02 **약속 잠그기 전 사람 차례** — 사람이 기준을 고쳐서 돌려주거나(null 이면 그만). 없으면 그대로 간다. */
   confirmPlan?: (plan: Plan) => Promise<Plan | null> };
@@ -195,19 +219,20 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
     : ({ exists: "exists", missing: "missing", deny: "not allowed to run", opens: "opens without errors", inter: "interaction test", reload: "after reload", zero: "0 errors", noload: "did not load", notrun: "not run", tru: "returned true" } as Record<string, string>)[k]) ?? k;
   const db = store(inp.home);
   const OS = process.platform === "win32" ? "Windows (cmd.exe)" : process.platform === "darwin" ? "macOS (zsh)" : "Linux (sh)";
-  const brainId = inp.brain || "gpt-5.6-luna";
-  const brain = makeOpenAIBrain(brainId, inp.key);
-  if (!brain) throw new Error("no OpenAI key");
+  // 판단자: OpenAI 열쇠가 있으면 luna(제일 쌈), Anthropic 만 있으면 haiku
+  const brain = inp.key ? makeOpenAIBrain(inp.brain || "gpt-5.6-luna", inp.key) : inp.anthropicKey ? makeAnthropicBrain("claude-haiku-4-5", inp.anthropicKey) : null;
+  if (!brain) throw new Error("no API key");
   const meter = (u: { model: string; inputTokens: number; outputTokens: number }) =>
     isPriced(u.model) ? costOf({ backend: u.model, inputTokens: u.inputTokens, outputTokens: u.outputTokens }) : 0;
-  const client = new OpenAI({ apiKey: inp.key, maxRetries: 2 });
+  const client = inp.key ? new OpenAI({ apiKey: inp.key, maxRetries: 2 }) : null;
+  const aclient = inp.anthropicKey ? new Anthropic({ apiKey: inp.anthropicKey, maxRetries: 2 }) : null;
   const root = resolve(inp.folder);
   if (!existsSync(root) || !statSync(root).isDirectory()) throw new Error(`folder not found: ${root}`);
   let 총 = 0;
 
   // ① 계획
   emit("stage", { stage: "plan" });
-  const seats = db.seats();
+  const seats = db.seats().filter((x) => (회사(x.id) === "anthropic" ? !!aclient : !!client));
   const 아는종류 = [...new Set(db.ledger().map((e) => e.kind))].slice(0, 20);
   const 앞목록 = 목록(root, ".", 2).slice(0, 120).join("\n") || "(empty folder)";
   const p = await brain.generateStructuredOutput({
@@ -231,7 +256,13 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   }
   const 시작 = Date.now();
   let 마지막: { results: { what: string; pass: boolean; why: string; kind: string }[]; met: number; total: number; seat: string; predicted: number; round: number } | null = null;
+  const 모든파일 = new Set<string>(), 교훈: string[] = [];
   const 끝내기 = (passed: boolean, extra: Record<string, unknown> = {}) => {
+    배움기록(inp.home, { at: new Date().toISOString(), task: inp.task, kind: 계획.kind, brief: 계획.brief, plan: { commands: 계획.commands, criteria: 계획.criteria, pages: 계획.pages.map((x) => x.path) },
+      files: [...모든파일].slice(0, 40), seat: 마지막?.seat, rounds: 마지막?.round ?? 0, passed, met: 마지막?.met, total: 마지막?.total,
+      failed: (마지막?.results ?? []).filter((x) => !x.pass).map((x) => `${x.what} — ${x.why}`).slice(0, 8), lessons: 교훈,
+      predicted: 마지막?.predicted, base: 기계, usd: Math.round(총 * 1e5) / 1e5, stopped: extra.stopped, teeth: extra.teeth ? { planted: (extra.teeth as { planted: number }).planted, caught: (extra.teeth as { caught: number }).caught } : undefined,
+      requestMet: (extra.request as { pass?: boolean } | undefined)?.pass });
     emit("done", { passed, usd: 총, sec: Math.round((Date.now() - 시작) / 1000), base: 기계, ...(마지막 ?? {}), ...extra });
     return { passed, usd: 총 };
   };
@@ -263,54 +294,75 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
       계획.files.length ? `Files that must exist:\n${계획.files.map((f) => `- ${f}`).join("\n")}` : "",
       계획.pages.length ? `Browser checks (the page is opened, page errors must be 0, scripts must return true):\n${계획.pages.map((p) => `- ${p.path}${p.script ? `\n  script: ${p.script}` : ""}${p.afterReload ? `\n  after reload: ${p.afterReload}` : ""}`).join("\n")}` : "",
       `Reviewer criteria:\n${계획.criteria.map((c) => `- ${c}`).join("\n")}`].filter(Boolean).join("\n\n");
-    let input: unknown = [{ role: "user", content: [`## Task\n${inp.task}`, `## Brief\n${계획.brief}${덧말 ? `\n\n## Change for this attempt\n${덧말}` : ""}`,
-      앞실패 ? `## The previous attempt FAILED these checks\n${앞실패}` : "", `## How it will be checked\n${확인글}`, `## Folder now\n${목록(root, ".", 2).slice(0, 120).join("\n") || "(empty)"}`].filter(Boolean).join("\n\n") }];
-    let prev: string | undefined;
-    for (let 걸음 = 0; 걸음 < 40 && !inp.stopped(); 걸음++) {
-      const r = await client.responses.create({ model: d.seat, instructions: WORK_SYS.replace("{OS}", OS), input: input as never, tools: WORK_TOOLS,
-        ...(prev ? { previous_response_id: prev } : {}), max_output_tokens: 32000 });
-      일값 += meter({ model: d.seat, inputTokens: r.usage?.input_tokens ?? 0, outputTokens: r.usage?.output_tokens ?? 0 });
-      prev = r.id;
-      const 부름 = r.output.filter((o) => o.type === "function_call") as Array<{ name: string; arguments: string; call_id: string }>;
-      const 말 = r.output_text?.trim(); if (말) emit("say", { text: 말.slice(0, 1500) });
-      if (!부름.length) { 요약 = 말 ?? ""; break; }
-      const 답: unknown[] = []; let 끝 = false;
-      for (const c of 부름) {
-        let a: Record<string, string> = {}; try { a = JSON.parse(c.arguments || "{}"); } catch { /* 빈 인자 */ }
-        let out = "";
-        try {
-          if (c.name === "list_files") { out = 목록(root, a.path ?? ".", 2).join("\n") || "(empty)"; emit("tool", { name: "list", path: a.path ?? "." }); }
-          else if (c.name === "read_file") { const f = 안(root, a.path); out = readFileSync(f, "utf8").slice(0, 40_000); emit("tool", { name: "read", path: a.path }); }
-          else if (c.name === "write_file") {
-            const f = 안(root, a.path); mkdirSync(dirname(f), { recursive: true });
-            // 12-03 바뀐 줄 수(+/−) — 앞 내용과 줄 단위로 견준다(순서 무시, 같은 줄은 짝지어 지운다)
-            const 앞 = existsSync(f) ? readFileSync(f, "utf8").split("\n") : [], 뒤 = (a.content ?? "").split("\n");
-            const 남 = new Map<string, number>(); for (const l of 앞) 남.set(l, (남.get(l) ?? 0) + 1);
-            let 더함 = 0; for (const l of 뒤) { const n = 남.get(l) ?? 0; if (n > 0) 남.set(l, n - 1); else 더함++; }
-            const 뺌 = [...남.values()].reduce((x, y) => x + y, 0);
-            writeFileSync(f, a.content ?? ""); 쓴파일.add(relative(root, f)); out = "written";
-            { const k = relative(root, f), o = 줄수.get(k) ?? { a: 0, r: 0 }; o.a += 더함; o.r += 뺌; 줄수.set(k, o); }
-            emit("tool", { name: "write", path: a.path, bytes: (a.content ?? "").length, added: 더함, removed: 뺌, isNew: !앞.length });
-          }
-          else if (c.name === "run_command") {
-            emit("tool", { name: "run", command: a.command });
-            if (!(await inp.ask(a.command))) out = "The user did not allow this command.";
-            else { const x = await 명령돌리기(a.command, root); out = `exit ${x.code}\n${x.out}`; emit("ran", { command: a.command, code: x.code, out: x.out.slice(-1500) }); }
-          }
-          else if (c.name === "check_page") {
-            emit("tool", { name: "page", path: a.path });
-            const pr = await 화면보기(root, { path: a.path, script: a.script, afterReload: a.afterReload });
-            out = JSON.stringify({ loaded: pr.loaded, errors: pr.errors, script: pr.script, afterReload: pr.reload, text: pr.text.slice(0, 1500), unmeasured: pr.unmeasured });
-          }
-          else if (c.name === "done") { 요약 = a.summary ?? ""; out = "ok"; 끝 = true; }
-          else out = `unknown tool ${c.name}`;
-        } catch (e) { out = `error: ${(e as Error).message}`; }
-        답.push({ type: "function_call_output", call_id: c.call_id, output: out });
+    const 첫글 = [`## Task\n${inp.task}`, `## Brief\n${계획.brief}${덧말 ? `\n\n## Change for this attempt\n${덧말}` : ""}`,
+      앞실패 ? `## The previous attempt FAILED these checks\n${앞실패}` : "", `## How it will be checked\n${확인글}`, `## Folder now\n${목록(root, ".", 2).slice(0, 120).join("\n") || "(empty)"}`].filter(Boolean).join("\n\n");
+    let 끝 = false;
+    /** 도구 한 번 — OpenAI·Anthropic 이 같이 쓴다(두 벌로 베끼면 한쪽만 고친다) */
+    const 도구 = async (name: string, a: Record<string, string>): Promise<string> => {
+      try {
+        if (name === "list_files") { emit("tool", { name: "list", path: a.path ?? "." }); return 목록(root, a.path ?? ".", 2).join("\n") || "(empty)"; }
+        if (name === "read_file") { const f = 안(root, a.path); emit("tool", { name: "read", path: a.path }); return readFileSync(f, "utf8").slice(0, 40_000); }
+        if (name === "write_file") {
+          const f = 안(root, a.path); mkdirSync(dirname(f), { recursive: true });
+          // 12-03 바뀐 줄 수(+/−) — 앞 내용과 줄 단위로 견준다(순서 무시, 같은 줄은 짝지어 지운다)
+          const 앞 = existsSync(f) ? readFileSync(f, "utf8").split("\n") : [], 뒤 = (a.content ?? "").split("\n");
+          const 남 = new Map<string, number>(); for (const l of 앞) 남.set(l, (남.get(l) ?? 0) + 1);
+          let 더함 = 0; for (const l of 뒤) { const n = 남.get(l) ?? 0; if (n > 0) 남.set(l, n - 1); else 더함++; }
+          const 뺌 = [...남.values()].reduce((x, y) => x + y, 0);
+          writeFileSync(f, a.content ?? ""); 쓴파일.add(relative(root, f)); 모든파일.add(relative(root, f).split(sep).join("/"));
+          { const k = relative(root, f), o = 줄수.get(k) ?? { a: 0, r: 0 }; o.a += 더함; o.r += 뺌; 줄수.set(k, o); }
+          emit("tool", { name: "write", path: a.path, bytes: (a.content ?? "").length, added: 더함, removed: 뺌, isNew: !앞.length });
+          return "written";
+        }
+        if (name === "run_command") {
+          emit("tool", { name: "run", command: a.command });
+          if (!(await inp.ask(a.command))) return "The user did not allow this command.";
+          const x = await 명령돌리기(a.command, root); emit("ran", { command: a.command, code: x.code, out: x.out.slice(-1500) }); return `exit ${x.code}\n${x.out}`;
+        }
+        if (name === "check_page") {
+          emit("tool", { name: "page", path: a.path });
+          const pr = await 화면보기(root, { path: a.path, script: a.script, afterReload: a.afterReload });
+          return JSON.stringify({ loaded: pr.loaded, errors: pr.errors, script: pr.script, afterReload: pr.reload, text: pr.text.slice(0, 1500), unmeasured: pr.unmeasured, audit: pr.audit });
+        }
+        if (name === "done") { 요약 = a.summary ?? ""; 끝 = true; return "ok"; }
+        return `unknown tool ${name}`;
+      } catch (e) { return `error: ${(e as Error).message}`; }
+    };
+    if (회사(d.seat) === "anthropic" && aclient) {
+      // Anthropic: 도구 결과를 user 차례의 tool_result 로 돌려준다. 생각 블록이 있으면 응답을 통째로 되돌려 보내야 해서 content 를 그대로 붙인다.
+      const 도구들 = WORK_TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters as never }));
+      const msgs: Array<{ role: "user" | "assistant"; content: unknown }> = [{ role: "user", content: 첫글 }];
+      for (let 걸음 = 0; 걸음 < 40 && !inp.stopped() && !끝; 걸음++) {
+        const r = await aclient.messages.stream({ model: d.seat, max_tokens: 32000, system: WORK_SYS.replace("{OS}", OS), tools: 도구들, messages: msgs as never }).finalMessage();
+        일값 += meter({ model: d.seat, inputTokens: (r.usage.input_tokens ?? 0) + (r.usage.cache_read_input_tokens ?? 0) + (r.usage.cache_creation_input_tokens ?? 0), outputTokens: r.usage.output_tokens ?? 0 });
+        const 말 = r.content.filter((b) => b.type === "text").map((b) => (b as { text: string }).text).join("\n").trim();
+        if (말) emit("say", { text: 말.slice(0, 1500) });
+        const 부름 = r.content.filter((b) => b.type === "tool_use") as Array<{ id: string; name: string; input: Record<string, string> }>;
+        msgs.push({ role: "assistant", content: r.content });
+        if (!부름.length) { 요약 = 요약 || 말; break; }
+        const 답: unknown[] = [];
+        for (const c of 부름) 답.push({ type: "tool_result", tool_use_id: c.id, content: await 도구(c.name, c.input ?? {}) });
+        msgs.push({ role: "user", content: 답 });
+        emit("cost", { usd: 총 + 일값 });
       }
-      input = 답;
-      emit("cost", { usd: 총 + 일값 });
-      if (끝) break;
-    }
+    } else if (client) {
+      let input: unknown = [{ role: "user", content: 첫글 }];
+      let prev: string | undefined;
+      for (let 걸음 = 0; 걸음 < 40 && !inp.stopped(); 걸음++) {
+        const r = await client.responses.create({ model: d.seat, instructions: WORK_SYS.replace("{OS}", OS), input: input as never, tools: WORK_TOOLS,
+          ...(prev ? { previous_response_id: prev } : {}), max_output_tokens: 32000 });
+        일값 += meter({ model: d.seat, inputTokens: r.usage?.input_tokens ?? 0, outputTokens: r.usage?.output_tokens ?? 0 });
+        prev = r.id;
+        const 부름 = r.output.filter((o) => o.type === "function_call") as Array<{ name: string; arguments: string; call_id: string }>;
+        const 말 = r.output_text?.trim(); if (말) emit("say", { text: 말.slice(0, 1500) });
+        if (!부름.length) { 요약 = 요약 || (말 ?? ""); break; }
+        const 답: unknown[] = [];
+        for (const c of 부름) { let a: Record<string, string> = {}; try { a = JSON.parse(c.arguments || "{}"); } catch { /* 빈 인자 */ } 답.push({ type: "function_call_output", call_id: c.call_id, output: await 도구(c.name, a) }); }
+        input = 답;
+        emit("cost", { usd: 총 + 일값 });
+        if (끝) break;
+      }
+    } else throw new Error(`no API key for ${d.seat}`);
     if (요약) emit("summary", { text: 요약.slice(0, 2000) });
 
     // ④ 확인 — 기계 먼저
@@ -379,7 +431,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
     emit("stage", { stage: "learn", round: 판 });
     const 떨 = db.ledger().find((e) => e.id === row.id)!;
     const L = await learnFor(brain, { seats, ledger: db.ledger(), failed: 떨, lang: inp.lang }, meter);
-    if (L) { 총 += L.usd; const 장2 = db.ledger(); const k = 장2.findIndex((e) => e.id === row.id); if (k >= 0) { 장2[k].lesson = L.lesson; db.saveLedger(장2); } }
+    if (L) { if (L.lesson) 교훈.push(L.lesson); 총 += L.usd; const 장2 = db.ledger(); const k = 장2.findIndex((e) => e.id === row.id); if (k >= 0) { 장2[k].lesson = L.lesson; db.saveLedger(장2); } }
     emit("learn", { change: L?.change ?? "seat", what: L?.what ?? "", lesson: L?.lesson ?? "", why: L?.why ?? "" });
     앞실패 = 결과.filter((x) => !x.pass).map((x) => `- ${x.what}: ${x.why}`).join("\n");
     if (판 >= 끝판) break;

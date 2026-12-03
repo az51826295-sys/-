@@ -18,7 +18,7 @@ import { join, resolve, sep, relative } from "node:path";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { spawn, execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { runTask, store, type Plan } from "./run";
+import { runTask, store, 배움개수, type Plan } from "./run";
 import { gate, PLAN, SALE } from "../../../src/lib/director/license";
 // @ts-expect-error esbuild 가 글로 묶는다(--loader:.html=text)
 import UI from "./ui.html";
@@ -167,17 +167,20 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/api/state") {
     const c = db.config();
     const 판 = 이번달일(), pro = !!열쇠();
-    json(res, 200, { used: 판, free: PLAN.freePerMonth, pro, price: PLAN.proUsdPerMonth, buyUrl: SALE.buyUrl, hasKey: !!c.key, keyTail: c.key ? c.key.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky",
-      seats: db.seats(), card: { ...db.scorecard(), ...두예측(db.ledger()) }, runs: 지난일(), home: HOME, version: VERSION, update: 새판, preview: 미리보기포트 ? `http://127.0.0.1:${미리보기포트}/p/${PREVIEW_TOKEN}` : null, zip: /[\\/]app[\\/]rookery-agent\.cjs$/.test(process.argv[1] ?? "") });
+    json(res, 200, { used: 판, free: PLAN.freePerMonth, pro, price: PLAN.proUsdPerMonth, buyUrl: SALE.buyUrl, hasKey: !!(c.key || c.anthropicKey), keyTail: c.key ? c.key.slice(-4) : "", aKeyTail: c.anthropicKey ? c.anthropicKey.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky",
+      seats: db.seats(), card: { ...db.scorecard(), ...두예측(db.ledger()), learnN: 배움개수(HOME) }, runs: 지난일(), home: HOME, version: VERSION, update: 새판, preview: 미리보기포트 ? `http://127.0.0.1:${미리보기포트}/p/${PREVIEW_TOKEN}` : null, zip: /[\\/]app[\\/]rookery-agent\.cjs$/.test(process.argv[1] ?? "") });
     return;
   }
   if (url.pathname === "/api/key" && req.method === "POST") {
     const b = await body(req); const key = String(b.key ?? "").trim();
     if (!/^sk-[A-Za-z0-9_\-]{20,}$/.test(key)) { json(res, 400, { error: "bad-key" }); return; }
+    // 12-03 열쇠 모양으로 회사를 가른다: sk-ant- 는 Anthropic, 나머지 sk- 는 OpenAI. 둘 다 넣으면 로키가 일마다 둘 중에서 고른다.
+    const 앤트 = key.startsWith("sk-ant-");
     // 열쇠가 살아 있나 한 번 두드린다(모델 목록 — 값 0)
-    try { const r = await fetch("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${key}` } });
+    try { const r = 앤트 ? await fetch("https://api.anthropic.com/v1/models", { headers: { "x-api-key": key, "anthropic-version": "2023-06-01" } })
+        : await fetch("https://api.openai.com/v1/models", { headers: { authorization: `Bearer ${key}` } });
       if (r.status === 401) { json(res, 400, { error: "key-401" }); return; } } catch { /* 오프라인이면 저장만 */ }
-    db.saveConfig({ key }); json(res, 200, { ok: true }); return;
+    db.saveConfig(앤트 ? { anthropicKey: key } : { key }); json(res, 200, { ok: true, provider: 앤트 ? "anthropic" : "openai" }); return;
   }
   if (url.pathname === "/api/license" && req.method === "POST") {
     const b = await body(req); const key = String(b.key ?? "").trim();
@@ -198,7 +201,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/api/run" && req.method === "POST") {
     const b = await body(req); const task = String(b.task ?? "").trim(), folder = String(b.folder ?? "").trim();
     const c = db.config();
-    if (!c.key) { json(res, 400, { error: "key" }); return; }
+    if (!c.key && !c.anthropicKey) { json(res, 400, { error: "key" }); return; }
     if (!task || !folder) { json(res, 400, { error: "task-folder" }); return; }
     if (!existsSync(folder)) { json(res, 400, { error: "no-folder" }); return; }
     const 들어감 = await 문();
@@ -210,7 +213,7 @@ const server = http.createServer(async (req, res) => {
     json(res, 200, { run: r.id });
     보내기(r, "task", { task, folder: r.folder });
     const 말 = String(b.lang ?? c.lang ?? "");
-    runTask({ task, folder, home: HOME, key: c.key, brain: c.brain, lang: 말 === "ko" ? "Korean" : 말 === "en" ? "English" : undefined,
+    runTask({ task, folder, home: HOME, key: c.key, anthropicKey: c.anthropicKey, brain: c.brain, lang: 말 === "ko" ? "Korean" : 말 === "en" ? "English" : undefined,
       emit: (type, data) => 보내기(r, type, data),
       stopped: () => r.stopped,
       confirmPlan: (plan) => new Promise((ok) => { r.planWait = ok; }),

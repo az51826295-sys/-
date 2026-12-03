@@ -121,8 +121,8 @@ const T="__TOKEN__";
 const L={
 ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
  modeNote:{every:"명령마다 묻습니다(같은 명령은 한 번만).",risky:"설치·인터넷·이동 같은 명령만 묻습니다. 시험 돌리기는 묻지 않아요.",auto:"묻지 않고 돌립니다. 지우기·밖으로 보내기는 그래도 묻습니다."},
- keyOn:k=>`열쇠 …${k}`,change:"바꾸기",keyH:"OpenAI 열쇠를 넣어 주세요",keyNote:"열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 OpenAI 로만 갑니다. AI 값은 내 OpenAI 계정에서 나가요.",save:"저장",
- badKey:"OpenAI 열쇠 모양이 아니에요 (sk-…).",key401:"OpenAI 가 이 열쇠를 거절했어요(401).",
+ keyOn:k=>`열쇠 …${k}`,change:"바꾸기·더하기",keyH:"AI 열쇠를 넣어 주세요 — OpenAI 또는 Anthropic(Claude)",keyNote:"OpenAI(sk-…)나 Anthropic(sk-ant-…) 열쇠. 둘 다 넣으면 로키가 일마다 맞는 AI 를 둘 중에서 골라요. 열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 그 회사로만 갑니다. AI 값은 내 계정에서 나가요.",save:"저장",
+ badKey:"열쇠 모양이 아니에요 (sk-… 또는 sk-ant-…).",key401:"그 회사가 이 열쇠를 거절했어요(401).",
  heroH:"무엇을 맡길까요?",heroS:"로키가 확인 방법을 먼저 약속하고, 맞는 AI 에 시키고, 기계로 확인합니다.",
  folderPh:"작업 폴더 — 로키는 이 폴더 안에서만 읽고 씁니다",pick:"폴더 고르기",taskPh:"예) 이 폴더에 할 일 목록 웹페이지를 만들어 줘. 항목 추가·삭제가 되고 새로고침해도 남아야 해.",go:"맡기기",
  noFolder:"폴더를 찾을 수 없어요.",needBoth:"폴더와 할 일을 둘 다 적어 주세요.",
@@ -144,11 +144,11 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  won:u=>`약 ${Math.max(1,Math.round(u*1400)).toLocaleString()}원`,secs:s=>s>=60?`${Math.floor(s/60)}분 ${s%60}초`:`${s}초`,
  saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
  plan:(u,f,p)=>p?"Pro — 무제한":`이번 달 무료 ${Math.min(u,f)}/${f}`,payH:"이번 달 무료 일을 다 썼어요",payS:(f,pr)=>`한 달에 ${f}개까지는 무료예요. 계속하려면 Pro(${pr}/월, 무제한)를 사고, 메일로 온 키를 넣어 주세요. AI 값은 지금처럼 내 OpenAI 계정에서 나가요.`,buy:"Pro 사기",licPh:"Pro 키 (메일로 받은 것)",licSave:"키 넣기",licBad:"키를 확인하지 못했어요(틀렸거나 해지됨).",
- stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}${c.pair?` · 예측 오차 로키 ${c.pair.rookery.toFixed(2)} / 기계 ${c.pair.machine.toFixed(2)}`:c.brier!=null?` · 예측 오차 ${c.brier.toFixed(2)}`:""}`,statsTip:"예측 오차 — '통과할 것 같다'고 한 확률이 실제와 얼마나 어긋났나. 0 에 가까울수록 정확. 로키(AI 판단)와 기계(지난 통과율)를 같은 판들에서 나란히 잽니다 — 로키가 기계보다 크면 판단 값이 헛돈이에요.",running:"진행 중"},
+ stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}${c.pair?` · 예측 오차 로키 ${c.pair.rookery.toFixed(2)} / 기계 ${c.pair.machine.toFixed(2)}`:c.brier!=null?` · 예측 오차 ${c.brier.toFixed(2)}`:""}${c.learnN?` · 배울 거리 ${c.learnN}`:""}`,statsTip:"배울 거리 — 끝난 일마다 계획·결과·교훈을 이 컴퓨터(learn.jsonl)에만 한 줄씩 모아 둡니다. 나중에 로키를 가르칠 재료예요(아직 학습은 안 함, 어디로도 안 보냄). 예측 오차 — '통과할 것 같다'고 한 확률이 실제와 얼마나 어긋났나. 0 에 가까울수록 정확. 로키(AI 판단)와 기계(지난 통과율)를 같은 판들에서 나란히 잽니다 — 로키가 기계보다 크면 판단 값이 헛돈이에요.",running:"진행 중"},
 en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
  modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
- keyOn:k=>`Key …${k}`,change:"change",keyH:"Add your OpenAI key",keyNote:"Your key is stored only on this computer (~/.rookery/agent) and goes only to OpenAI. AI costs are billed to your OpenAI account.",save:"Save",
- badKey:"That does not look like an OpenAI key (sk-…).",key401:"OpenAI rejected this key (401).",
+ keyOn:k=>`Key …${k}`,change:"change / add",keyH:"Add an AI key — OpenAI or Anthropic (Claude)",keyNote:"An OpenAI (sk-…) or Anthropic (sk-ant-…) key. Add both and Rookery picks the right AI from either for each task. Keys are stored only on this computer (~/.rookery/agent) and go only to that company. AI costs are billed to your own account.",save:"Save",
+ badKey:"That does not look like a key (sk-… or sk-ant-…).",key401:"The provider rejected this key (401).",
  heroH:"What should be done?",heroS:"Rookery promises how the result will be checked first, picks the right AI, then checks with machines.",
  folderPh:"Work folder — Rookery only reads and writes inside it",pick:"Choose folder",taskPh:"e.g. Make a to-do list web page in this folder. Add and delete items, and keep them after a reload.",go:"Start",
  noFolder:"Folder not found.",needBoth:"Fill in both the folder and the task.",
@@ -170,7 +170,7 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  won:u=>`${u.toFixed(4)}`,secs:s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`,
  saveR:"Open receipt",openF:"Open folder",lockedNote:"Checks were locked before any work, and the result was judged only by them.",
  plan:(u,f,p)=>p?"Pro — unlimited":`Free this month ${Math.min(u,f)}/${f}`,payH:"You've used this month's free tasks",payS:(f,pr)=>`${f} tasks a month are free. To keep going, get Pro (${pr}/month, unlimited) and enter the key you receive by email. AI costs still go to your own OpenAI account.`,buy:"Get Pro",licPh:"Pro key (from the email)",licSave:"Use key",licBad:"Could not verify this key (mistyped or cancelled).",
- stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0}${c.pair?` · Brier Rookery ${c.pair.rookery.toFixed(2)} / machine ${c.pair.machine.toFixed(2)}`:c.brier!=null?` · Brier ${c.brier.toFixed(2)}`:""}`,statsTip:"Brier score — how far Rookery's predicted pass chance was from what happened. Closer to 0 is better.",running:"running"}};
+ stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0}${c.pair?` · Brier Rookery ${c.pair.rookery.toFixed(2)} / machine ${c.pair.machine.toFixed(2)}`:c.brier!=null?` · Brier ${c.brier.toFixed(2)}`:""}${c.learnN?` · learning rows ${c.learnN}`:""}`,statsTip:"Learning rows — each finished task saves its plan, result and lessons as one line in learn.jsonl on this computer only, as material to teach Rookery later (no training yet, nothing is sent). Brier score — how far Rookery's predicted pass chance was from what happened. Closer to 0 is better.",running:"running"}};
 const L2={
  ko:{pvWait:"페이지가 만들어지면 여기에 바로 떠요",stepPlan:"확인 방법 약속",stepDecide:"AI 고르기",stepWork:"만들기",stepCheck:"확인하기",stepReceipt:"확인서",
   sPlan:"확인 방법을 정하는 중…",sConfirm:"약속을 보고 '이대로 시작'을 눌러 주세요",sDecide:"맞는 AI 를 고르는 중…",sThink:"생각하는 중…",sAsk:"허락을 기다려요",sCheck:"확인하는 중…",sLearn:"떨어진 이유를 배우는 중…",
@@ -368,7 +368,7 @@ function paintLeft(){
   document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
   $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
    <div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
-   <div>${S.hasKey?`${esc(t("keyOn")(S.keyTail))} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div>
+   <div>${S.hasKey?`${S.keyTail?`OpenAI …${esc(S.keyTail)}`:""}${S.keyTail&&S.aKeyTail?" · ":""}${S.aKeyTail?`Claude …${esc(S.aKeyTail)}`:""} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div>
    <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small" title="${esc(t("statsTip"))}">${esc(t("stats")(S.card||{}))}</div><div><a id="lang">한국어 / English</a></div>`;
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
   const u=$("#upd");if(u&&S.zip)u.onclick=()=>api("/api/update",{});

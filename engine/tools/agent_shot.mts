@@ -35,8 +35,12 @@ try {
   await p.screenshot({ path: `${OUT}/2-약속.png` });
   await p.click("#startPlan");
   await 쉼(9000); await p.screenshot({ path: `${OUT}/2b-일.png` });
-  for (let i = 0; i < 300; i++) {
+  let 앞단계 = "";
+  for (let i = 0; i < 600; i++) {
     await 쉼(1000);
+    const 단계 = await p.evaluate("document.querySelector('.crumb')?.textContent?.slice(0,80) ?? ''") as string;
+    const 짧 = 단계.replace(/[0-9]+분 ?[0-9]*초|[0-9]+초|약 [0-9]+원/g, "").trim();
+    if (짧 !== 앞단계) { console.log(i + "s", 짧); 앞단계 = 짧; }
     for (const 단추 of await p.$$('[data-ap$=":1"]')) {
       const 카드 = await 단추.evaluateHandle((x) => x.closest(".ask"));
       const 명령 = await (카드 as any).$eval("pre", (e: Element) => e.textContent ?? "");
