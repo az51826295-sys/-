@@ -15,7 +15,7 @@
 import http from "node:http";
 import { homedir, platform } from "node:os";
 import { join, resolve, sep, relative } from "node:path";
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { spawn, execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { runTask, store, 배움개수, type Plan } from "./run";
@@ -80,10 +80,10 @@ function 앞일(id: string): { task: string; folder: string; earlier: string } |
   const 떨 = (끝?.results ?? []).filter((x) => !x.pass).map((x) => `- failed: ${x.what}`).join("\n");
   return { task: v.task, folder: v.folder, earlier: [`Earlier request: ${v.task}`, 끝 ? `Result: ${끝.passed ? "passed" : "not passed"} ${끝.met ?? 0}/${끝.total ?? 0}` : "", 요약?.text ? `What was done: ${요약.text}` : "", 떨].filter(Boolean).join("\n").slice(0, 3000) };
 }
-function 지난일(): { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; stopped?: boolean; waiting?: boolean; after?: string }[] {
-  const 들 = readdirSync(RUNS).filter((f) => f.endsWith(".json")).map((f) => { try { const v = JSON.parse(readFileSync(join(RUNS, f), "utf8")); return { id: v.id, task: v.task, folder: v.folder, at: v.at, result: v.result, done: !!v.done, stopped: !v.done, after: v.after }; } catch { return null; } })
-    .filter(Boolean) as { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; stopped?: boolean; waiting?: boolean; after?: string }[];
-  for (const r of runs.values()) { const i = 들.findIndex((x) => x.id === r.id); const v = { id: r.id, task: r.task, folder: r.folder, at: r.at, result: r.result, done: r.done, waiting: !r.done && (!!r.planWait || r.waits.size > 0), after: r.after }; if (i >= 0) 들[i] = v; else 들.push(v); }
+function 지난일(): { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; stopped?: boolean; waiting?: boolean; after?: string; upd?: number }[] {
+  const 들 = readdirSync(RUNS).filter((f) => f.endsWith(".json")).map((f) => { try { const v = JSON.parse(readFileSync(join(RUNS, f), "utf8")); return { id: v.id, task: v.task, folder: v.folder, at: v.at, result: v.result, done: !!v.done, stopped: !v.done, after: v.after, upd: statSync(join(RUNS, f)).mtimeMs }; } catch { return null; } })
+    .filter(Boolean) as { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; stopped?: boolean; waiting?: boolean; after?: string; upd?: number }[];
+  for (const r of runs.values()) { const i = 들.findIndex((x) => x.id === r.id); const v = { id: r.id, task: r.task, folder: r.folder, at: r.at, result: r.result, done: r.done, waiting: !r.done && (!!r.planWait || r.waits.size > 0), after: r.after, upd: i >= 0 ? 들[i].upd : Date.now() }; if (i >= 0) 들[i] = v; else 들.push(v); }
   return 들.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
 }
 /** 12-02 **값 받는 문** — 판단 엔진(MCP)과 같은 문(license.ts). 이번 달(UTC) 맡긴 **일** 수로 센다(다시 하는 판은 안 센다).
@@ -178,7 +178,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === "/api/state") {
     const c = db.config();
     const 판 = 이번달일(), pro = !!열쇠();
-    json(res, 200, { used: 판, free: PLAN.freePerMonth, pro, price: PLAN.proUsdPerMonth, buyUrl: SALE.buyUrl, hasKey: !!(c.key || c.anthropicKey), keyTail: c.key ? c.key.slice(-4) : "", aKeyTail: c.anthropicKey ? c.anthropicKey.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky",
+    json(res, 200, { used: 판, free: PLAN.freePerMonth, pro, price: PLAN.proUsdPerMonth, buyUrl: SALE.buyUrl, hasKey: !!(c.key || c.anthropicKey), keyTail: c.key ? c.key.slice(-4) : "", aKeyTail: c.anthropicKey ? c.anthropicKey.slice(-4) : "", recent: c.recent ?? [], lang: c.lang ?? "", mode: (c as { mode?: Mode }).mode ?? "risky", ui: (c as { ui?: unknown }).ui ?? {},
       seats: db.seats(), card: { ...db.scorecard(), ...두예측(db.ledger()), learnN: 배움개수(HOME) }, runs: 지난일(), home: HOME, version: VERSION, update: 새판, preview: 미리보기포트 ? `http://127.0.0.1:${미리보기포트}/p/${PREVIEW_TOKEN}` : null, zip: /[\\/]app[\\/]rookery-agent\.cjs$/.test(process.argv[1] ?? "") });
     return;
   }
@@ -206,6 +206,13 @@ const server = http.createServer(async (req, res) => {
     const b = await body(req); const c: Record<string, unknown> = {};
     if (typeof b.lang === "string") c.lang = b.lang;
     if (b.mode === "every" || b.mode === "risky" || b.mode === "auto") c.mode = b.mode;
+    if (b.ui && typeof b.ui === "object") { // 12-03 화면 설정 — 보관·읽음·정렬·묶기·촘촘하게(알려진 칸만 받는다)
+      const u = b.ui as Record<string, unknown>, n: Record<string, unknown> = { ...((db.config() as { ui?: Record<string, unknown> }).ui ?? {}) };
+      const 목록 = (x: unknown) => (Array.isArray(x) ? x.filter((y) => typeof y === "string").slice(-500) : undefined);
+      if (목록(u.archived)) n.archived = 목록(u.archived); if (목록(u.seen)) n.seen = 목록(u.seen);
+      if (u.sort === "updated" || u.sort === "created") n.sort = u.sort; if (u.group === "folder" || u.group === "none") n.group = u.group;
+      if (typeof u.compact === "boolean") n.compact = u.compact; c.ui = n;
+    }
     db.saveConfig(c); json(res, 200, { ok: true }); return;
   }
   if (url.pathname === "/api/pick-folder") { json(res, 200, { folder: await 폴더고르기() }); return; }

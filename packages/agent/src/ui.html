@@ -272,22 +272,79 @@ details.set:not([open]){display:none}
 .qs .qt{font-size:14px;font-weight:500;line-height:20px;margin-bottom:4px}
 .qs .ql{display:flex;flex-wrap:wrap;gap:4px 16px}.qs .ql button{border:0;background:none;padding:0;border-radius:0;font-size:13px;line-height:18px;color:rgba(13,133,185,.85)}.qs .ql button:hover{text-decoration:underline}
 .crumb svg,.donec svg,.doc .cst svg,.cmd.fu .bar svg{vertical-align:-2px;margin-right:4px;color:var(--dim)}
+/* ── v8 (12-03) — Devin 을 눌러 보며 잰 것: 머리 단추 28·r6, 알림 칸 350(왼쪽 목록 옆), 찾기 창 668 가운데 위,
+   설정 쪽 = 위 막대 44 + 가운데 700 기둥 + 흰 카드 r10, 단추 줄 30, 메뉴 흰 r12 그림자 */
+aside.l{position:relative}.frame{position:relative}
+.sh .ib{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--dim);background:none;border:0;position:relative;padding:0}.sh .ib:hover,.sh .ib.on{background:var(--hov);color:var(--ink)}
+.bdg{position:absolute;top:1px;right:0;min-width:14px;height:14px;border-radius:7px;background:#2563eb;color:#fff;font:600 9px/14px Inter,"Segoe UI",sans-serif;text-align:center;padding:0 3px;font-style:normal}
+.item{position:relative}.item .tx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item .arc{display:none;margin-left:auto;width:22px;height:22px;border:0;background:none;border-radius:5px;color:var(--dim);place-items:center;padding:0;flex:none}.item:hover .arc{display:grid}.item .arc:hover{background:var(--sel);color:var(--ink)}
+.item.un .tx{font-weight:500}.item.un::after{content:"";width:6px;height:6px;border-radius:50%;background:#2563eb;flex:none}.item.un:hover::after{display:none}
+.list.compact .item{height:26px}.list.compact .grp{height:26px}
+.pop{position:absolute;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.1);padding:6px;z-index:30}
+.pop .lb{font-size:12px;color:var(--dim);padding:6px 8px 4px}
+.pop .mi{display:flex;align-items:center;gap:8px;width:100%;height:30px;border:0;background:none;border-radius:7px;padding:0 8px;font-size:13px;color:var(--ink);text-align:left}.pop .mi:hover{background:var(--hov)}.pop .mi svg{flex:none;color:var(--dim)}
+.pop .mi .r,.pop .mi .ck{margin-left:auto;color:var(--dim);font-size:12px;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.pop .sep{height:1px;background:var(--line);margin:4px 2px}
+.sw{margin-left:auto;width:26px;height:16px;border-radius:8px;background:rgba(0,0,0,.15);position:relative;flex:none}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}.sw.on{background:#2563eb}.sw.on::after{left:12px}
+.mm{top:44px;right:12px;width:250px}
+.hm{position:fixed;left:56px;bottom:48px;width:240px}
+.foot{position:relative}.am{left:0;right:0;bottom:calc(100% + 4px)}
+.amh{display:flex;gap:10px;align-items:center;padding:8px}.av4{width:32px;height:32px;border-radius:8px;background:var(--sel);display:grid;place-items:center;font:500 15px Inter,"Segoe UI",sans-serif;color:var(--dim);flex:none}.amh b{display:block;font-weight:500;font-size:13px}.amh small{font-size:12px;color:var(--dim)}
+.amb{display:flex;gap:6px;padding:0 8px 8px}
+.b2{height:26px;padding:0 10px;border-radius:6px;border:.8px solid var(--line2);background:#fff;font-size:12px;font-weight:500;color:var(--ink);cursor:pointer}.b2:hover{background:var(--hov)}.b2.up{color:#0d85b9}
+.acct{width:100%;border:0;background:none;text-align:left;cursor:pointer}.acct.on{background:var(--sel)}.acct .cv{display:grid;color:var(--dim)}
+#inbox{position:absolute;left:300px;top:0;bottom:0;width:350px;background:#fcfcfc;border-right:1px solid var(--line);z-index:12;display:flex;flex-direction:column;box-shadow:10px 0 30px rgba(0,0,0,.05)}#inbox.off{display:none}
+#inbox .ph{display:flex;align-items:center;gap:2px;padding:14px 12px 8px 16px;font-size:14px}#inbox .ph b{font-weight:500}
+#inbox .ib{width:28px;height:28px;border-radius:6px;border:0;background:none;color:var(--dim);display:grid;place-items:center;padding:0;flex:none}#inbox .ib:hover{background:var(--hov);color:var(--ink)}
+#inbox .pt{display:flex;gap:4px;padding:0 12px 8px}#inbox .pt button{height:26px;border-radius:9999px;border:0;background:none;padding:0 10px;font-size:13px;color:var(--dim)}#inbox .pt button.on{background:var(--sel);color:var(--ink)}#inbox .pt em{font-style:normal;color:var(--faint);margin-left:2px}
+#inbox .pl{flex:1;overflow:auto;padding:0 8px 8px}
+.nt{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:8px;cursor:pointer}.nt:hover{background:var(--hov)}.nt .si{margin-top:2px;width:16px;height:16px;display:grid;place-items:center;flex:none}.nt .si.p{color:#16a34a}.nt .si.f{color:#dc2626}.nt .si i{width:7px;height:7px;border-radius:50%;background:#d97706;display:block}.nt .si i.o{background:none;border:1.5px solid var(--faint);width:9px;height:9px}
+.nt .nb{flex:1;min-width:0}.nt .nb b{display:block;font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nt.un .nb b{font-weight:500}.nt .nb small{font-size:12px;color:var(--dim)}
+.nt .ud{width:7px;height:7px;border-radius:50%;background:#2563eb;margin-top:6px;flex:none}
+.pe{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26vh 24px 0;text-align:center;color:var(--dim)}.pe svg{width:20px;height:20px}.pe b{font-weight:500;color:var(--ink);font-size:13px}.pe small{font-size:12px}
+#pal{position:fixed;inset:0;background:rgba(0,0,0,.18);z-index:50;display:flex;justify-content:center;align-items:flex-start;padding-top:13vh}#pal.off{display:none}
+.pbox{width:668px;max-width:calc(100vw - 40px);background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.22);overflow:hidden;border:1px solid var(--line2)}
+.pin{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;color:var(--dim)}.pin input{flex:1;border:0;outline:0;font:15px Inter,"Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);background:none}
+.ptab{display:flex;gap:4px;padding:0 10px 8px}.ptab button{height:24px;border:0;background:none;border-radius:6px;padding:0 8px;font-size:12.5px;color:var(--dim)}.ptab button.on{background:var(--sel);color:var(--ink)}
+.plist{max-height:340px;overflow:auto;padding:4px 8px 8px;border-top:1px solid var(--line)}.plist .lb{font-size:12px;color:var(--dim);padding:8px 8px 4px}
+.pi{display:flex;align-items:center;gap:10px;width:100%;height:34px;border:0;background:none;border-radius:8px;padding:0 8px;text-align:left;font-size:13px;color:var(--ink)}.pi.on{background:var(--sel)}.pi .pic{width:18px;display:grid;place-items:center;color:var(--dim);flex:none}.pi .pic .si{display:grid;place-items:center}.pi .pic .si.p{color:#16a34a}.pi .pic .si.f{color:#dc2626}.pi .pic .si i.o{display:block;border:1.5px solid var(--faint);width:9px;height:9px;border-radius:50%}
+.pi small{color:var(--dim);margin-left:4px}.pi .pl1{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pi .pk{display:flex;gap:2px}
+.pe2{padding:18px;color:var(--dim);text-align:center}
+.pfoot{display:flex;gap:14px;align-items:center;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}.pfoot .sp{flex:1}
+kbd{font:11px Inter,"Segoe UI",sans-serif;color:var(--dim);background:var(--sel);border-radius:3px;padding:1px 4px;margin-right:2px}.nrow kbd{background:none;padding:0;font-size:12px}
+.ssr{display:flex;align-items:center;gap:8px;margin:0 0 6px;height:30px;padding:0 8px;border:.8px solid var(--line);border-radius:6px;background:#fff;color:var(--dim)}.ssr input{flex:1;min-width:0;border:0;outline:0;background:none;font:13px Inter,"Segoe UI","Malgun Gothic",sans-serif;color:var(--ink)}
+.sgl{font-size:12px;font-weight:500;color:var(--dim);padding:12px 8px 4px}
+.item .si svg{display:block}body.setp .item .si{color:var(--dim)}
+.sbar{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:500;flex:none}.sbar .sepr{color:var(--faint);font-weight:400}
+.spage{flex:1;overflow:auto;min-height:0}.scol{max-width:700px;margin:0 auto;padding:48px 24px 60px}
+.scol h3{font-size:17px;font-weight:500;margin:0 0 6px}.sdesc{font-size:13px;color:var(--dim);margin-bottom:26px}
+.sh2{font-size:13px;font-weight:500;margin:22px 0 10px}
+.scard{background:#fff;border:.8px solid var(--line);border-radius:10px;padding:2px 12px}
+.srow{display:flex;align-items:center;gap:16px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line)}.srow:last-child{border-bottom:0}
+.srow .sl{flex:1;min-width:0}.srow .sl b{display:block;font-weight:400;font-size:13px}.srow .sl small{display:block;font-size:12.5px;color:var(--dim);line-height:1.45}
+.srow .sr{font-size:13px;display:flex;gap:2px;align-items:center}.srow code{font:12px Consolas,monospace;background:var(--sel);padding:2px 6px;border-radius:4px}.srow .pth{max-width:330px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+.srow.rad{cursor:pointer}.srow input[type=radio]{accent-color:#191919;width:15px;height:15px;margin:0}
+.ssel{height:30px;border:.8px solid var(--line2);border-radius:6px;background:#fff;padding:0 8px;font:13px Inter,"Segoe UI","Malgun Gothic",sans-serif;color:var(--ink);min-width:150px}
+.sact{display:flex;gap:8px;margin-top:12px}#sDoc{color:#0d85b9;cursor:pointer}
 </style></head><body class="home">
-<nav class="rail"><i class="rlogo">R</i><button class="ri" id="railNew" title="Ctrl+N"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button><span class="sp"></span><button class="ri" id="railSet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
+<nav class="rail"><i class="rlogo">R</i><button class="ri" id="railNew" title="Ctrl+N"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button><button class="ri" id="railFind" title="Ctrl+K"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><span class="sp"></span><button class="ri" id="railHelp" data-pop="help"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.3-2.4 3.8M12 17h.01"/></svg></button><button class="ri" id="railSet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
 <div class="frame">
 <aside class="l">
-  <div class="sh"><b id="shTx">Rookery</b><span class="ver">v__VERSION__</span><span class="sp"></span></div>
+  <div class="sh"><b id="shTx">Rookery</b><span class="ver">v__VERSION__</span><span class="sp"></span><button class="ib" id="moreB" data-pop="more"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button><button class="ib" id="inbB"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l1.5 2.5h5L16 13h4"/><path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/></svg><i class="bdg" id="inbN"></i></button></div><div id="moreM"></div>
   <button class="nrow" id="new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span id="newTx"></span><kbd>Ctrl</kbd><kbd>N</kbd></button>
   <div class="list" id="list"></div>
   <div class="foot" id="foot"></div>
 </aside>
+<div id="inbox" class="off"></div>
 <section class="chat" id="chat"></section>
 <section id="ws" class="off"><div class="wsc"><div class="tabs" id="tabs"></div><div class="wsb" id="wsb"></div></div></section>
 </div>
+<div id="helpM"></div><div id="pal" class="off"></div>
 <script>
 const T="__TOKEN__";
 const L={
-ko:{stoppedTip:"앱이 꺼지며 멈춘 일",noRuns:"아직 맡긴 일이 없어요",qsH:"이렇게 시작해 보세요",recentH:"최근",tasksH:"작업",handed:s=>`${s} 에게 맡김`,panel:"결과 창",close:"닫기",newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
+ko:{inboxH:"알림",allT:"전체",unreadT:"안 읽음",archH:"보관함",arc:"보관하기",unarc:"꺼내기",markAll:"모두 읽음 표시",noNt:"알림이 아직 없어요",noNtS:"끝난 일과 나를 기다리는 일이 여기 모여요.",noArc:"보관한 일이 없어요",noArcS:"목록에서 일 위에 마우스를 올리면 보관 단추가 나와요.",agoNow:"방금",agoM:n=>`${n}분 전`,agoH:n=>`${n}시간 전`,agoD:n=>`${n}일 전`,runningTx:"도는 중",doneTx:"끝남",sortH:"정렬",sortUpd:"최근 바뀐 순",sortNew:"만든 순",groupH:"묶기",gFolder:"폴더별",gNone:"안 묶음",compact:"촘촘하게 보기",actsH:"동작",viewOpt:"보기 설정",palPh:"명령이나 일 찾기…",palStart:"새 일 시작",palStartQ:"이 글로 새 일 시작",palFind:"작업 찾기…",palHome:"처음 화면",palFolder:"폴더 고르기",palLang:"언어 바꾸기 (한국어 / English)",palNav:"이동",palCat:"종류",palSel:"고르기",noHit:"맞는 게 없어요",palH:"명령 창",findL:"찾기",kbdH:"단축키",docL:"문서",chgL:"바뀐 점",aboutH:"버전 정보",statsH:"성적표",keysH:"API 열쇠",upgrade:"Pro 받기",setSearch:"설정 찾기…",sg_pers:"개인",sg_acct:"요금·기록",sp_pref:"기본 설정",sp_keys:"API 열쇠",sp_kbd:"단축키",sp_plan:"요금",sp_stats:"성적표",sp_about:"버전 정보",sd_pref:"언어와 맡기는 정도",sd_keys:"이 컴퓨터에만 저장돼요. 화면엔 끝 네 자리만 보여요.",sd_kbd:"키보드로 빠르게",sd_plan:"이번 달 맡긴 일과 요금",sd_stats:"로키가 맡긴 일을 어떻게 해냈는지",sd_about:"판과 저장 위치",prefLook:"화면",langL:"언어",langD:"화면과 보고에 쓰는 말",keyOD:"GPT 계열 일꾼",keyAD:"Claude 계열 일꾼",noneL:"없음",keyChg:"열쇠 넣기·바꾸기",kbdGen:"일반",kbdGo:"맡기기",kbdShow:"단축키 보기",planL:"이번 달",planFree:"무료",planPriceD:f=>`무료 ${f}개 뒤엔 Pro`,licEnter:"라이선스 키 넣기",verL:"판",upToDate:"최신이에요",homeL:"저장 위치",openL:"열기",accL:"계정",stoppedTip:"앱이 꺼지며 멈춘 일",noRuns:"아직 맡긴 일이 없어요",qsH:"이렇게 시작해 보세요",recentH:"최근",tasksH:"작업",handed:s=>`${s} 에게 맡김`,panel:"결과 창",close:"닫기",newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
  modeNote:{every:"명령마다 묻습니다(같은 명령은 한 번만).",risky:"설치·인터넷·이동 같은 명령만 묻습니다. 시험 돌리기는 묻지 않아요.",auto:"묻지 않고 돌립니다. 지우기·밖으로 보내기는 그래도 묻습니다."},
  keyOn:k=>`열쇠 …${k}`,change:"바꾸기·더하기",keyH:"AI 열쇠를 넣어 주세요 — OpenAI 또는 Anthropic(Claude)",keyNote:"OpenAI(sk-…)나 Anthropic(sk-ant-…) 열쇠. 둘 다 넣으면 로키가 일마다 맞는 AI 를 둘 중에서 골라요. 열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 그 회사로만 갑니다. AI 값은 내 계정에서 나가요.",save:"저장",
  badKey:"열쇠 모양이 아니에요 (sk-… 또는 sk-ant-…).",key401:"그 회사가 이 열쇠를 거절했어요(401).",
@@ -313,7 +370,7 @@ ko:{stoppedTip:"앱이 꺼지며 멈춘 일",noRuns:"아직 맡긴 일이 없어
  saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
  plan:(u,f,p)=>p?"Pro — 무제한":`이번 달 무료 ${Math.min(u,f)}/${f}`,payH:"이번 달 무료 일을 다 썼어요",payS:(f,pr)=>`한 달에 ${f}개까지는 무료예요. 계속하려면 Pro(${pr}/월, 무제한)를 사고, 메일로 온 키를 넣어 주세요. AI 값은 지금처럼 내 OpenAI 계정에서 나가요.`,buy:"Pro 사기",licPh:"Pro 키 (메일로 받은 것)",licSave:"키 넣기",licBad:"키를 확인하지 못했어요(틀렸거나 해지됨).",
  stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}`,statsTip:c=>[c.pair?`예측 오차 — 로키 ${c.pair.rookery.toFixed(2)} / 기계 ${c.pair.machine.toFixed(2)} (0 에 가까울수록 정확. 로키가 기계보다 크면 판단 값이 헛돈)`:c.brier!=null?`예측 오차 ${c.brier.toFixed(2)}`:"",c.learnN?`배울 거리 ${c.learnN} — 끝난 일마다 계획·결과·교훈을 이 컴퓨터(learn.jsonl)에만 모아 둡니다. 아직 학습은 안 하고 어디로도 안 보냅니다.`:""].filter(Boolean).join("\n"),running:"진행 중"},
-en:{stoppedTip:"Stopped when the app closed",noRuns:"No tasks yet",qsH:"Try one of these",recentH:"Recent",tasksH:"Tasks",handed:s=>`Handed to ${s}`,panel:"Result panel",close:"Close",newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
+en:{inboxH:"Notifications",allT:"All",unreadT:"Unread",archH:"Archive",arc:"Archive",unarc:"Unarchive",markAll:"Mark all read",noNt:"No notifications yet",noNtS:"Finished tasks and tasks waiting on you show up here.",noArc:"Nothing archived",noArcS:"Hover a task in the list to archive it.",agoNow:"just now",agoM:n=>`${n}m ago`,agoH:n=>`${n}h ago`,agoD:n=>`${n}d ago`,runningTx:"Running",doneTx:"Done",sortH:"Sort",sortUpd:"Last updated",sortNew:"Created",groupH:"Group",gFolder:"By folder",gNone:"None",compact:"Compact view",actsH:"Actions",viewOpt:"View options",palPh:"Type a command or search…",palStart:"Start a new task",palStartQ:"Start a task with",palFind:"Search tasks…",palHome:"Home",palFolder:"Pick a folder",palLang:"Switch language (한국어 / English)",palNav:"Navigate",palCat:"Category",palSel:"Select",noHit:"No matches",palH:"Command palette",findL:"Search",kbdH:"Keyboard shortcuts",docL:"Documentation",chgL:"Changelog",aboutH:"About",statsH:"Scorecard",keysH:"API keys",upgrade:"Upgrade",setSearch:"Search settings…",sg_pers:"Personal",sg_acct:"Plan & records",sp_pref:"Preferences",sp_keys:"API keys",sp_kbd:"Keyboard shortcuts",sp_plan:"Plan",sp_stats:"Scorecard",sp_about:"About",sd_pref:"Language and autonomy",sd_keys:"Stored on this computer only. Only the last four characters are shown.",sd_kbd:"Work faster from the keyboard",sd_plan:"This month's tasks and your plan",sd_stats:"How the tasks Rookery handed off went",sd_about:"Version and data location",prefLook:"Display",langL:"Language",langD:"Used for the app and reports",keyOD:"For GPT workers",keyAD:"For Claude workers",noneL:"None",keyChg:"Add or change keys",kbdGen:"General",kbdGo:"Hand off",kbdShow:"Show shortcuts",planL:"This month",planFree:"Free",planPriceD:f=>`After ${f} free tasks`,licEnter:"Enter license key",verL:"Version",upToDate:"Up to date",homeL:"Data folder",openL:"Open",accL:"Account",stoppedTip:"Stopped when the app closed",noRuns:"No tasks yet",qsH:"Try one of these",recentH:"Recent",tasksH:"Tasks",handed:s=>`Handed to ${s}`,panel:"Result panel",close:"Close",newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
  modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
  keyOn:k=>`Key …${k}`,change:"change / add",keyH:"Add an AI key — OpenAI or Anthropic (Claude)",keyNote:"An OpenAI (sk-…) or Anthropic (sk-ant-…) key. Add both and Rookery picks the right AI from either for each task. Keys are stored only on this computer (~/.rookery/agent) and go only to that company. AI costs are billed to your own account.",save:"Save",
  badKey:"That does not look like a key (sk-… or sk-ant-…).",key401:"The provider rejected this key (401).",
@@ -343,7 +400,7 @@ const L2={
  ko:{pvWait:"페이지가 만들어지면 여기에 바로 떠요",stepPlan:"확인 방법 약속",stepDecide:"AI 고르기",stepWork:"만들기",stepCheck:"확인하기",stepReceipt:"확인서",
   sPlan:"확인 방법을 정하는 중…",sConfirm:"약속을 보고 '이대로 시작'을 눌러 주세요",sDecide:"맞는 AI 를 고르는 중…",sThink:"생각하는 중…",sAsk:"허락을 기다려요",sCheck:"확인하는 중…",sLearn:"떨어진 이유를 배우는 중…",
   sPass:(m,n)=>`통과 ${m}/${n}`,sFail:(m,n)=>`못 넘음 ${m}/${n}`,retry:(a,b)=>`다시 ${a}/${b}판`,ctrlEnter:"Ctrl+Enter 로 맡기기",go2:"↑",
-  handTo:s=>`${s} 에게 맡길게요`,workSum:(f,r)=>`파일 ${f}개를 쓰고 명령을 ${r}번 돌렸어요`,checkSum:n=>`약속한 확인 ${n}개를 돌려 봤어요 —`,filesN:n=>`파일 ${n}개`,seeR:"결과 보기",anaH:"로키의 정리",recH:"화면 기록",setH:"⚙ 설정",fuWait:"끝나면 여기서 이어서 시킬 수 있어요",sTeeth:"확인이 진짜 고장을 잡는지 시험하는 중…",
+  handTo:s=>`${s} 에게 맡길게요`,workSum:(f,r)=>`파일 ${f}개를 쓰고 명령을 ${r}번 돌렸어요`,checkSum:n=>`약속한 확인 ${n}개를 돌려 봤어요 —`,filesN:n=>`파일 ${n}개`,seeR:"결과 보기",anaH:"로키의 정리",recH:"화면 기록",setH:"설정",fuWait:"끝나면 여기서 이어서 시킬 수 있어요",sTeeth:"확인이 진짜 고장을 잡는지 시험하는 중…",
   reqSum:"부탁한 걸 다 했나",reqYes:"다 했어요",reqNo:"빠진 게 있어요",reqNote:"약속한 확인과 따로 본 것이라 통과/실패엔 안 셉니다.",
   audSum:p=>`화면 점검 · ${p} —`,audTxt:a=>`휴대폰 넘침 ${a.overflowPx}px · 깨진 그림 ${a.brokenImages} · 글자 대비 부족 ${a.lowContrast}`,audNote:"참고용 — 아직 통과/실패엔 안 셉니다. 대비 기준은 WCAG AA(4.5:1).",
   whyAI:"왜 이 AI 인가요",more:"자세히",tthSum:"일부러 고장 내 보기",tthTxt:(p,c)=>c===p?`고장 ${p}개를 내 봤더니 확인이 ${c}개 다 잡았어요`:`고장 ${p}개를 내 봤더니 확인이 ${c}개만 잡았어요`,tthItem:(f,c,b)=>c?`${f} 를 비웠더니 → ${b} 에서 떨어짐`:`${f} 를 비웠는데 아무 확인도 안 떨어짐 — 이 파일은 확인이 못 지켜요`,
@@ -352,7 +409,7 @@ const L2={
  en:{pvWait:"The page shows up here as soon as it is written",stepPlan:"Promise the checks",stepDecide:"Pick the AI",stepWork:"Build",stepCheck:"Check",stepReceipt:"Receipt",
   grpWait:"Waiting for you",wTag:"needs you",fuPh:"Follow up — e.g. make the button bigger",fuGo:"Follow up",fuOf:s=>`Following up — ${s}`,oneSum:(c,q,th,au)=>[`checks ${c.met}/${c.total} ${c.passed?"passed":"failed"}`,q?(q.pass?"did what you asked":"missed part of the ask"):"",th&&th.planted?(th.caught===th.planted?`caught all ${th.planted} planted faults`:`caught ${th.caught} of ${th.planted} faults`):"",au?`${au} screen issues`:""].filter(Boolean).join(" · "),chkAll:(n,f)=>f?`${f} of ${n} checks failed`:`all ${n} checks passed`,sPlan:"Deciding how to check…",sConfirm:"Review the promise, then press Start",sDecide:"Picking the right AI…",sThink:"Thinking…",sAsk:"Waiting for your OK",sCheck:"Checking…",sLearn:"Learning why it failed…",
   sPass:(m,n)=>`Passed ${m}/${n}`,sFail:(m,n)=>`Not passed ${m}/${n}`,retry:(a,b)=>`retry ${a}/${b}`,ctrlEnter:"Ctrl+Enter to start",go2:"↑",
-  handTo:s=>`Handing this to ${s}`,workSum:(f,r)=>`Wrote ${f} file${f===1?"":"s"} and ran ${r} command${r===1?"":"s"}`,checkSum:n=>`Ran the ${n} promised checks —`,filesN:n=>`${n} file${n===1?"":"s"}`,seeR:"View result",anaH:"Rookery's summary",recH:"Screen recording",setH:"⚙ Settings",fuWait:"You can follow up here when it finishes",sTeeth:"Testing whether the checks really catch faults…",
+  handTo:s=>`Handing this to ${s}`,workSum:(f,r)=>`Wrote ${f} file${f===1?"":"s"} and ran ${r} command${r===1?"":"s"}`,checkSum:n=>`Ran the ${n} promised checks —`,filesN:n=>`${n} file${n===1?"":"s"}`,seeR:"View result",anaH:"Rookery's summary",recH:"Screen recording",setH:"Settings",fuWait:"You can follow up here when it finishes",sTeeth:"Testing whether the checks really catch faults…",
   reqSum:"Did it do what you asked",reqYes:"yes",reqNo:"something is missing",reqNote:"Judged separately from the promised checks — it does not change pass/fail.",
   audSum:p=>`Page audit · ${p} —`,audTxt:a=>`phone overflow ${a.overflowPx}px · broken images ${a.brokenImages} · low contrast ${a.lowContrast}`,audNote:"For reference — not counted in pass/fail yet. Contrast bar: WCAG AA (4.5:1).",
   whyAI:"Why this AI",more:"Details",tthSum:"Breaking it on purpose",tthTxt:(p,c)=>c===p?`broke ${p} things on purpose — the checks caught all ${c}`:`broke ${p} things on purpose — the checks caught only ${c}`,tthItem:(f,c,b)=>c?`emptied ${f} → caught by ${b}`:`emptied ${f} and no check failed — the checks do not guard this file`,
@@ -367,7 +424,7 @@ let lang=(navigator.language||"en").startsWith("ko")?"ko":"en";
 let wsOpen=false;let fuDraft="";let S={},view=null,R=null,es=null,tab="preview",fileSel=null,fileText="",draft=null,showKey=false,needPay=false,folderNow=null,pvSel=null,pvShown="";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const t=k=>L[lang][k];
-const IC={plus:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,clock:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,folder:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,fs:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,up:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`,ok:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,no:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`,inbox:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l1.5 2.5h5L16 13h4"/><path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/></svg>`};
+const IC={search:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,bell:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`,box:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>`,more:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>`,help:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.3-2.4 3.8M12 17h.01"/></svg>`,chev:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,user:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,key:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/></svg>`,kbd:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>`,card:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>`,chart:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,info:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>`,globe:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`,sort:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>`,rows:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,ext:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`,book:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>`,list:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>`,home:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>`,gear:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>`,ck16:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,plus:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,clock:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,folder:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,fs:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,up:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`,ok:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,no:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`,inbox:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l1.5 2.5h5L16 13h4"/><path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/></svg>`};
 const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"x-rookery-token":T,"content-type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
 const tagOf=k=>k==="ai"?`<span class="tag ai">${t("tagAI")}</span>`:k==="page"?`<span class="tag pg">${t("tagP")}</span>`:`<span class="tag m">${t("tagM")}</span>`;
 const 제목=s=>{s=String(s||"").replace(/^(이 폴더에|여기에|여기|in this folder,?)\s*/i,"").replace(/\s*\([^)]*\)/g,"");const m=(s.split(/(?<=[.!?。])\s|\n/)[0]||s).trim().replace(/[.。]$/,"");return m.length>52?m.slice(0,50)+"…":m};
@@ -553,24 +610,160 @@ function wsBody(){
    <div class="small dim" style="margin-top:14px">${t("lockedNote")}</div></div>`;
 }
 /* ── 그리기 ── */
-function paintLeft(){
-  $("#newTx").textContent=t("newTask").replace(/^＋\s*/,"");$("#railNew").classList.toggle("on",!view);$("#shTx").textContent=t("tasksH");
-  const 줄=r=>{const res=r.result;
-    const ic=r.waiting?`<span class="si wt" title="${esc(t("wTag"))}"><i></i></span>`:r.stopped?`<span class="si" title="${esc(t("stoppedTip"))}"><i class="o"></i></span>`:!r.done?`<span class="si"><span class="spin"></span></span>`:res&&res.total?`<span class="si ${res.passed?"p":"f"}" title="${res.met??0}/${res.total}">${res.passed?IC.ok:IC.no}</span>`:`<span class="si"><i class="o"></i></span>`;
-    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}" title="${esc(r.task)}">${ic}<span class="tx">${r.after?"↳ ":""}${esc(제목(r.task))}</span></div>`};
-  const 기다림=(S.runs||[]).filter(r=>r.waiting),묶음=new Map();
-  for(const r of (S.runs||[]).filter(r=>!r.waiting)){const k=(r.folder||"").split(/[\\/]/).filter(Boolean).pop()||"—";if(!묶음.has(k))묶음.set(k,[]);묶음.get(k).push(r)}
-  $("#list").innerHTML=(기다림.length?`<div class="grp">${IC.inbox}${t("grpWait")}<em>${기다림.length}</em></div>`+기다림.map(줄).join(""):"")+`<div class="grp">${IC.clock}${t("recentH")}</div>`+(묶음.size?"":`<div class="empty">${esc(t("noRuns"))}</div>`)+[...묶음].map(([k,rs])=>`<div class="sg" title="${esc(rs[0].folder||"")}">${esc(k)}<em>${rs.length}</em></div>`+rs.map(줄).join("")).join("");
-  document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
-  $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
-   <details class="set" data-o="set" ${opened("set",false)}><summary>${t("setH")}</summary><div><div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
-   <div>${S.hasKey?`${S.keyTail?`OpenAI …${esc(S.keyTail)}`:""}${S.keyTail&&S.aKeyTail?" · ":""}${S.aKeyTail?`Claude …${esc(S.aKeyTail)}`:""} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div><div><a id="lang">한국어 / English</a></div></div></details>
-   <div class="acct" title="${esc(t("statsTip")(S.card||{}))}"><span class="av3">R</span><b>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</b><span class="sp"></span><span class="st2">${esc(t("stats")(S.card||{}))}</span></div>`;
-  document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
-  const u=$("#upd");if(u&&S.zip)u.onclick=()=>api("/api/update",{});
-  const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;goHome()};
-  $("#lang").onclick=()=>{lang=lang==="ko"?"en":"ko";api("/api/settings",{lang});paint()};
+/* ── v8 (12-03) Devin 을 눌러 보며 옮긴 것: 알림함·보관함(트레이), ⋯ 보기 메뉴, 찾기 창(Ctrl K), 설정 쪽, 도움 메뉴, 계정 메뉴 ── */
+let setPg=null,setQ="",inbOpen=false,inbTab="all",popM=null,palOpen=false,palQ="",palTab="all",palI=0;
+const DOC="https://az51826295-sys.github.io/rookery-director/",CHG="https://www.npmjs.com/package/rookery-director?activeTab=versions";
+const U=()=>S.ui||{};
+async function uiSet(p){S.ui={...U(),...p};paint();try{await api("/api/settings",{ui:p})}catch{}}
+const 보관=()=>new Set(U().archived||[]),본것=()=>new Set(U().seen||[]);
+const 알릴=r=>r.waiting||r.done||r.stopped;
+const 안읽음=r=>알릴(r)&&!본것().has(r.id)&&view!==r.id&&!보관().has(r.id);
+function markAll(){uiSet({seen:[...new Set([...(U().seen||[]),...(S.runs||[]).map(r=>r.id)])].slice(-500)})}
+function 전(ms){if(!ms)return"";const x=(Date.now()-ms)/1000;return x<60?t("agoNow"):x<3600?t("agoM")(Math.floor(x/60)):x<86400?t("agoH")(Math.floor(x/3600)):t("agoD")(Math.floor(x/86400))}
+function 상태말(r){const res=r.result;return r.waiting?t("wTag"):r.stopped?t("stoppedTip"):!r.done?t("runningTx"):res&&res.total?`${res.passed?t("passTxt"):t("failTxt")} ${res.met??0}/${res.total}`:t("doneTx")}
+function 아이콘(r){const res=r.result;return r.waiting?`<span class="si wt" title="${esc(t("wTag"))}"><i></i></span>`:r.stopped?`<span class="si" title="${esc(t("stoppedTip"))}"><i class="o"></i></span>`:!r.done?`<span class="si"><span class="spin"></span></span>`:res&&res.total?`<span class="si ${res.passed?"p":"f"}" title="${res.met??0}/${res.total}">${res.passed?IC.ok:IC.no}</span>`:`<span class="si"><i class="o"></i></span>`}
+function 폴더이름(r){return (r.folder||"").split(/[\\/]/).filter(Boolean).pop()||""}
+function inboxView(){const arc=보관(),rs=S.runs||[];
+  const 전체=rs.filter(r=>알릴(r)&&!arc.has(r.id)).sort((a,b)=>(b.upd||0)-(a.upd||0)).slice(0,60),안=전체.filter(안읽음),보=rs.filter(r=>arc.has(r.id));
+  const 목=inbTab==="unread"?안:inbTab==="arc"?보:전체;
+  const 탭=(k,l,n)=>`<button class="${inbTab===k?"on":""}" data-inb="${k}">${esc(l)}${n?` <em>${n}</em>`:""}</button>`;
+  return `<div class="ph"><b>${esc(t("inboxH"))}</b><span class="sp"></span><button class="ib" id="inbAll" title="${esc(t("markAll"))}">${IC.ck16}</button><button class="ib" id="inbX" title="${esc(t("close"))}">${IC.no}</button></div>
+  <div class="pt">${탭("all",t("allT"),0)}${탭("unread",t("unreadT"),안.length)}${탭("arc",t("archH"),보.length)}</div>
+  <div class="pl">${목.length?목.map(r=>`<div class="nt ${안읽음(r)?"un":""}" data-nt="${r.id}">${아이콘(r)}<span class="nb"><b>${esc(제목(r.task))}</b><small>${esc(상태말(r))}${r.upd?` · ${esc(전(r.upd))}`:""}${폴더이름(r)?` · ${esc(폴더이름(r))}`:""}</small></span>${inbTab==="arc"?`<button class="ib" data-unarc="${r.id}" title="${esc(t("unarc"))}">${IC.box}</button>`:안읽음(r)?`<i class="ud"></i>`:""}</div>`).join(""):`<div class="pe">${IC.bell}<b>${esc(inbTab==="arc"?t("noArc"):t("noNt"))}</b><small>${esc(inbTab==="arc"?t("noArcS"):t("noNtS"))}</small></div>`}</div>`}
+function wireInbox(){
+  document.querySelectorAll("[data-inb]").forEach(x=>x.onclick=()=>{inbTab=x.dataset.inb;paintLeft()});
+  document.querySelectorAll("[data-nt]").forEach(x=>x.onclick=()=>{inbOpen=false;open(x.dataset.nt)});
+  document.querySelectorAll("[data-unarc]").forEach(x=>x.onclick=e=>{e.stopPropagation();const a=보관();a.delete(x.dataset.unarc);uiSet({archived:[...a]})});
+  $("#inbX").onclick=()=>{inbOpen=false;paintLeft()};$("#inbAll").onclick=markAll;
 }
+function moreView(){const u=U(),ck=b=>b?`<span class="ck">${IC.ck16}</span>`:"";
+  return `<div class="pop mm"><div class="lb">${esc(t("sortH"))}</div>
+  <button class="mi" data-ui="sort:updated">${IC.sort}<span>${esc(t("sortUpd"))}</span>${ck(u.sort!=="created")}</button>
+  <button class="mi" data-ui="sort:created">${IC.list}<span>${esc(t("sortNew"))}</span>${ck(u.sort==="created")}</button>
+  <div class="lb">${esc(t("groupH"))}</div>
+  <button class="mi" data-ui="group:folder">${IC.box}<span>${esc(t("gFolder"))}</span>${ck(u.group!=="none")}</button>
+  <button class="mi" data-ui="group:none">${IC.rows}<span>${esc(t("gNone"))}</span>${ck(u.group==="none")}</button>
+  <button class="mi" data-ui="compact">${IC.rows}<span>${esc(t("compact"))}</span><i class="sw ${u.compact?"on":""}"></i></button>
+  <div class="lb">${esc(t("actsH"))}</div>
+  <button class="mi" id="mmNew">${IC.plus}<span>${esc(t("newTask").replace(/^＋\s*/,""))}</span><span class="r"><kbd>Ctrl</kbd><kbd>N</kbd></span></button>
+  <button class="mi" id="mmArc">${IC.box}<span>${esc(t("archH"))}</span><span class="r">${보관().size||""}</span></button>
+  <button class="mi" id="mmRead">${IC.ck16}<span>${esc(t("markAll"))}</span></button></div>`}
+function acctMenu(){return `<div class="pop am"><div class="amh"><span class="av4">R</span><span><b>Rookery</b><small>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</small></span></div>
+  <div class="amb"><button class="b2" data-go="pref">${esc(t("setH"))}</button>${S.pro?"":`<button class="b2 up" id="amUp">${esc(t("upgrade"))}</button>`}</div><div class="sep"></div>
+  <button class="mi" data-go="stats">${IC.chart}<span>${esc(t("statsH"))}</span><span class="r">${esc(t("stats")(S.card||{}))}</span></button>
+  <button class="mi" data-go="keys">${IC.key}<span>${esc(t("keysH"))}</span></button>
+  <button class="mi" data-go="plan">${IC.card}<span>${esc(t("sp_plan"))}</span></button></div>`}
+function helpView(){return `<div class="pop hm"><button class="mi" data-go="kbd">${IC.kbd}<span>${esc(t("kbdH"))}</span><span class="r"><kbd>?</kbd></span></button>
+  <button class="mi" id="hDoc">${IC.book}<span>${esc(t("docL"))}</span><span class="r">${IC.ext}</span></button>
+  <button class="mi" id="hChg">${IC.list}<span>${esc(t("chgL"))}</span><span class="r">${IC.ext}</span></button><div class="sep"></div>
+  <button class="mi" data-go="about">${IC.info}<span>${esc(t("aboutH"))}</span><span class="r">v${esc(S.version||"")}</span></button></div>`}
+const SETS=[["pers",[["pref",IC.user],["keys",IC.key],["kbd",IC.kbd]]],["acct",[["plan",IC.card],["stats",IC.chart],["about",IC.info]]]];
+function setNav(){return `<div class="ssr">${IC.search}<input id="setQ" placeholder="${esc(t("setSearch"))}" value="${esc(setQ)}" autocomplete="off"></div>`+SETS.map(([g,its])=>{const v=its.filter(([k])=>!setQ||t("sp_"+k).toLowerCase().includes(setQ.toLowerCase()));return v.length?`<div class="sgl">${esc(t("sg_"+g))}</div>`+v.map(([k,ic])=>`<div class="item ${setPg===k?"on":""}" data-sp="${k}"><span class="si">${ic}</span><span class="tx">${esc(t("sp_"+k))}</span></div>`).join(""):""}).join("")}
+function openSet(k){if(es)es.close();view=null;R=null;setPg=k;inbOpen=false;popM=null;paint()}
+function paintLeft(){
+  const 설정중=!!setPg,a=document.activeElement,aid=a?.id,sel=aid&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null;
+  $("#newTx").textContent=t("newTask").replace(/^＋\s*/,"");
+  $("#railNew").classList.toggle("on",!view&&!설정중);$("#railSet").classList.toggle("on",설정중);$("#railHelp").classList.toggle("on",popM==="help");
+  $("#railFind").title=`${t("findL")} · Ctrl+K`;$("#railSet").title=t("setH");$("#railHelp").title=t("kbdH")+" · ?";
+  $("#shTx").textContent=설정중?t("setH"):t("tasksH");
+  for(const id of ["#new","#moreB","#inbB"])$(id).style.display=설정중?"none":"";
+  $("#moreB").title=t("viewOpt");$("#inbB").title=t("inboxH");
+  const 안N=(S.runs||[]).filter(안읽음).length;$("#inbN").textContent=안N>9?"9+":안N||"";$("#inbN").style.display=안N?"":"none";
+  $("#inbB").classList.toggle("on",inbOpen);$("#moreB").classList.toggle("on",popM==="more");
+  if(설정중){$("#list").innerHTML=setNav();$("#list").classList.remove("compact");
+    document.querySelectorAll("[data-sp]").forEach(x=>x.onclick=()=>{setPg=x.dataset.sp;paint()});
+    const q=$("#setQ");q.oninput=()=>{setQ=q.value;paintLeft()};
+  }else{
+    const u=U(),arc=보관();let rs=(S.runs||[]).filter(r=>!arc.has(r.id));
+    if(u.sort!=="created")rs=[...rs].sort((x,y)=>(y.upd||0)-(x.upd||0));
+    const 줄=r=>`<div class="item ${view===r.id?"on":""} ${안읽음(r)?"un":""}" data-run="${r.id}" title="${esc(r.task)}">${아이콘(r)}<span class="tx">${r.after?"↳ ":""}${esc(제목(r.task))}</span><button class="arc" data-arc="${r.id}" title="${esc(t("arc"))}">${IC.box}</button></div>`;
+    const 기다림=rs.filter(r=>r.waiting),묶음=new Map();
+    for(const r of rs.filter(r=>!r.waiting)){const k=u.group==="none"?"":(폴더이름(r)||"—");if(!묶음.has(k))묶음.set(k,[]);묶음.get(k).push(r)}
+    $("#list").innerHTML=(기다림.length?`<div class="grp">${IC.inbox}${t("grpWait")}<em>${기다림.length}</em></div>`+기다림.map(줄).join(""):"")+`<div class="grp">${IC.clock}${t("recentH")}</div>`+(묶음.size?"":`<div class="empty">${esc(t("noRuns"))}</div>`)+[...묶음].map(([k,g])=>(k?`<div class="sg" title="${esc(g[0].folder||"")}">${esc(k)}<em>${g.length}</em></div>`:"")+g.map(줄).join("")).join("");
+    $("#list").classList.toggle("compact",!!u.compact);
+    document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
+    document.querySelectorAll("[data-arc]").forEach(x=>x.onclick=e=>{e.stopPropagation();uiSet({archived:[...보관(),x.dataset.arc]})});
+  }
+  $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer;margin:0 0 6px"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}${popM==="acct"?acctMenu():""}
+   <button class="acct ${popM==="acct"?"on":""}" data-pop="acct" title="${esc(t("statsTip")(S.card||{}))}"><span class="av3">R</span><b>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</b><span class="cv">${IC.chev}</span></button>`;
+  $("#moreM").innerHTML=popM==="more"?moreView():"";
+  $("#helpM").innerHTML=popM==="help"?helpView():"";
+  $("#inbox").classList.toggle("off",!inbOpen||설정중);if(inbOpen&&!설정중){$("#inbox").innerHTML=inboxView();wireInbox()}
+  const up=$("#upd");if(up&&S.zip)up.onclick=()=>api("/api/update",{});
+  document.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{popM=null;openSet(x.dataset.go)});
+  document.querySelectorAll("[data-ui]").forEach(x=>x.onclick=()=>{const[k,v]=x.dataset.ui.split(":");popM=null;uiSet(k==="compact"?{compact:!U().compact}:{[k]:v})});
+  const g=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{popM=null;f();paintLeft()}};
+  g("#mmNew",goHome);g("#mmArc",()=>{inbOpen=true;inbTab="arc"});g("#mmRead",markAll);g("#amUp",()=>api("/api/buy",{}));
+  g("#hDoc",()=>window.open(DOC,"_blank"));g("#hChg",()=>window.open(CHG,"_blank"));
+  if(aid){const b2=document.getElementById(aid);if(b2&&b2!==a){b2.focus();if(sel)try{b2.setSelectionRange(sel[0],sel[1])}catch{}}}
+}
+function setView(){const k=setPg;
+  const 줄=(l,d,r)=>`<div class="srow"><span class="sl"><b>${esc(l)}</b>${d?`<small>${esc(d)}</small>`:""}</span><span class="sr">${r}</span></div>`;
+  const 칸=(h,rows)=>`${h?`<div class="sh2">${esc(h)}</div>`:""}<div class="scard">${rows}</div>`;
+  const sel=(id,opts,cur)=>`<select class="ssel" id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${v===cur?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  const 없음=`<span class="dim">${esc(t("noneL"))}</span>`;let body="";
+  if(k==="pref")body=칸(t("prefLook"),줄(t("langL"),t("langD"),sel("sLang",[["ko","한국어"],["en","English"]],lang)))+칸(t("mode"),["every","risky","auto"].map(m=>`<label class="srow rad"><span class="sl"><b>${esc(t("modes")[m])}</b><small>${esc(t("modeNote")[m])}</small></span><input type="radio" name="sMode" value="${m}" ${(S.mode||"risky")===m?"checked":""}></label>`).join(""));
+  if(k==="keys")body=칸("",줄("OpenAI",t("keyOD"),S.keyTail?`<code>…${esc(S.keyTail)}</code>`:없음)+줄("Claude",t("keyAD"),S.aKeyTail?`<code>…${esc(S.aKeyTail)}</code>`:없음))+`<div class="sact"><button class="b2" id="sKey">${esc(t("keyChg"))}</button></div>`;
+  if(k==="kbd")body=칸(t("kbdGen"),[[t("newTask").replace(/^＋\s*/,""),["Ctrl","N"]],[t("palH"),["Ctrl","K"]],[t("kbdGo"),["Ctrl","Enter"]],[t("kbdShow"),["?"]],[t("close"),["Esc"]]].map(([l,ks])=>줄(l,"",ks.map(x=>`<kbd>${esc(x)}</kbd>`).join(""))).join(""));
+  if(k==="plan")body=칸("",줄(t("planL"),S.pro?"Pro":t("planFree"),`<b>${S.used||0} / ${S.pro?"∞":(S.free||10)}</b>`)+줄("Pro",t("planPriceD")(S.free||10),`$${S.price||9}`))+`<div class="sact">${S.pro?"":`<button class="b2 up" id="sBuy">${esc(t("upgrade"))}</button>`}<button class="b2" id="sLic">${esc(t("licEnter"))}</button></div>`;
+  if(k==="stats")body=칸("",줄(t("statsH"),t("statsTip")(S.card||{}),esc(t("stats")(S.card||{}))));
+  if(k==="about")body=칸("",줄(t("verL"),S.update?t("upd")(S.update):t("upToDate"),`v${esc(S.version||"")}`)+줄(t("homeL"),"",`<code class="pth" title="${esc(S.home||"")}">${esc(S.home||"")}</code>`)+줄(t("docL"),"",`<a id="sDoc">${esc(t("openL"))} ↗</a>`));
+  return `<div class="sbar"><span>${esc(t("setH"))}</span><span class="sepr">›</span><span>${esc(t("sp_"+k))}</span></div><div class="spage"><div class="scol"><h3>${esc(t("sp_"+k))}</h3><div class="sdesc">${esc(t("sd_"+k))}</div>${body}</div></div>`}
+function wireSet(){const l=$("#sLang");if(l)l.onchange=()=>{lang=l.value;api("/api/settings",{lang});paint()};
+  document.querySelectorAll('[name="sMode"]').forEach(x=>x.onchange=async()=>{S.mode=x.value;await api("/api/settings",{mode:S.mode})});
+  const k=$("#sKey");if(k)k.onclick=()=>{showKey=true;goHome()};
+  const b=$("#sBuy");if(b)b.onclick=()=>api("/api/buy",{});
+  const c=$("#sLic");if(c)c.onclick=()=>{needPay=true;goHome()};
+  const d=$("#sDoc");if(d)d.onclick=()=>window.open(DOC,"_blank");}
+/* 찾기 창 — Devin 의 Type a command or search */
+function palItems(){const q=palQ.trim().toLowerCase(),맞=x=>!q||String(x||"").toLowerCase().includes(q);
+  const acts=[
+    {ic:IC.home,l:t("palHome"),go:()=>goHome()},
+    {ic:IC.folder,l:t("palFolder"),go:async()=>{goHome();const r=await api("/api/pick-folder");if(r.folder){folderNow=r.folder;paint()}}},
+    {ic:IC.bell,l:t("inboxH"),go:()=>{inbOpen=true;inbTab="all";paintLeft()}},
+    {ic:IC.box,l:t("archH"),go:()=>{inbOpen=true;inbTab="arc";paintLeft()}},
+    {ic:IC.ck16,l:t("markAll"),go:markAll},
+    {ic:IC.gear,l:t("setH"),go:()=>openSet("pref")},
+    {ic:IC.key,l:t("keysH"),go:()=>openSet("keys")},
+    {ic:IC.globe,l:t("palLang"),go:()=>{lang=lang==="ko"?"en":"ko";api("/api/settings",{lang});paint()}},
+    {ic:IC.kbd,l:t("kbdH"),k:"?",go:()=>openSet("kbd")},
+  ].filter(x=>맞(x.l)).map(x=>({...x,sec:"acts"}));
+  const runs=(S.runs||[]).filter(r=>맞(r.task)||맞(r.folder)).slice(0,palTab==="runs"?40:6).map(r=>({sec:"runs",ic:아이콘(r),l:제목(r.task),h:폴더이름(r),go:()=>open(r.id)}));
+  const qq=palQ.trim();
+  const top=qq?[{sec:"top",ic:IC.plus,l:t("palStartQ"),h:`“${qq}”`,go:()=>{goHome();const ta=$("#task");if(ta){ta.value=qq;ta.focus()}}}]:[{sec:"top",ic:IC.plus,l:t("palStart"),k:"Ctrl N",go:()=>goHome()},{sec:"top",ic:IC.search,l:t("palFind"),stay:true,go:()=>{palTab="runs";palI=0;palPaint()}}];
+  return palTab==="runs"?runs:palTab==="acts"?acts:[...top,...runs,...acts]}
+function palPaint(){const el=$("#pal");el.classList.toggle("off",!palOpen);if(!palOpen){el.innerHTML="";return}
+  const it=palItems();palI=Math.max(0,Math.min(palI,it.length-1));let 앞="";const 머리={runs:t("tasksH"),acts:t("actsH")};
+  const rows=it.map((x,i)=>{const h=palTab==="all"&&x.sec!==앞&&머리[x.sec]?`<div class="lb">${esc(머리[x.sec])}</div>`:"";앞=x.sec;return h+`<button class="pi ${i===palI?"on":""}" data-pi="${i}"><span class="pic">${x.ic}</span><span class="pl1">${esc(x.l)}${x.h?` <small>${esc(x.h)}</small>`:""}</span>${x.k?`<span class="pk">${x.k.split(" ").map(z=>`<kbd>${esc(z)}</kbd>`).join("")}</span>`:""}</button>`}).join("");
+  const 탭=(k,l)=>`<button class="${palTab===k?"on":""}" data-pt="${k}">${esc(l)}</button>`;
+  const had=$("#palIn"),sel=had?[had.selectionStart,had.selectionEnd]:null;
+  el.innerHTML=`<div class="pbox"><div class="pin">${IC.search}<input id="palIn" placeholder="${esc(t("palPh"))}" value="${esc(palQ)}" autocomplete="off" spellcheck="false"></div><div class="ptab">${탭("all",t("allT"))}${탭("runs",t("tasksH"))}${탭("acts",t("actsH"))}</div><div class="plist">${rows||`<div class="pe2">${esc(t("noHit"))}</div>`}</div><div class="pfoot"><span><kbd>↑</kbd><kbd>↓</kbd> ${esc(t("palNav"))}</span><span><kbd>tab</kbd> ${esc(t("palCat"))}</span><span><kbd>esc</kbd> ${esc(t("close"))}</span><span class="sp"></span><span><kbd>↵</kbd> ${esc(t("palSel"))}</span></div></div>`;
+  const inp=$("#palIn");inp.focus();if(sel)inp.setSelectionRange(sel[0],sel[1]);
+  inp.oninput=()=>{palQ=inp.value;palI=0;palPaint()};
+  document.querySelectorAll("[data-pi]").forEach(x=>x.onclick=()=>palGo(it[+x.dataset.pi]));
+  document.querySelectorAll("[data-pt]").forEach(x=>x.onclick=()=>{palTab=x.dataset.pt;palI=0;palPaint()});
+  el.onclick=e=>{if(e.target===el)palClose()};
+  $(".plist .pi.on")?.scrollIntoView({block:"nearest"});
+}
+function palGo(x){if(!x)return;if(x.stay){x.go();return}palClose();x.go()}
+function palOpenF(){palOpen=true;palQ="";palTab="all";palI=0;popM=null;paintLeft();palPaint()}
+function palClose(){palOpen=false;palPaint()}
+document.addEventListener("click",e=>{
+  const b=e.target.closest?.("[data-pop]");if(b){popM=popM===b.dataset.pop?null:b.dataset.pop;paintLeft();return}
+  if(popM&&!e.target.closest?.(".pop")){popM=null;paintLeft()}
+});
+document.addEventListener("keydown",e=>{const k=(e.key||"").toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&k==="k"){e.preventDefault();palOpen?palClose():palOpenF();return}
+  if(palOpen){const it=palItems();
+    if(k==="escape"){e.preventDefault();palClose()}
+    else if(k==="arrowdown"){e.preventDefault();palI=Math.min(palI+1,it.length-1);palPaint()}
+    else if(k==="arrowup"){e.preventDefault();palI=Math.max(palI-1,0);palPaint()}
+    else if(k==="enter"){e.preventDefault();palGo(it[palI])}
+    else if(k==="tab"){e.preventDefault();const o=["all","runs","acts"];palTab=o[(o.indexOf(palTab)+(e.shiftKey?2:1))%3];palI=0;palPaint()}
+    return}
+  if(k==="escape"&&(popM||inbOpen)){popM=null;inbOpen=false;paintLeft();return}
+  if(e.key==="?"&&!/^(input|textarea|select)$/i.test(document.activeElement?.tagName||"")){e.preventDefault();openSet("kbd")}
+});
 function paintWs(){
   if(!view)return;
   $("#ws").classList.toggle("off",!wsOpen);document.body.classList.toggle("wsopen",wsOpen&&!!view);
@@ -581,9 +774,10 @@ function paintWs(){
   wireWs();
 }
 function paint(){
-  document.body.classList.toggle("home",!view);
+  document.body.classList.toggle("home",!view);document.body.classList.toggle("setp",!!setPg);
   paintLeft();
   const c=$("#chat");
+  if(setPg){c.innerHTML=setView();wireSet();return}
   if(!view){const keep=$("#task")?.value;c.innerHTML=homeView();if(keep)$("#task").value=keep;wireHome();return}
   const f=$("#flow"),atEnd=!f||f.scrollHeight-f.scrollTop-f.clientHeight<90,keep=f?.scrollTop||0;
   c.innerHTML=chatView();wireChat();const f2=$("#flow");f2.scrollTop=atEnd?f2.scrollHeight:keep;
@@ -634,6 +828,7 @@ function wireWs(){
   document.querySelectorAll("[data-file]").forEach(x=>x.onclick=async()=>{fileSel=x.dataset.file;const r=await api(`/api/file?run=${view}&path=${encodeURIComponent(fileSel)}`);fileText=r.text??"(…)";pvShown="";paintWs()});
 }
 function open(id){
+  setPg=null;if(!본것().has(id)){S.ui={...U(),seen:[...본것(),id].slice(-500)};api("/api/settings",{ui:{seen:S.ui.seen}})}
   if(es)es.close();view=id;R=fresh();tab="preview";wsOpen=false;fileSel=null;draft=null;pvSel=null;pvShown="";paint();
   es=new EventSource(`/api/events?run=${id}&t=${T}`);
   let q=null;es.onmessage=m=>{const ev=JSON.parse(m.data);reduce(ev);
@@ -644,12 +839,12 @@ function open(id){
     if(ev.type==="end"){es.close();load()}
     if(!q)q=requestAnimationFrame(()=>{q=null;if(!(R.confirming&&document.activeElement&&document.activeElement.dataset.k))paint()})};
 }
-function goHome(){if(es)es.close();view=null;R=null;paint()}
-$("#new").onclick=goHome;$("#railNew").onclick=goHome;$("#railSet").onclick=()=>{열림.set("set",!열림.get("set"));paintLeft()};
+function goHome(){if(es)es.close();view=null;R=null;setPg=null;paint()}
+$("#new").onclick=goHome;$("#railNew").onclick=goHome;$("#railSet").onclick=()=>{setPg?goHome():openSet("pref")};$("#railFind").onclick=palOpenF;$("#inbB").onclick=()=>{inbOpen=!inbOpen;popM=null;paintLeft()};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();goHome()}});
 // 시계 — 상태 줄의 걸린 시간만 1초마다 바꾼다(전체를 다시 그리지 않는다)
 setInterval(()=>{if(view&&R&&!R.done&&!R.ended){const m=$("#meta");if(m)m.textContent=`${t("secs")(초())} · ${t("won")(R.usd||0)}`}},1000);
-async function load(){S=await api("/api/state");if(S.lang)lang=S.lang;paint()}
-setInterval(async()=>{if(!(S.runs||[]).some(r=>!r.done))return;try{const n=await api("/api/state");S.runs=n.runs;S.card=n.card;S.used=n.used;paintLeft()}catch{}},3000);
+async function load(){S=await api("/api/state");if(S.lang)lang=S.lang;if(S.ui&&!S.ui.seen&&(S.runs||[]).length){S.ui.seen=S.runs.map(r=>r.id);api("/api/settings",{ui:{seen:S.ui.seen}})}paint()}
+setInterval(async()=>{if(!(S.runs||[]).some(r=>!r.done&&!r.stopped))return;try{const n=await api("/api/state");S.runs=n.runs;S.card=n.card;S.used=n.used;paintLeft()}catch{}},3000);
 load();
 </script></body></html>
