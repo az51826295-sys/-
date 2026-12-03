@@ -10,6 +10,14 @@
  */
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+/** 12-03 **브라우저를 닫은 뒤 남은 뒷정리 오류가 앱을 죽였다** — 윈도에서 Chrome 이 아직 잡고 있는 임시 프로필(puppeteer_dev_chrome_profile-무엇 안의 lockfile)을
+    puppeteer 가 지우다 EBUSY 를 내고, 그 약속은 누구도 받지 않는다(close() 는 이미 catch 했다). 노드 기본값은 그런 거절에 프로세스를 끈다 →
+    일하던 앱이 통째로 꺼지고 목록엔 "멈춤" 이 남는다(검사 도구 agent_teeth_check 가 두 번 이렇게 튕겼다). 그 한 가지만 삼키고 나머지는 원래대로 던진다. */
+process.on("unhandledRejection", (e) => {
+  const m = `${(e as { code?: string })?.code ?? ""} ${(e as Error)?.message ?? e}`;
+  if (/E(BUSY|PERM)/.test(m) && /puppeteer_dev_(chrome_)?profile/.test(m)) return;
+  throw e;
+});
 import { platform } from "node:os";
 import { pathToFileURL } from "node:url";
 

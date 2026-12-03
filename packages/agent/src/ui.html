@@ -288,6 +288,7 @@ aside.l{position:relative}.frame{position:relative}
 .pop .sep{height:1px;background:var(--line);margin:4px 2px}
 .sw{margin-left:auto;width:26px;height:16px;border-radius:8px;background:rgba(0,0,0,.15);position:relative;flex:none}.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.15s}.sw.on{background:#2563eb}.sw.on::after{left:12px}
 .mm{top:44px;right:12px;width:250px}
+#helpM{position:fixed;left:0;top:0;width:0;height:0;z-index:40}
 .hm{position:fixed;left:56px;bottom:48px;width:240px}
 .foot{position:relative}.am{left:0;right:0;bottom:calc(100% + 4px)}
 .amh{display:flex;gap:10px;align-items:center;padding:8px}.av4{width:32px;height:32px;border-radius:8px;background:var(--sel);display:grid;place-items:center;font:500 15px Inter,"Segoe UI",sans-serif;color:var(--dim);flex:none}.amh b{display:block;font-weight:500;font-size:13px}.amh small{font-size:12px;color:var(--dim)}
@@ -337,6 +338,18 @@ kbd{font:11px Inter,"Segoe UI",sans-serif;color:var(--dim);background:var(--sel)
 .gt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsi.ok .gt{color:rgba(25,25,25,.4);text-decoration:line-through}.gr{color:var(--dim);display:grid}
 .mic{width:28px;height:28px;border-radius:9999px;border:0;background:none;color:var(--dim);display:grid;place-items:center;padding:0;margin-right:2px;cursor:pointer}.mic:hover{background:var(--hov);color:var(--ink)}
 .mic svg{margin:0!important;color:inherit!important;display:block}.mic.on{color:#dc2626;animation:micp 1.2s infinite}@keyframes micp{0%,100%{background:rgba(220,38,38,.08)}50%{background:rgba(220,38,38,.2)}}
+/* ── v10 검토 판 — Devin Review 의 지적 카드 */
+.ln0{font-size:13px;color:var(--dim);display:flex;gap:8px;align-items:center;padding:2px 0}
+.rvc{background:#fff;border:.8px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.rvh{display:flex;gap:8px;align-items:baseline}.rvh b{font-size:14px;font-weight:500}.rvh .dim{font-size:12.5px}
+.rvc .ana{font-size:13px;line-height:1.6}
+.fnd{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px}.fnd.ok{color:#16a34a;flex-direction:row;align-items:center;gap:6px}
+.fdh{display:flex;gap:8px;align-items:center}.fdh b{font-weight:500;font-size:13px}
+.sev{font-size:11px;font-weight:500;border-radius:4px;padding:1px 6px;flex:none}.sev.high{background:#fee2e2;color:#b91c1c}.sev.medium{background:#fef3c7;color:#92400e}.sev.low{background:var(--sel);color:var(--dim)}
+.mch{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:#16a34a;margin-left:auto}.mch svg{width:12px;height:12px}
+.fl2{font:12px Consolas,monospace;color:var(--dim);align-self:flex-start}
+.fdd{font-size:13px;line-height:1.55}.fdx{font-size:12.5px;color:var(--dim)}.fdx span{font-weight:500;color:var(--ink)}
+.rvc .btns{display:flex;justify-content:flex-end}
 </style></head><body class="home">
 <nav class="rail"><i class="rlogo">R</i><button class="ri" id="railNew" title="Ctrl+N"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button><button class="ri" id="railFind" title="Ctrl+K"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><span class="sp"></span><button class="ri" id="railHelp" data-pop="help"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.3-2.4 3.8M12 17h.01"/></svg></button><button class="ri" id="railSet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
 <div class="frame">
@@ -355,7 +368,7 @@ kbd{font:11px Inter,"Segoe UI",sans-serif;color:var(--dim);background:var(--sel)
 <script>
 const T="__TOKEN__";
 const L={
-ko:{gsH:"시작하기",gs1:"API 열쇠 넣기",gs2:"폴더 고르기",gs3:"첫 일 맡기기",gs4:"결과 확인하기",gs5:"맡기는 정도 정하기",gs6:"찾기 창 열어 보기 (Ctrl K)",micTip:"말로 적기 — 크롬이 목소리를 구글 서버로 보내 글자로 바꿔요",micNo:"마이크 허락이 필요해요 — 주소창 왼쪽 자물쇠에서 켜 주세요",micFail:"받아쓰기가 안 됐어요 — 크롬·엣지에서만 돼요",inboxH:"알림",allT:"전체",unreadT:"안 읽음",archH:"보관함",arc:"보관하기",unarc:"꺼내기",markAll:"모두 읽음 표시",noNt:"알림이 아직 없어요",noNtS:"끝난 일과 나를 기다리는 일이 여기 모여요.",noArc:"보관한 일이 없어요",noArcS:"목록에서 일 위에 마우스를 올리면 보관 단추가 나와요.",agoNow:"방금",agoM:n=>`${n}분 전`,agoH:n=>`${n}시간 전`,agoD:n=>`${n}일 전`,runningTx:"도는 중",doneTx:"끝남",sortH:"정렬",sortUpd:"최근 바뀐 순",sortNew:"만든 순",groupH:"묶기",gFolder:"폴더별",gNone:"안 묶음",compact:"촘촘하게 보기",actsH:"동작",viewOpt:"보기 설정",palPh:"명령이나 일 찾기…",palStart:"새 일 시작",palStartQ:"이 글로 새 일 시작",palFind:"작업 찾기…",palHome:"처음 화면",palFolder:"폴더 고르기",palLang:"언어 바꾸기 (한국어 / English)",palNav:"이동",palCat:"종류",palSel:"고르기",noHit:"맞는 게 없어요",palH:"명령 창",findL:"찾기",kbdH:"단축키",docL:"문서",chgL:"바뀐 점",aboutH:"버전 정보",statsH:"성적표",keysH:"API 열쇠",upgrade:"Pro 받기",setSearch:"설정 찾기…",sg_pers:"개인",sg_acct:"요금·기록",sp_pref:"기본 설정",sp_keys:"API 열쇠",sp_kbd:"단축키",sp_plan:"요금",sp_stats:"성적표",sp_about:"버전 정보",sd_pref:"언어와 맡기는 정도",sd_keys:"이 컴퓨터에만 저장돼요. 화면엔 끝 네 자리만 보여요.",sd_kbd:"키보드로 빠르게",sd_plan:"이번 달 맡긴 일과 요금",sd_stats:"로키가 맡긴 일을 어떻게 해냈는지",sd_about:"판과 저장 위치",prefLook:"화면",langL:"언어",langD:"화면과 보고에 쓰는 말",keyOD:"GPT 계열 일꾼",keyAD:"Claude 계열 일꾼",noneL:"없음",keyChg:"열쇠 넣기·바꾸기",kbdGen:"일반",kbdGo:"맡기기",kbdShow:"단축키 보기",planL:"이번 달",planFree:"무료",planPriceD:f=>`무료 ${f}개 뒤엔 Pro`,licEnter:"라이선스 키 넣기",verL:"판",upToDate:"최신이에요",homeL:"저장 위치",openL:"열기",accL:"계정",stoppedTip:"앱이 꺼지며 멈춘 일",noRuns:"아직 맡긴 일이 없어요",qsH:"이렇게 시작해 보세요",recentH:"최근",tasksH:"작업",handed:s=>`${s} 에게 맡김`,panel:"결과 창",close:"닫기",newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
+ko:{kBuild:"만들기·고치기",kBuildN:"고치고, 약속한 확인을 넘을 때까지 다시 해요",kRev:"검토만",kRevN:"고치지 않고 읽어서 문제 목록만 — git 폴더면 바뀐 부분을 봐요",revPh:"무엇을 중점으로 볼지 적어도 되고, 비워 두면 바뀐 코드를 전부 봐요",rvRun:"코드를 읽는 중…",rvGather:"볼 코드를 모으는 중…",rvMachine:"기계로 먼저 확인하는 중…",rvPick:"읽을 AI 를 고르는 중…",rvH:"검토 결과",rvPill:(n,h)=>n?`문제 ${n}개${h?` · 심각 ${h}`:""}`:"문제를 못 찾았어요",rvNone:"문제를 못 찾았어요",rvScope:{changes:"안 올린 변경",commit:"마지막 커밋",folder:"폴더 전체"},rvSev:{high:"심각",medium:"보통",low:"가벼움"},rvFix:"고치는 법",rvMach:"기계 확인",rvMachOk:"기계도 확인",rvFixAll:"이 문제들 고쳐 맡기기",rvFixTx:f=>`검토에서 나온 문제를 고쳐 줘:\n${f}`,rvBy:s=>`${s} 가 읽음`,gsH:"시작하기",gs1:"API 열쇠 넣기",gs2:"폴더 고르기",gs3:"첫 일 맡기기",gs4:"결과 확인하기",gs5:"맡기는 정도 정하기",gs6:"찾기 창 열어 보기 (Ctrl K)",micTip:"말로 적기 — 크롬이 목소리를 구글 서버로 보내 글자로 바꿔요",micNo:"마이크 허락이 필요해요 — 주소창 왼쪽 자물쇠에서 켜 주세요",micFail:"받아쓰기가 안 됐어요 — 크롬·엣지에서만 돼요",inboxH:"알림",allT:"전체",unreadT:"안 읽음",archH:"보관함",arc:"보관하기",unarc:"꺼내기",markAll:"모두 읽음 표시",noNt:"알림이 아직 없어요",noNtS:"끝난 일과 나를 기다리는 일이 여기 모여요.",noArc:"보관한 일이 없어요",noArcS:"목록에서 일 위에 마우스를 올리면 보관 단추가 나와요.",agoNow:"방금",agoM:n=>`${n}분 전`,agoH:n=>`${n}시간 전`,agoD:n=>`${n}일 전`,runningTx:"도는 중",doneTx:"끝남",sortH:"정렬",sortUpd:"최근 바뀐 순",sortNew:"만든 순",groupH:"묶기",gFolder:"폴더별",gNone:"안 묶음",compact:"촘촘하게 보기",actsH:"동작",viewOpt:"보기 설정",palPh:"명령이나 일 찾기…",palStart:"새 일 시작",palStartQ:"이 글로 새 일 시작",palFind:"작업 찾기…",palHome:"처음 화면",palFolder:"폴더 고르기",palLang:"언어 바꾸기 (한국어 / English)",palNav:"이동",palCat:"종류",palSel:"고르기",noHit:"맞는 게 없어요",palH:"명령 창",findL:"찾기",kbdH:"단축키",docL:"문서",chgL:"바뀐 점",aboutH:"버전 정보",statsH:"성적표",keysH:"API 열쇠",upgrade:"Pro 받기",setSearch:"설정 찾기…",sg_pers:"개인",sg_acct:"요금·기록",sp_pref:"기본 설정",sp_keys:"API 열쇠",sp_kbd:"단축키",sp_plan:"요금",sp_stats:"성적표",sp_about:"버전 정보",sd_pref:"언어와 맡기는 정도",sd_keys:"이 컴퓨터에만 저장돼요. 화면엔 끝 네 자리만 보여요.",sd_kbd:"키보드로 빠르게",sd_plan:"이번 달 맡긴 일과 요금",sd_stats:"로키가 맡긴 일을 어떻게 해냈는지",sd_about:"판과 저장 위치",prefLook:"화면",langL:"언어",langD:"화면과 보고에 쓰는 말",keyOD:"GPT 계열 일꾼",keyAD:"Claude 계열 일꾼",noneL:"없음",keyChg:"열쇠 넣기·바꾸기",kbdGen:"일반",kbdGo:"맡기기",kbdShow:"단축키 보기",planL:"이번 달",planFree:"무료",planPriceD:f=>`무료 ${f}개 뒤엔 Pro`,licEnter:"라이선스 키 넣기",verL:"판",upToDate:"최신이에요",homeL:"저장 위치",openL:"열기",accL:"계정",stoppedTip:"앱이 꺼지며 멈춘 일",noRuns:"아직 맡긴 일이 없어요",qsH:"이렇게 시작해 보세요",recentH:"최근",tasksH:"작업",handed:s=>`${s} 에게 맡김`,panel:"결과 창",close:"닫기",newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
  modeNote:{every:"명령마다 묻습니다(같은 명령은 한 번만).",risky:"설치·인터넷·이동 같은 명령만 묻습니다. 시험 돌리기는 묻지 않아요.",auto:"묻지 않고 돌립니다. 지우기·밖으로 보내기는 그래도 묻습니다."},
  keyOn:k=>`열쇠 …${k}`,change:"바꾸기·더하기",keyH:"AI 열쇠를 넣어 주세요 — OpenAI 또는 Anthropic(Claude)",keyNote:"OpenAI(sk-…)나 Anthropic(sk-ant-…) 열쇠. 둘 다 넣으면 로키가 일마다 맞는 AI 를 둘 중에서 골라요. 열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 그 회사로만 갑니다. AI 값은 내 계정에서 나가요.",save:"저장",
  badKey:"열쇠 모양이 아니에요 (sk-… 또는 sk-ant-…).",key401:"그 회사가 이 열쇠를 거절했어요(401).",
@@ -381,7 +394,7 @@ ko:{gsH:"시작하기",gs1:"API 열쇠 넣기",gs2:"폴더 고르기",gs3:"첫 �
  saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
  plan:(u,f,p)=>p?"Pro — 무제한":`이번 달 무료 ${Math.min(u,f)}/${f}`,payH:"이번 달 무료 일을 다 썼어요",payS:(f,pr)=>`한 달에 ${f}개까지는 무료예요. 계속하려면 Pro(${pr}/월, 무제한)를 사고, 메일로 온 키를 넣어 주세요. AI 값은 지금처럼 내 OpenAI 계정에서 나가요.`,buy:"Pro 사기",licPh:"Pro 키 (메일로 받은 것)",licSave:"키 넣기",licBad:"키를 확인하지 못했어요(틀렸거나 해지됨).",
  stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}`,statsTip:c=>[c.pair?`예측 오차 — 로키 ${c.pair.rookery.toFixed(2)} / 기계 ${c.pair.machine.toFixed(2)} (0 에 가까울수록 정확. 로키가 기계보다 크면 판단 값이 헛돈)`:c.brier!=null?`예측 오차 ${c.brier.toFixed(2)}`:"",c.learnN?`배울 거리 ${c.learnN} — 끝난 일마다 계획·결과·교훈을 이 컴퓨터(learn.jsonl)에만 모아 둡니다. 아직 학습은 안 하고 어디로도 안 보냅니다.`:""].filter(Boolean).join("\n"),running:"진행 중"},
-en:{gsH:"Getting started",gs1:"Add an API key",gs2:"Pick a folder",gs3:"Hand off a first task",gs4:"Check a result",gs5:"Choose autonomy",gs6:"Open the command palette (Ctrl K)",micTip:"Dictate — Chrome sends your voice to Google to transcribe",micNo:"Microphone blocked — allow it from the lock icon in the address bar",micFail:"Dictation failed — works in Chrome or Edge only",inboxH:"Notifications",allT:"All",unreadT:"Unread",archH:"Archive",arc:"Archive",unarc:"Unarchive",markAll:"Mark all read",noNt:"No notifications yet",noNtS:"Finished tasks and tasks waiting on you show up here.",noArc:"Nothing archived",noArcS:"Hover a task in the list to archive it.",agoNow:"just now",agoM:n=>`${n}m ago`,agoH:n=>`${n}h ago`,agoD:n=>`${n}d ago`,runningTx:"Running",doneTx:"Done",sortH:"Sort",sortUpd:"Last updated",sortNew:"Created",groupH:"Group",gFolder:"By folder",gNone:"None",compact:"Compact view",actsH:"Actions",viewOpt:"View options",palPh:"Type a command or search…",palStart:"Start a new task",palStartQ:"Start a task with",palFind:"Search tasks…",palHome:"Home",palFolder:"Pick a folder",palLang:"Switch language (한국어 / English)",palNav:"Navigate",palCat:"Category",palSel:"Select",noHit:"No matches",palH:"Command palette",findL:"Search",kbdH:"Keyboard shortcuts",docL:"Documentation",chgL:"Changelog",aboutH:"About",statsH:"Scorecard",keysH:"API keys",upgrade:"Upgrade",setSearch:"Search settings…",sg_pers:"Personal",sg_acct:"Plan & records",sp_pref:"Preferences",sp_keys:"API keys",sp_kbd:"Keyboard shortcuts",sp_plan:"Plan",sp_stats:"Scorecard",sp_about:"About",sd_pref:"Language and autonomy",sd_keys:"Stored on this computer only. Only the last four characters are shown.",sd_kbd:"Work faster from the keyboard",sd_plan:"This month's tasks and your plan",sd_stats:"How the tasks Rookery handed off went",sd_about:"Version and data location",prefLook:"Display",langL:"Language",langD:"Used for the app and reports",keyOD:"For GPT workers",keyAD:"For Claude workers",noneL:"None",keyChg:"Add or change keys",kbdGen:"General",kbdGo:"Hand off",kbdShow:"Show shortcuts",planL:"This month",planFree:"Free",planPriceD:f=>`After ${f} free tasks`,licEnter:"Enter license key",verL:"Version",upToDate:"Up to date",homeL:"Data folder",openL:"Open",accL:"Account",stoppedTip:"Stopped when the app closed",noRuns:"No tasks yet",qsH:"Try one of these",recentH:"Recent",tasksH:"Tasks",handed:s=>`Handed to ${s}`,panel:"Result panel",close:"Close",newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
+en:{kBuild:"Build & fix",kBuildN:"Edits, then retries until the promised checks pass",kRev:"Review only",kRevN:"Reads without editing and lists problems — in a git folder it looks at what changed",revPh:"Say what to focus on, or leave empty to review all changed code",rvRun:"Reading the code…",rvGather:"Gathering the code to review…",rvMachine:"Running machine checks first…",rvPick:"Picking the AI to read it…",rvH:"Review",rvPill:(n,h)=>n?`${n} problem${n>1?"s":""}${h?` · ${h} serious`:""}`:"No problems found",rvNone:"No problems found",rvScope:{changes:"uncommitted changes",commit:"last commit",folder:"whole folder"},rvSev:{high:"serious",medium:"medium",low:"minor"},rvFix:"Fix",rvMach:"Machine checks",rvMachOk:"machine-confirmed",rvFixAll:"Hand off fixing these",rvFixTx:f=>`Fix the problems the review found:\n${f}`,rvBy:s=>`read by ${s}`,gsH:"Getting started",gs1:"Add an API key",gs2:"Pick a folder",gs3:"Hand off a first task",gs4:"Check a result",gs5:"Choose autonomy",gs6:"Open the command palette (Ctrl K)",micTip:"Dictate — Chrome sends your voice to Google to transcribe",micNo:"Microphone blocked — allow it from the lock icon in the address bar",micFail:"Dictation failed — works in Chrome or Edge only",inboxH:"Notifications",allT:"All",unreadT:"Unread",archH:"Archive",arc:"Archive",unarc:"Unarchive",markAll:"Mark all read",noNt:"No notifications yet",noNtS:"Finished tasks and tasks waiting on you show up here.",noArc:"Nothing archived",noArcS:"Hover a task in the list to archive it.",agoNow:"just now",agoM:n=>`${n}m ago`,agoH:n=>`${n}h ago`,agoD:n=>`${n}d ago`,runningTx:"Running",doneTx:"Done",sortH:"Sort",sortUpd:"Last updated",sortNew:"Created",groupH:"Group",gFolder:"By folder",gNone:"None",compact:"Compact view",actsH:"Actions",viewOpt:"View options",palPh:"Type a command or search…",palStart:"Start a new task",palStartQ:"Start a task with",palFind:"Search tasks…",palHome:"Home",palFolder:"Pick a folder",palLang:"Switch language (한국어 / English)",palNav:"Navigate",palCat:"Category",palSel:"Select",noHit:"No matches",palH:"Command palette",findL:"Search",kbdH:"Keyboard shortcuts",docL:"Documentation",chgL:"Changelog",aboutH:"About",statsH:"Scorecard",keysH:"API keys",upgrade:"Upgrade",setSearch:"Search settings…",sg_pers:"Personal",sg_acct:"Plan & records",sp_pref:"Preferences",sp_keys:"API keys",sp_kbd:"Keyboard shortcuts",sp_plan:"Plan",sp_stats:"Scorecard",sp_about:"About",sd_pref:"Language and autonomy",sd_keys:"Stored on this computer only. Only the last four characters are shown.",sd_kbd:"Work faster from the keyboard",sd_plan:"This month's tasks and your plan",sd_stats:"How the tasks Rookery handed off went",sd_about:"Version and data location",prefLook:"Display",langL:"Language",langD:"Used for the app and reports",keyOD:"For GPT workers",keyAD:"For Claude workers",noneL:"None",keyChg:"Add or change keys",kbdGen:"General",kbdGo:"Hand off",kbdShow:"Show shortcuts",planL:"This month",planFree:"Free",planPriceD:f=>`After ${f} free tasks`,licEnter:"Enter license key",verL:"Version",upToDate:"Up to date",homeL:"Data folder",openL:"Open",accL:"Account",stoppedTip:"Stopped when the app closed",noRuns:"No tasks yet",qsH:"Try one of these",recentH:"Recent",tasksH:"Tasks",handed:s=>`Handed to ${s}`,panel:"Result panel",close:"Close",newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
  modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
  keyOn:k=>`Key …${k}`,change:"change / add",keyH:"Add an AI key — OpenAI or Anthropic (Claude)",keyNote:"An OpenAI (sk-…) or Anthropic (sk-ant-…) key. Add both and Rookery picks the right AI from either for each task. Keys are stored only on this computer (~/.rookery/agent) and go only to that company. AI costs are billed to your own account.",save:"Save",
  badKey:"That does not look like a key (sk-… or sk-ant-…).",key401:"The provider rejected this key (401).",
@@ -449,7 +462,7 @@ const cur=()=>R.rounds[R.rounds.length-1];
 function reduce(ev){
   const d=ev.data||{};
   switch(ev.type){
-    case "task":R.task=d.task;R.folder=d.folder;R.after=d.after;R.afterTask=d.afterTask;break;
+    case "task":R.task=d.task;R.folder=d.folder;R.kind=d.kind||"build";R.after=d.after;R.afterTask=d.afterTask;break;
     case "plan":R.plan=d;if(!R.locked)draft=JSON.parse(JSON.stringify({commands:d.commands,files:d.files,criteria:d.criteria,pages:d.pages||[]}));break;
     case "note":R.notes.push(d.text);break;
     case "shot":{const rd=R.rounds.find(x=>x.n===d.round)||cur();if(rd)(rd.shots=rd.shots||[]).push(d);break}
@@ -467,6 +480,8 @@ function reduce(ev){
     case "learn":if(cur())cur().learn=d;break;
     case "teeth":if(cur())cur().teeth=d;break;
     case "cost":R.usd=d.usd;break;
+    case "review":R.review=d;break;
+    case "machine":R.machine=d.checks;break;
     case "done":R.done=d;R.usd=d.usd??R.usd;break;
     case "error":R.error=d.message;break;
     case "end":R.ended=true;break;
@@ -475,6 +490,7 @@ function reduce(ev){
 /* ── 지금 무엇을 하나 — Raycast 식 한 줄 ── */
 function now(){
   if(R.error)return {cls:"no",tx:t("err")};
+  if(R.kind==="review"){if(R.done){const f=(R.review||{}).findings||[],h=f.filter(x=>x.severity==="high").length;return {cls:h?"no":"ok",tx:t("rvPill")(f.length,h)}}if(!R.ended&&!R.error)return {cls:"",tx:R.stage==="gather"?t("rvGather"):R.stage==="machine"?t("rvMachine"):R.stage==="decide"?t("rvPick"):t("rvRun")}}
   if(R.done){const d=R.done;if(d.stopped&&!d.total)return {cls:"no",tx:t("stopped")[d.stopped]||t("doneNo")};return d.passed?{cls:"ok",tx:t("sPass")(d.met??0,d.total??0)}:{cls:"no",tx:t("sFail")(d.met??0,d.total??0)}}
   if(R.ended)return {cls:"no",tx:t("doneNo")};
   if(R.asks.some(a=>a.state==="wait"))return {cls:"wait",tx:t("sAsk")};
@@ -553,7 +569,13 @@ function teethLine(x,n){
   return `<details class="ln" data-o="t${n}" ${opened(`t${n}`,!다)}><summary>${esc(t("tthSum"))} <span class="${다?"p":"w"}">${esc(t("tthTxt")(x.planted,x.caught))}</span></summary><div class="in small">${x.items.map(i=>`<div><span class="${i.caught?"p":"w"}">${i.caught?"✓":"!"}</span> ${esc(t("tthItem")(i.file,i.caught,i.by))}</div>`).join("")}<div class="dim" style="margin-top:4px">${esc(t("tthNote"))}</div></div></details>`}
 function keyCard(){return `<div class="card"><div class="h">${t("keyH")}</div><div style="display:flex;gap:8px"><input id="key" type="password" placeholder="sk-..." autocomplete="off" style="flex:1"><button class="b" id="saveKey">${t("save")}</button></div><div class="small dim" style="margin-top:8px">${t("keyNote")}</div><div class="small f" id="keyErr"></div></div>`}
 function payCard(){return `<div class="card" style="border-color:#fde68a;background:#fffdf5"><div class="h">${t("payH")}</div><div class="small">${esc(t("payS")(S.free||10,"$"+(S.price||9)))}</div><div class="btns"><button class="b" id="buy">${t("buy")}</button></div><div style="display:flex;gap:8px;margin-top:10px"><input id="lic" placeholder="${esc(t("licPh"))}" style="flex:1"><button class="b g" id="licSave">${t("licSave")}</button></div><div class="small f" id="licErr"></div></div>`}
-let modeOpen=false;
+let modeOpen=false,kindNow="build",kindOpen=false;
+function kindDrop(){return `<span class="dd"><button class="ddb" id="kindB">${esc(kindNow==="review"?t("kRev"):t("kBuild"))}</button>${kindOpen?`<div class="ddm"><div class="lb">${esc(t("tasksH"))}</div>${[["build","kBuild"],["review","kRev"]].map(([k,l])=>`<button data-k2="${k}"><span>${esc(t(l))}<small>${esc(t(l+"N"))}</small></span><span class="ck">${kindNow===k?"✓":""}</span></button>`).join("")}</div>`:""}</span>`}
+document.addEventListener("click",e=>{
+  if(e.target.closest?.("#kindB")){kindOpen=!kindOpen;글지키며(paint);return}
+  const k2=e.target.closest?.("[data-k2]");if(k2){kindNow=k2.dataset.k2;kindOpen=false;글지키며(paint);return}
+  if(kindOpen&&!e.target.closest?.(".ddm")){kindOpen=false;글지키며(paint)}
+});
 function modeDrop(){const m=S.mode||"risky";return `<span class="dd"><button class="ddb" id="modeB" title="${esc(t("mode"))}">${esc(t("modes")[m])}</button>${modeOpen?`<div class="ddm"><div class="lb">${esc(t("mode"))}</div>${["every","risky","auto"].map(k=>`<button data-m2="${k}"><span>${esc(t("modes")[k])}<small>${esc(t("modeNote")[k])}</small></span><span class="ck">${m===k?"✓":""}</span></button>`).join("")}</div>`:""}</span>`}
 function 글지키며(f){const a=$("#task")?.value,b=$("#fu")?.value;f();if(a!=null&&$("#task"))$("#task").value=a;if(b!=null&&$("#fu")){$("#fu").value=b;fuDraft=b}}
 document.addEventListener("click",async e=>{
@@ -567,12 +589,28 @@ function homeView(){
   const recent=(S.recent||[]).filter(f=>f!==folderNow).slice(0,3).map(f=>`<span class="chip" title="${esc(f)}">${esc(f.split(/[\\/]/).filter(Boolean).pop())}</span>`).join("");
   return `<div class="homev">${(!S.hasKey||showKey)?keyCard():""}${needPay||(!S.pro&&(S.used||0)>=(S.free||10))?payCard():""}
    <div class="hlogo"><i>R</i>Rookery</div>
-   <div class="cmd"><textarea id="task" placeholder="${esc(t("taskPh"))}"></textarea>
-    <div class="bar"><span class="fold" id="pick" title="${esc(folderNow||t("folderPh"))}">${IC.folder}<span>${esc(이름)}</span></span>${recent}${modeDrop()}
+   <div class="cmd"><textarea id="task" placeholder="${esc(kindNow==="review"?t("revPh"):t("taskPh"))}"></textarea>
+    <div class="bar"><span class="fold" id="pick" title="${esc(folderNow||t("folderPh"))}">${IC.folder}<span>${esc(이름)}</span></span>${recent}${kindDrop()}${modeDrop()}
      <span class="small f" id="cerr"></span><span class="sp"></span>${micB("task")}<button class="send" id="go" title="${esc(t("ctrlEnter"))}" ${S.hasKey?"":"disabled"}>${IC.up}</button></div></div>
    <div class="qs"><div class="qt">${esc(t("qsH"))}</div><div class="ql">${t("qs").map(([a],i)=>`<button data-qs="${i}">${esc(a)} →</button>`).join("")}</div></div></div>`;
 }
+function reviewBody(){
+  let h="";const d0=R.rounds[0]&&R.rounds[0].dec;
+  if(R.machine&&R.machine.length)h+=`<details class="ln" data-o="rvm" ${opened("rvm",R.machine.some(x=>!x.ok))}><summary>${esc(t("rvMach"))} <span class="${R.machine.every(x=>x.ok)?"p":"f"}">${R.machine.filter(x=>x.ok).length}/${R.machine.length}</span></summary><div class="in">${R.machine.map(x=>`<div class="rl"><span class="mk ${x.ok?"p":"f"}">${x.ok?"✓":"✗"}</span><span><code>${esc(x.file)}</code> ${esc(x.what)}${x.out?`<pre>${esc(x.out)}</pre>`:""}</span></div>`).join("")}</div></details>`;
+  if(d0)h+=`<div class="ln0">${esc(t("handed")(d0.seat))}</div>`;
+  if(!R.review){if(!R.ended&&!R.error)h+=`<div class="ln0"><span class="spin"></span> ${esc(now().tx)}</div>`;return h}
+  const v=R.review,f=v.findings||[];
+  h+=`<div class="rvc"><div class="rvh"><b>${esc(t("rvH"))}</b><span class="dim">${esc(t("rvScope")[v.scope]||"")}${v.files&&v.files.length?` · ${v.files.length}`:""}${v.seat?` · ${esc(t("rvBy")(v.seat))}`:""}</span></div>
+   <div class="ana">${esc(v.summary||"")}</div>
+   ${f.length?f.map(x=>`<div class="fnd"><div class="fdh"><span class="sev ${x.severity}">${esc(t("rvSev")[x.severity]||x.severity)}</span><b>${esc(x.title)}</b>${x.machine?`<span class="mch" title="${esc(t("rvMach"))}">${IC.ok} ${esc(t("rvMachOk"))}</span>`:""}</div>${x.file?`<code class="fl2">${esc(x.file)}${x.line?`:${x.line}`:""}</code>`:""}${x.detail?`<div class="fdd">${esc(x.detail)}</div>`:""}${x.fix?`<div class="fdx"><span>${esc(t("rvFix"))}</span> ${esc(x.fix)}</div>`:""}</div>`).join(""):`<div class="fnd ok">${IC.ok} ${esc(t("rvNone"))}</div>`}
+   ${f.length&&R.ended?`<div class="btns"><button class="b" id="rvFixAll">${esc(t("rvFixAll"))}</button></div>`:""}</div>`;
+  return h}
 function chatView(){
+  if(R.kind==="review"){let h=`<div class="status" id="status">${statusBar()}</div><div class="flow" id="flow">${R.after?`<div class="aft" data-run="${esc(R.after)}">↳ ${esc(t("fuOf")(R.afterTask||""))}</div>`:""}<div class="me">${esc(R.task)}</div>${reviewBody()}`;
+    if(R.error)h+=`<div class="card noc"><div class="h f">${t("err")}</div><pre>${esc(R.error)}</pre></div>`;
+    h+=`</div>`;
+    if(R.folder)h+=`<div class="cmd fu"><textarea id="fu" ${R.ended?"":"disabled"} placeholder="${esc(R.ended?t("fuPh"):t("fuWait"))}"></textarea><div class="bar"><span class="small dim" title="${esc(R.folder)}">${IC.fs}${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")}</span>${modeDrop()}<span class="small f" id="fuErr"></span><span class="sp"></span>${micB("fu")}<button class="send" id="fuGo" title="${esc(t("fuGo"))} · ${esc(t("ctrlEnter"))}" ${S.hasKey&&R.ended?"":"disabled"}>${IC.up}</button></div></div>`;
+    return h}
   const 끝=R.ended&&R.done&&R.done.total;
   let h=`<div class="status" id="status">${statusBar()}</div><div class="flow" id="flow">${R.after?`<div class="aft" data-run="${esc(R.after)}">↳ ${esc(t("fuOf")(R.afterTask||""))}</div>`:""}<div class="me">${esc(R.task)}</div>${끝?"":steps()}`;
   h+=promise();for(const rd of R.rounds)h+=roundCards(rd);
@@ -632,7 +670,7 @@ const 안읽음=r=>알릴(r)&&!본것().has(r.id)&&view!==r.id&&!보관().has(r.
 function markAll(){uiSet({seen:[...new Set([...(U().seen||[]),...(S.runs||[]).map(r=>r.id)])].slice(-500)})}
 function 전(ms){if(!ms)return"";const x=(Date.now()-ms)/1000;return x<60?t("agoNow"):x<3600?t("agoM")(Math.floor(x/60)):x<86400?t("agoH")(Math.floor(x/3600)):t("agoD")(Math.floor(x/86400))}
 function 상태말(r){const res=r.result;return r.waiting?t("wTag"):r.stopped?t("stoppedTip"):!r.done?t("runningTx"):res&&res.total?`${res.passed?t("passTxt"):t("failTxt")} ${res.met??0}/${res.total}`:t("doneTx")}
-function 아이콘(r){const res=r.result;return r.waiting?`<span class="si wt" title="${esc(t("wTag"))}"><i></i></span>`:r.stopped?`<span class="si" title="${esc(t("stoppedTip"))}"><i class="o"></i></span>`:!r.done?`<span class="si"><span class="spin"></span></span>`:res&&res.total?`<span class="si ${res.passed?"p":"f"}" title="${res.met??0}/${res.total}">${res.passed?IC.ok:IC.no}</span>`:`<span class="si"><i class="o"></i></span>`}
+function 아이콘(r){const res=r.result;return r.waiting?`<span class="si wt" title="${esc(t("wTag"))}"><i></i></span>`:r.stopped?`<span class="si" title="${esc(t("stoppedTip"))}"><i class="o"></i></span>`:!r.done?`<span class="si"><span class="spin"></span></span>`:res&&(res.total||res.passed===true)?`<span class="si ${res.passed?"p":"f"}" title="${res.met??0}/${res.total}">${res.passed?IC.ok:IC.no}</span>`:`<span class="si"><i class="o"></i></span>`}
 function 폴더이름(r){return (r.folder||"").split(/[\\/]/).filter(Boolean).pop()||""}
 function inboxView(){const arc=보관(),rs=S.runs||[];
   const 전체=rs.filter(r=>알릴(r)&&!arc.has(r.id)).sort((a,b)=>(b.upd||0)-(a.upd||0)).slice(0,60),안=전체.filter(안읽음),보=rs.filter(r=>arc.has(r.id));
@@ -766,6 +804,7 @@ function palItems(){const q=palQ.trim().toLowerCase(),맞=x=>!q||String(x||"").t
     {ic:IC.key,l:t("keysH"),go:()=>openSet("keys")},
     {ic:IC.globe,l:t("palLang"),go:()=>{lang=lang==="ko"?"en":"ko";api("/api/settings",{lang});paint()}},
     {ic:IC.kbd,l:t("kbdH"),k:"?",go:()=>openSet("kbd")},
+    {ic:IC.search,l:t("kRev"),h:t("kRevN"),go:()=>{kindNow="review";goHome()}},
   ].filter(x=>맞(x.l)).map(x=>({...x,sec:"acts"}));
   const runs=(S.runs||[]).filter(r=>맞(r.task)||맞(r.folder)).slice(0,palTab==="runs"?40:6).map(r=>({sec:"runs",ic:아이콘(r),l:제목(r.task),h:폴더이름(r),go:()=>open(r.id)}));
   const qq=palQ.trim();
@@ -819,7 +858,7 @@ function paint(){
   if(setPg){c.innerHTML=setView();wireSet();return}
   if(!view){const keep=$("#task")?.value;c.innerHTML=homeView();if(keep)$("#task").value=keep;wireHome();return}
   const f=$("#flow"),atEnd=!f||f.scrollHeight-f.scrollTop-f.clientHeight<90,keep=f?.scrollTop||0;
-  c.innerHTML=chatView();wireChat();const f2=$("#flow");f2.scrollTop=atEnd?f2.scrollHeight:keep;
+  c.innerHTML=chatView();wireChat();wireReview();const f2=$("#flow");f2.scrollTop=atEnd?f2.scrollHeight:keep;
   paintWs();
 }
 /* ── 손 ── */
@@ -831,8 +870,8 @@ function wireHome(){
   document.querySelectorAll(".chip").forEach(x=>x.onclick=()=>{folderNow=x.title;paint()});
   document.querySelectorAll("[data-qs]").forEach(x=>x.onclick=()=>{const ta=$("#task");ta.value=t("qs")[+x.dataset.qs][1];ta.focus()});
   const ta=$("#task");if(ta){ta.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("#go")?.click()}};setTimeout(()=>ta.focus(),0)}
-  const go=$("#go");if(go)go.onclick=async()=>{const task=$("#task").value.trim(),folder=(folderNow||"").trim();if(!folder){$("#cerr").textContent=t("noFolderYet");return}if(!task){$("#task").focus();return}
-    go.disabled=true;const r=await api("/api/run",{task,folder,lang});go.disabled=false;if(r.error==="license"){needPay=true;paint();return}if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
+  const go=$("#go");if(go)go.onclick=async()=>{const task=$("#task").value.trim(),folder=(folderNow||"").trim();if(!folder){$("#cerr").textContent=t("noFolderYet");return}if(!task&&kindNow!=="review"){$("#task").focus();return}
+    go.disabled=true;const r=await api("/api/run",{task,folder,lang,kind:kindNow});go.disabled=false;if(r.error==="license"){needPay=true;paint();return}if(r.error){$("#cerr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}await load();open(r.run)};
 }
 function wireChat(){
   const st=$("#stopRun");if(st)st.onclick=()=>{st.disabled=true;api("/api/stop",{run:view})};
@@ -854,6 +893,8 @@ function wireChat(){
   const cp=$("#cancelPlan");if(cp)cp.onclick=()=>api("/api/plan",{run:view,ok:false});
   document.querySelectorAll("[data-ap]").forEach(x=>x.onclick=()=>{const[id,v]=x.dataset.ap.split(":");x.parentElement.querySelectorAll("button").forEach(b=>b.disabled=true);api("/api/approve",{run:view,id,ok:v!=="0",all:v==="all"})});
 }
+function wireReview(){const b=$("#rvFixAll");if(!b)return;b.onclick=()=>{const f=(R.review||{}).findings||[];const fu=$("#fu");if(!fu)return;
+  fu.value=t("rvFixTx")(f.map((x,i)=>`${i+1}. ${x.title}${x.file?` (${x.file}${x.line?`:${x.line}`:""})`:""}${x.fix?` — ${x.fix}`:""}`).join("\n"));fuDraft=fu.value;fu.focus();fu.scrollTop=0}}
 function wireWs(){
   document.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>{tab=x.dataset.tab;paintWs()});
   const ps=$("#pvSel");if(ps)ps.onchange=()=>{pvSel=ps.value;paintWs()};
@@ -872,7 +913,7 @@ function open(id){
   es=new EventSource(`/api/events?run=${id}&t=${T}`);
   let q=null;es.onmessage=m=>{const ev=JSON.parse(m.data);reduce(ev);
     if(ev.type==="task"&&ev.data?.at)R.startAt=Date.parse(ev.data.at);
-    if(ev.type==="done"){tab="receipt";wsOpen=true;pvShown=""}
+    if(ev.type==="done"&&R.kind!=="review"){tab="receipt";wsOpen=true;pvShown=""}
     if(ev.type==="tool"&&ev.data?.name==="write"&&/\.html?$/i.test(ev.data.path||"")&&!R.done&&!wsOpen){wsOpen=true;tab="preview"}
     if(ev.type==="summary"&&cur())cur().summaryAt=ev.at;
     if(ev.type==="end"){es.close();load()}

@@ -18,7 +18,7 @@ import { join, resolve, sep, relative } from "node:path";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { spawn, execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { runTask, store, 배움개수, type Plan } from "./run";
+import { runTask, reviewTask, store, 배움개수, type Plan } from "./run";
 import { gate, PLAN, SALE } from "../../../src/lib/director/license";
 // @ts-expect-error esbuild 가 글로 묶는다(--loader:.html=text)
 import UI from "./ui.html";
@@ -78,7 +78,9 @@ function 앞일(id: string): { task: string; folder: string; earlier: string } |
   const 요약 = [...v.events].reverse().find((e) => e.type === "summary")?.data as { text?: string } | undefined;
   const 끝 = [...v.events].reverse().find((e) => e.type === "done")?.data as { passed?: boolean; met?: number; total?: number; results?: { what: string; pass: boolean }[] } | undefined;
   const 떨 = (끝?.results ?? []).filter((x) => !x.pass).map((x) => `- failed: ${x.what}`).join("\n");
-  return { task: v.task, folder: v.folder, earlier: [`Earlier request: ${v.task}`, 끝 ? `Result: ${끝.passed ? "passed" : "not passed"} ${끝.met ?? 0}/${끝.total ?? 0}` : "", 요약?.text ? `What was done: ${요약.text}` : "", 떨].filter(Boolean).join("\n").slice(0, 3000) };
+  const 검 = [...v.events].reverse().find((e) => e.type === "review")?.data as { findings?: { severity: string; title: string; file: string; line: number; detail: string; fix: string }[] } | undefined;
+  const 검토글 = 검?.findings?.length ? `Review findings:\n${검.findings.map((f) => `- [${f.severity}] ${f.title} (${f.file}${f.line ? `:${f.line}` : ""}): ${f.detail}${f.fix ? ` Fix: ${f.fix}` : ""}`).join("\n")}` : "";
+  return { task: v.task, folder: v.folder, earlier: [`Earlier request: ${v.task}`, 끝 ? `Result: ${끝.passed ? "passed" : "not passed"} ${끝.met ?? 0}/${끝.total ?? 0}` : "", 요약?.text ? `What was done: ${요약.text}` : "", 떨, 검토글].filter(Boolean).join("\n").slice(0, 6000) };
 }
 function 지난일(): { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; stopped?: boolean; waiting?: boolean; after?: string; upd?: number }[] {
   const 들 = readdirSync(RUNS).filter((f) => f.endsWith(".json")).map((f) => { try { const v = JSON.parse(readFileSync(join(RUNS, f), "utf8")); return { id: v.id, task: v.task, folder: v.folder, at: v.at, result: v.result, done: !!v.done, stopped: !v.done, after: v.after, upd: statSync(join(RUNS, f)).mtimeMs }; } catch { return null; } })
@@ -218,7 +220,8 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === "/api/pick-folder") { json(res, 200, { folder: await 폴더고르기() }); return; }
   if (url.pathname === "/api/run" && req.method === "POST") {
-    const b = await body(req); const task = String(b.task ?? "").trim();
+    const b = await body(req); const 검토 = b.kind === "review";
+    const task = String(b.task ?? "").trim() || (검토 ? (String(b.lang ?? (db.config() as { lang?: string }).lang ?? "") === "en" ? "Review the changes" : "바뀐 코드 검토") : "");
     const 앞 = b.after ? 앞일(String(b.after)) : null;
     const folder = String(b.folder ?? 앞?.folder ?? "").trim();
     const c = db.config();
@@ -232,9 +235,9 @@ const server = http.createServer(async (req, res) => {
       okCmds: new Set(), allowAll: false, stopped: false, done: false, ...(앞 ? { after: String(b.after), afterTask: 앞.task } : {}) };
     runs.set(r.id, r);
     json(res, 200, { run: r.id });
-    보내기(r, "task", { task, folder: r.folder, ...(앞 ? { after: r.after, afterTask: 앞.task } : {}) });
+    보내기(r, "task", { task, folder: r.folder, ...(검토 ? { kind: "review" } : {}), ...(앞 ? { after: r.after, afterTask: 앞.task } : {}) });
     const 말 = String(b.lang ?? c.lang ?? "");
-    runTask({ task, folder, home: HOME, ...(앞 ? { earlier: 앞.earlier } : {}), key: c.key, anthropicKey: c.anthropicKey, brain: c.brain, lang: 말 === "ko" ? "Korean" : 말 === "en" ? "English" : undefined,
+    (검토 ? reviewTask : runTask)({ task, folder, home: HOME, ...(앞 ? { earlier: 앞.earlier } : {}), key: c.key, anthropicKey: c.anthropicKey, brain: c.brain, lang: 말 === "ko" ? "Korean" : 말 === "en" ? "English" : undefined,
       emit: (type, data) => 보내기(r, type, data),
       stopped: () => r.stopped,
       confirmPlan: (plan) => new Promise((ok) => { r.planWait = ok; }),

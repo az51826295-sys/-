@@ -444,3 +444,109 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   }
   return 끝내기(false, inp.stopped() ? { stopped: "user" } : {});
 }
+
+/* ─────────── 검토만 (12-03 Devin Review) — 고치지 않고 읽어서 문제 목록만. 기계가 먼저(문법·JSON), 애매한 건 AI ─────────── */
+const reviewSchema = z.object({
+  summary: z.string().describe("2-3 plain sentences: what the code or changes do and the overall verdict."),
+  findings: z.array(z.object({
+    file: z.string().describe("Path relative to the folder."),
+    line: z.number().int().describe("Best line number in the current code, 0 if unknown."),
+    severity: z.enum(["high", "medium", "low"]).describe("high = crash, wrong result, data loss or security hole. medium = likely bug in an edge case. low = minor risk."),
+    title: z.string().describe("One short plain sentence naming the problem."),
+    detail: z.string().describe("The concrete failure: what input or step goes wrong and what happens then."),
+    fix: z.string().describe("How to fix it, 1-2 sentences."),
+  })).describe("Real problems only, most serious first. No style, naming or formatting points. Empty when there is nothing real. Max 12."),
+});
+const REVIEW_SYS = `You are a careful code reviewer. You only read; you never change files.
+Report real defects: crashes, wrong results, broken edge cases, security holes, data loss, and places where the code does not do what the user asked.
+Do not report style, naming, formatting or "could be cleaner" points. Never invent problems to fill the list — an empty list is a good answer when the code is fine.
+The machine checks are facts; trust them. Write every text field in {LANG}.`;
+const 코드끝 = /\.(js|mjs|cjs|jsx|ts|tsx|py|html?|css|json|sh|ps1|go|rs|java|kt|cs|rb|php|vue|svelte|sql|ya?ml|toml)$/i;
+export type Finding = { file: string; line: number; severity: "high" | "medium" | "low"; title: string; detail: string; fix: string; machine?: boolean };
+export async function reviewTask(inp: RunInput): Promise<{ passed: boolean; usd: number }> {
+  const { emit } = inp, 시작 = Date.now(), db = store(inp.home), ko = inp.lang === "Korean";
+  const brain = inp.key ? makeOpenAIBrain(inp.brain || "gpt-5.6-luna", inp.key) : inp.anthropicKey ? makeAnthropicBrain("claude-haiku-4-5", inp.anthropicKey) : null;
+  if (!brain) throw new Error("no API key");
+  const meter = (u: { model: string; inputTokens: number; outputTokens: number }) => isPriced(u.model) ? costOf({ backend: u.model, inputTokens: u.inputTokens, outputTokens: u.outputTokens }) : 0;
+  const root = resolve(inp.folder);
+  if (!existsSync(root) || !statSync(root).isDirectory()) throw new Error(`folder not found: ${root}`);
+  let 총 = 0;
+  // ① 무엇을 볼지 — git 이면 안 올린 변경, 없으면 마지막 커밋, git 이 아니면 폴더의 코드 파일
+  emit("stage", { stage: "gather" });
+  const 깃 = (args: string[]) => new Promise<{ code: number; out: string }>((res) => {
+    const ch = spawn("git", ["-c", "core.quotepath=false", ...args], { cwd: root, windowsHide: true }); let out = "";
+    const t = setTimeout(() => ch.kill(), 30_000);
+    ch.stdout.on("data", (x: Buffer) => { if (out.length < 400_000) out += x.toString(); });
+    ch.on("close", (c) => { clearTimeout(t); res({ code: c ?? -1, out }); }); ch.on("error", () => { clearTimeout(t); res({ code: -1, out: "" }); });
+  });
+  const 읽기파일 = (rel: string, 줄 = 400) => { try { const f = 안(root, rel), st = statSync(f); if (!st.isFile() || st.size > 200_000) return ""; return readFileSync(f, "utf8").split(/\r?\n/).slice(0, 줄).map((l, i) => `${i + 1}: ${l}`).join("\n"); } catch { return ""; } };
+  const 글자 = 60_000;
+  let scope: "changes" | "commit" | "folder" = "folder", 본문 = "", 파일: string[] = [];
+  if ((await 깃(["rev-parse", "--is-inside-work-tree"])).code === 0) {
+    const 상태 = (await 깃(["status", "--porcelain", "--untracked-files=all"])).out.split(/\r?\n/).filter((l) => l.trim());
+    const 이름 = (l: string) => l.slice(3).trim().split(" -> ").pop()!.replace(/^"|"$/g, "");
+    const 새것 = 상태.filter((l) => l.startsWith("??")).map(이름), 바뀐 = 상태.filter((l) => !l.startsWith("??")).map(이름);
+    if (상태.length) {
+      scope = "changes"; 파일 = [...바뀐, ...새것];
+      const d = await 깃(["diff", "HEAD"]); 본문 = d.code === 0 ? d.out : "";
+      if (d.code !== 0) for (const f of 바뀐.slice(0, 15)) { const x = 읽기파일(f); if (x) 본문 += `\n\n### ${f}\n${x}`; }
+      for (const f of 새것.filter((x) => 코드끝.test(x)).slice(0, 15)) { const x = 읽기파일(f); if (x) 본문 += `\n\n### New file: ${f}\n${x}`; }
+    } else if ((await 깃(["rev-parse", "HEAD"])).code === 0) {
+      scope = "commit"; 파일 = (await 깃(["show", "--name-only", "--format=", "HEAD"])).out.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      본문 = (await 깃(["show", "--format=%s%n%n%b", "--patch", "HEAD"])).out;
+    }
+  }
+  if (scope === "folder") {
+    파일 = 목록(root, ".", 4).filter((x) => !x.endsWith("/")).map((x) => x.replace(/ \(\d+B\)$/, "")).filter((x) => 코드끝.test(x) && !/(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$/.test(x));
+    for (const f of 파일) { if (본문.length > 글자) break; const x = 읽기파일(f); if (x) 본문 += `\n\n### ${f}\n${x}`; }
+  }
+  if (본문.length > 글자) 본문 = 본문.slice(0, 글자) + "\n[... cut — too long]";
+  if (!본문.trim()) {
+    emit("review", { summary: ko ? "볼 코드가 없어요 — 폴더가 비었거나 바뀐 게 없어요." : "Nothing to review — the folder is empty or nothing changed.", findings: [], scope, files: [] });
+    emit("done", { passed: true, met: 0, total: 0, usd: 0, sec: Math.round((Date.now() - 시작) / 1000), review: true, high: 0 });
+    return { passed: true, usd: 0 };
+  }
+  // ② 기계 먼저 — 문법·JSON 은 AI 에게 묻지 않는다
+  emit("stage", { stage: "machine" });
+  const 기계: { file: string; ok: boolean; what: string; out?: string }[] = [];
+  for (const f of 파일.slice(0, 30)) {
+    let full: string; try { full = 안(root, f); } catch { continue; }
+    if (!existsSync(full) || !statSync(full).isFile()) continue;
+    if (/\.(js|mjs|cjs)$/i.test(f)) { const r = await 명령돌리기(`node --check "${full}"`, root, 20_000); 기계.push({ file: f, ok: r.code === 0, what: "node --check", ...(r.code ? { out: r.out.slice(0, 600) } : {}) }); }
+    else if (/\.json$/i.test(f) && !/(^|\/)(tsconfig|jsconfig)[^/]*\.json$|(^|\/)\.vscode\//i.test(f)) {
+      try { JSON.parse(readFileSync(full, "utf8").replace(/^\uFEFF/, "")); 기계.push({ file: f, ok: true, what: "JSON" }); }
+      catch (e) { 기계.push({ file: f, ok: false, what: "JSON", out: String((e as Error).message).slice(0, 300) }); }
+    }
+  }
+  emit("machine", { checks: 기계 });
+  // ③ 누가 읽나 — 판단 엔진(decide)이 고른다(로키 판단을 믿는다)
+  emit("stage", { stage: "decide" });
+  const seats = db.seats().filter((x) => (회사(x.id) === "anthropic" ? !!inp.anthropicKey : !!inp.key));
+  const d = await decide(brain, { task: `Code review only — read and list real bugs, no edits. ${inp.task}`, kind: "review", seats, ledger: db.ledger(), lang: inp.lang }, meter);
+  총 += d.usd;
+  emit("decide", { round: 1, of: 1, seat: d.seat, effort: d.effort, why: d.why, risk: d.risk, via: d.via, review: true });
+  // ④ 읽기
+  emit("stage", { stage: "work", round: 1 });
+  const 입력 = [`## What the user asked\n${inp.task}`,
+    `## What is being reviewed\n${scope === "changes" ? "Uncommitted changes (git diff against HEAD; new files are shown whole with line numbers)" : scope === "commit" ? "The last commit (there are no uncommitted changes)" : "The code files in the folder (not a git repository; line numbers on the left)"}`,
+    `## Machine checks (facts)\n${기계.map((x) => `- ${x.file}: ${x.what} ${x.ok ? "OK" : `FAILED\n${x.out ?? ""}`}`).join("\n") || "(none applicable)"}`,
+    `## Code\n${본문}`].join("\n\n");
+  const 묻기 = async (뇌: NonNullable<ReturnType<typeof makeOpenAIBrain>>) => (await 뇌.generateStructuredOutput({ systemInstructions: REVIEW_SYS.replace("{LANG}", ko ? "Korean" : "English"), input: 입력, schema: reviewSchema as never, schemaName: "code_review", maxTokens: 16000, tier: "judgment" } as never)) as unknown as { output: z.infer<typeof reviewSchema>; model: string; inputTokens: number; outputTokens: number };
+  let 답: Awaited<ReturnType<typeof 묻기>>, 읽은 = d.seat;
+  try { 답 = await 묻기((회사(d.seat) === "anthropic" ? makeAnthropicBrain(d.seat, inp.anthropicKey!) : makeOpenAIBrain(d.seat, inp.key!)) as NonNullable<ReturnType<typeof makeOpenAIBrain>>); }
+  catch (e) { emit("note", { text: `review-fallback: ${String((e as Error).message ?? e).slice(0, 160)}` }); 답 = await 묻기(brain as NonNullable<ReturnType<typeof makeOpenAIBrain>>); 읽은 = 답.model; }
+  총 += meter(답);
+  // 같은 파일을 기계와 AI 가 둘 다 짚었으면 하나로 — AI 쪽(고치는 법이 있다)에 "기계도 확인" 표시
+  const AI찾음: Finding[] = 답.output.findings.slice(0, 12).map((f) => ({ ...f }));
+  const 기계만: Finding[] = [];
+  for (const x of 기계.filter((y) => !y.ok)) {
+    const 짝 = AI찾음.find((f) => f.file === x.file && f.severity === "high");
+    if (짝) 짝.machine = true;
+    else 기계만.push({ file: x.file, line: 0, severity: "high", title: ko ? `${x.what} 검사에서 오류가 났어요` : `${x.what} check failed`, detail: x.out ?? "", fix: "", machine: true });
+  }
+  const 찾음: Finding[] = [...기계만, ...AI찾음];
+  const 심각 = 찾음.filter((f) => f.severity === "high").length;
+  emit("review", { summary: 답.output.summary, findings: 찾음, scope, files: 파일.slice(0, 40), seat: 읽은 });
+  emit("done", { passed: 심각 === 0, met: 찾음.length - 심각, total: 찾음.length, usd: 총, sec: Math.round((Date.now() - 시작) / 1000), seat: 읽은, review: true, high: 심각 });
+  return { passed: 심각 === 0, usd: 총 };
+}
