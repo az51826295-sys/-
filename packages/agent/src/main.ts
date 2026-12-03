@@ -214,6 +214,7 @@ const server = http.createServer(async (req, res) => {
       if (목록(u.archived)) n.archived = 목록(u.archived); if (목록(u.seen)) n.seen = 목록(u.seen);
       if (u.sort === "updated" || u.sort === "created") n.sort = u.sort; if (u.group === "folder" || u.group === "none") n.group = u.group;
       for (const k of ["compact", "triedPal", "modeSet", "gsHide"]) if (typeof u[k] === "boolean") n[k] = u[k];
+      if (u.theme === "dark" || u.theme === "light") n.theme = u.theme; // 12-03 어둡게가 기본
       c.ui = n;
     }
     db.saveConfig(c); json(res, 200, { ok: true }); return;
