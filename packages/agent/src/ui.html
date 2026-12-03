@@ -144,7 +144,7 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  won:u=>`약 ${Math.max(1,Math.round(u*1400)).toLocaleString()}원`,secs:s=>s>=60?`${Math.floor(s/60)}분 ${s%60}초`:`${s}초`,
  saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
  plan:(u,f,p)=>p?"Pro — 무제한":`이번 달 무료 ${Math.min(u,f)}/${f}`,payH:"이번 달 무료 일을 다 썼어요",payS:(f,pr)=>`한 달에 ${f}개까지는 무료예요. 계속하려면 Pro(${pr}/월, 무제한)를 사고, 메일로 온 키를 넣어 주세요. AI 값은 지금처럼 내 OpenAI 계정에서 나가요.`,buy:"Pro 사기",licPh:"Pro 키 (메일로 받은 것)",licSave:"키 넣기",licBad:"키를 확인하지 못했어요(틀렸거나 해지됨).",
- stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}${c.pair?` · 예측 오차 로키 ${c.pair.rookery.toFixed(2)} / 기계 ${c.pair.machine.toFixed(2)}`:c.brier!=null?` · 예측 오차 ${c.brier.toFixed(2)}`:""}${c.learnN?` · 배울 거리 ${c.learnN}`:""}`,statsTip:"배울 거리 — 끝난 일마다 계획·결과·교훈을 이 컴퓨터(learn.jsonl)에만 한 줄씩 모아 둡니다. 나중에 로키를 가르칠 재료예요(아직 학습은 안 함, 어디로도 안 보냄). 예측 오차 — '통과할 것 같다'고 한 확률이 실제와 얼마나 어긋났나. 0 에 가까울수록 정확. 로키(AI 판단)와 기계(지난 통과율)를 같은 판들에서 나란히 잽니다 — 로키가 기계보다 크면 판단 값이 헛돈이에요.",running:"진행 중"},
+ stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}`,statsTip:c=>[c.pair?`예측 오차 — 로키 ${c.pair.rookery.toFixed(2)} / 기계 ${c.pair.machine.toFixed(2)} (0 에 가까울수록 정확. 로키가 기계보다 크면 판단 값이 헛돈)`:c.brier!=null?`예측 오차 ${c.brier.toFixed(2)}`:"",c.learnN?`배울 거리 ${c.learnN} — 끝난 일마다 계획·결과·교훈을 이 컴퓨터(learn.jsonl)에만 모아 둡니다. 아직 학습은 안 하고 어디로도 안 보냅니다.`:""].filter(Boolean).join("\n"),running:"진행 중"},
 en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
  modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
  keyOn:k=>`Key …${k}`,change:"change / add",keyH:"Add an AI key — OpenAI or Anthropic (Claude)",keyNote:"An OpenAI (sk-…) or Anthropic (sk-ant-…) key. Add both and Rookery picks the right AI from either for each task. Keys are stored only on this computer (~/.rookery/agent) and go only to that company. AI costs are billed to your own account.",save:"Save",
@@ -170,7 +170,7 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  won:u=>`${u.toFixed(4)}`,secs:s=>s>=60?`${Math.floor(s/60)}m ${s%60}s`:`${s}s`,
  saveR:"Open receipt",openF:"Open folder",lockedNote:"Checks were locked before any work, and the result was judged only by them.",
  plan:(u,f,p)=>p?"Pro — unlimited":`Free this month ${Math.min(u,f)}/${f}`,payH:"You've used this month's free tasks",payS:(f,pr)=>`${f} tasks a month are free. To keep going, get Pro (${pr}/month, unlimited) and enter the key you receive by email. AI costs still go to your own OpenAI account.`,buy:"Get Pro",licPh:"Pro key (from the email)",licSave:"Use key",licBad:"Could not verify this key (mistyped or cancelled).",
- stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0}${c.pair?` · Brier Rookery ${c.pair.rookery.toFixed(2)} / machine ${c.pair.machine.toFixed(2)}`:c.brier!=null?` · Brier ${c.brier.toFixed(2)}`:""}${c.learnN?` · learning rows ${c.learnN}`:""}`,statsTip:"Learning rows — each finished task saves its plan, result and lessons as one line in learn.jsonl on this computer only, as material to teach Rookery later (no training yet, nothing is sent). Brier score — how far Rookery's predicted pass chance was from what happened. Closer to 0 is better.",running:"running"}};
+ stats:c=>`Finished ${c["판"]??0} · passed ${c["통과"]??0}`,statsTip:c=>[c.pair?`Brier — Rookery ${c.pair.rookery.toFixed(2)} / machine ${c.pair.machine.toFixed(2)} (closer to 0 is better)`:c.brier!=null?`Brier ${c.brier.toFixed(2)}`:"",c.learnN?`Learning rows ${c.learnN} — each finished task saves its plan, result and lessons in learn.jsonl on this computer only. No training yet, nothing is sent.`:""].filter(Boolean).join("\n"),running:"running"}};
 const L2={
  ko:{pvWait:"페이지가 만들어지면 여기에 바로 떠요",stepPlan:"확인 방법 약속",stepDecide:"AI 고르기",stepWork:"만들기",stepCheck:"확인하기",stepReceipt:"확인서",
   sPlan:"확인 방법을 정하는 중…",sConfirm:"약속을 보고 '이대로 시작'을 눌러 주세요",sDecide:"맞는 AI 를 고르는 중…",sThink:"생각하는 중…",sAsk:"허락을 기다려요",sCheck:"확인하는 중…",sLearn:"떨어진 이유를 배우는 중…",
@@ -178,7 +178,7 @@ const L2={
   handTo:s=>`${s} 에게 맡길게요`,workSum:(f,r)=>`파일 ${f}개를 쓰고 명령을 ${r}번 돌렸어요`,checkSum:n=>`약속한 확인 ${n}개를 돌려 봤어요 —`,filesN:n=>`파일 ${n}개`,seeR:"확인서 보기",sTeeth:"확인이 진짜 고장을 잡는지 시험하는 중…",
   reqSum:"부탁한 걸 다 했나",reqYes:"다 했어요",reqNo:"빠진 게 있어요",reqNote:"약속한 확인과 따로 본 것이라 통과/실패엔 안 셉니다.",
   audSum:p=>`화면 점검 · ${p} —`,audTxt:a=>`휴대폰 넘침 ${a.overflowPx}px · 깨진 그림 ${a.brokenImages} · 글자 대비 부족 ${a.lowContrast}`,audNote:"참고용 — 아직 통과/실패엔 안 셉니다. 대비 기준은 WCAG AA(4.5:1).",
-  tthSum:"확인의 이빨",tthTxt:(p,c)=>`고장 ${p}개를 심었더니 ${c}개를 잡았어요`,tthItem:(f,c,b)=>c?`${f} 를 비웠더니 → ${b} 에서 떨어짐`:`${f} 를 비웠는데 아무 확인도 안 떨어짐 — 이 파일은 확인이 못 지켜요`,
+  whyAI:"왜 이 AI 인가요",more:"자세히",tthSum:"일부러 고장 내 보기",tthTxt:(p,c)=>c===p?`고장 ${p}개를 내 봤더니 확인이 ${c}개 다 잡았어요`:`고장 ${p}개를 내 봤더니 확인이 ${c}개만 잡았어요`,tthItem:(f,c,b)=>c?`${f} 를 비웠더니 → ${b} 에서 떨어짐`:`${f} 를 비웠는데 아무 확인도 안 떨어짐 — 이 파일은 확인이 못 지켜요`,
   tthNote:"폴더 사본에서 파일을 하나씩 비우고 기계 확인을 다시 돌려 봤어요(값 0원). 내 파일은 안 건드려요.",tthUn:{"no-machine-checks":"못 잼 — 돌려 볼 기계 확인이 없어요","no-code-files":"못 잼 — 고장을 심을 코드 파일이 없어요","folder-too-big":"못 잼 — 폴더가 너무 커요"},
   baseR:"기계 예측",baseN:n=>n?`같은 종류 ${n}판 통과율`:"아직 같은 종류 기록 없음"},
  en:{pvWait:"The page shows up here as soon as it is written",stepPlan:"Promise the checks",stepDecide:"Pick the AI",stepWork:"Build",stepCheck:"Check",stepReceipt:"Receipt",
@@ -187,7 +187,7 @@ const L2={
   handTo:s=>`Handing this to ${s}`,workSum:(f,r)=>`Wrote ${f} file${f===1?"":"s"} and ran ${r} command${r===1?"":"s"}`,checkSum:n=>`Ran the ${n} promised checks —`,filesN:n=>`${n} file${n===1?"":"s"}`,seeR:"View receipt",sTeeth:"Testing whether the checks really catch faults…",
   reqSum:"Did it do what you asked",reqYes:"yes",reqNo:"something is missing",reqNote:"Judged separately from the promised checks — it does not change pass/fail.",
   audSum:p=>`Page audit · ${p} —`,audTxt:a=>`phone overflow ${a.overflowPx}px · broken images ${a.brokenImages} · low contrast ${a.lowContrast}`,audNote:"For reference — not counted in pass/fail yet. Contrast bar: WCAG AA (4.5:1).",
-  tthSum:"Check teeth",tthTxt:(p,c)=>`planted ${p} faults, caught ${c}`,tthItem:(f,c,b)=>c?`emptied ${f} → caught by ${b}`:`emptied ${f} and no check failed — the checks do not guard this file`,
+  whyAI:"Why this AI",more:"Details",tthSum:"Breaking it on purpose",tthTxt:(p,c)=>c===p?`broke ${p} things on purpose — the checks caught all ${c}`:`broke ${p} things on purpose — the checks caught only ${c}`,tthItem:(f,c,b)=>c?`emptied ${f} → caught by ${b}`:`emptied ${f} and no check failed — the checks do not guard this file`,
   tthNote:"In a copy of the folder, each file was emptied in turn and the machine checks were run again ($0). Your files are not touched.",tthUn:{"no-machine-checks":"unmeasured — no machine checks to run","no-code-files":"unmeasured — no code files to plant faults in","folder-too-big":"unmeasured — folder too big"},
   baseR:"machine prediction",baseN:n=>n?`pass rate of ${n} past tasks of this kind`:"no past tasks of this kind yet"}};
 /* 접힌 › 줄을 사람이 열고 닫은 것은 다시 그려도 기억한다 */
@@ -287,7 +287,7 @@ function promise(){
 function roundCards(rd){
   const d=rd.dec,live=!rd.check&&!R.ended;let h="";
   // Devin 식: 로키가 말한다(이름 + 글), 한 일은 › 한 줄로 접힌다
-  if(d.why)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery<span>${t("round")(rd.n,rd.of)}</span></div><div>${esc(t("handTo")(d.seat))} · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b>${d.base?` <span class="dim small">· ${esc(t("baseR"))} ${Math.round(d.base.p*100)}%</span>`:""}</div><div class="small dim" style="margin-top:2px">${esc(d.why)}</div></div></div>`;
+  if(d.why)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery<span>${t("round")(rd.n,rd.of)}</span></div><div>${esc(t("handTo")(d.seat))} · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b></div><details class="ln" data-o="y${rd.n}" ${opened(`y${rd.n}`,false)} style="padding-left:0"><summary>${t("whyAI")}</summary><div class="in small dim">${esc(d.why)}</div></details></div></div>`;
   const log=rd.tools.map(x=>x.name==="ran"?`<pre>exit ${esc(x.code)}\n${esc(x.out)}</pre>`:x.name==="auto"?`<div>▶ <span class="v">${esc(x.command)}</span> <span class="small">· ${t("autoRan")}</span></div>`
     :`<div>${x.name==="write"?"✎":x.name==="run"?"▶":x.name==="page"?"◉":"·"} <span class="v">${esc(t("verb")[x.name]||x.name)}</span> ${esc(x.path||x.command||"")}${x.name==="write"?` <span class="a">+${x.added??0}</span> <span class="r">−${x.removed??0}</span>`:""}</div>`).join("");
   if(log){const 쓴=rd.tools.filter(x=>x.name==="write"),돈=rd.tools.filter(x=>x.name==="run"||x.name==="auto").length,더=쓴.reduce((s,x)=>s+(x.added||0),0),뺀=쓴.reduce((s,x)=>s+(x.removed||0),0);
@@ -327,7 +327,7 @@ function chatView(){
   const d=R.done;
   if(d&&d.total){const fs=Object.values(R.files),더=fs.reduce((s,o)=>s+(o.a||0),0),뺀=fs.reduce((s,o)=>s+(o.r||0),0);
     h+=`<div class="donec"><div class="tt">${esc(R.task)}</div><div class="small dim"><span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.met}/${d.total} ${d.passed?t("passTxt"):t("failTxt")}</span> · ${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span> · ${t("won")(d.usd||0)} · ${t("secs")(d.sec||0)}</div>
-     <div class="btns"><button class="b" id="doneR">${t("seeR")}</button><button class="b g" id="doneF">${t("openF")}</button></div></div>`}
+     <div class="btns"><button class="b" id="doneR" ${tab==="receipt"?'style="display:none"':""}>${t("seeR")}</button><button class="b ${tab==="receipt"?"":"g"}" id="doneF">${t("openF")}</button></div></div>`}
   else if(d&&d.stopped)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery</div><div class="f">${esc(t("stopped")[d.stopped]||t("doneNo"))}</div></div></div>`;
   return h+`</div>`;
 }
@@ -348,12 +348,14 @@ function wsBody(){
   const d=R.done;if(!d)return `<div class="empty">${t("noReceipt")}</div>`;
   const hit=(d.predicted??0)>=.5===!!d.passed,rd=R.rounds.find(x=>x.n===d.round)||cur();
   return `<div class="rcw"><div class="receipt ${d.passed?"":"no"}"><div class="small dim">${t("rcpt")}</div><div class="big ${d.passed?"p":"f"}">${d.met??0} / ${d.total??0} ${d.passed?t("passTxt"):t("failTxt")}</div>
-   ${d.predicted!=null?`<div class="kv"><span>${t("predR")}</span><span>${Math.round(d.predicted*100)}% → ${hit?t("hit"):t("miss")}</span></div>`:""}
-   ${d.seat?`<div class="kv"><span>${t("aiR")}</span><span>${esc(d.seat)} · ${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span></div>`:""}
-   ${d.base?`<div class="kv"><span>${t("baseR")}</span><span>${Math.round(d.base.p*100)}% <span class="dim small">(${esc(t("baseN")(d.base.n))})</span></span></div>`:""}
    ${d.request?`<div class="kv"><span>${t("reqSum")}</span><span class="${d.request.pass?"p":"w"}">${d.request.pass?t("reqYes"):t("reqNo")}</span></div>`:""}
-   ${d.teeth&&d.teeth.planted?`<div class="kv"><span>${t("tthSum")}</span><span class="${d.teeth.caught===d.teeth.planted?"p":"w"}">${esc(t("tthTxt")(d.teeth.planted,d.teeth.caught))}</span></div>`:""}
+   ${d.seat?`<div class="kv"><span>${t("aiR")}</span><span>${esc(d.seat)} · ${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span></div>`:""}
    <div class="kv"><span>${t("cost")}</span><span>${t("won")(d.usd||0)}</span></div><div class="kv"><span>${t("time")}</span><span>${t("secs")(d.sec||0)}</span></div>
+   ${d.predicted!=null||d.base||(d.teeth&&d.teeth.planted)?`<details class="ln rmore" data-o="rm" ${opened("rm",false)}><summary>${t("more")}</summary><div class="in">
+   ${d.teeth&&d.teeth.planted?`<div class="kv"><span>${t("tthSum")}</span><span class="${d.teeth.caught===d.teeth.planted?"p":"w"}">${esc(t("tthTxt")(d.teeth.planted,d.teeth.caught))}</span></div>`:""}
+   ${d.predicted!=null?`<div class="kv"><span>${t("predR")}</span><span>${Math.round(d.predicted*100)}% → ${hit?t("hit"):t("miss")}</span></div>`:""}
+   ${d.base?`<div class="kv"><span>${t("baseR")}</span><span>${Math.round(d.base.p*100)}% <span class="dim small">(${esc(t("baseN")(d.base.n))})</span></span></div>`:""}
+   </div></details>`:""}
    <div style="margin-top:12px">${(d.results||[]).map(r=>`<div class="rl"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span style="flex:1">${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div>
    ${shotsOf(rd,true)}</div><div class="small dim" style="margin-top:12px">${t("lockedNote")}</div></div>`;
 }
@@ -369,7 +371,7 @@ function paintLeft(){
   $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
    <div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
    <div>${S.hasKey?`${S.keyTail?`OpenAI …${esc(S.keyTail)}`:""}${S.keyTail&&S.aKeyTail?" · ":""}${S.aKeyTail?`Claude …${esc(S.aKeyTail)}`:""} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div>
-   <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small" title="${esc(t("statsTip"))}">${esc(t("stats")(S.card||{}))}</div><div><a id="lang">한국어 / English</a></div>`;
+   <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small" title="${esc(t("statsTip")(S.card||{}))}">${esc(t("stats")(S.card||{}))}</div><div><a id="lang">한국어 / English</a></div>`;
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
   const u=$("#upd");if(u&&S.zip)u.onclick=()=>api("/api/update",{});
   const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;goHome()};
@@ -378,6 +380,7 @@ function paintLeft(){
 function paintWs(){
   if(!view)return;
   $("#tabs").innerHTML=wsTabs();
+  const drb=$("#doneR");if(drb){drb.style.display=tab==="receipt"?"none":"";const dfb=$("#doneF");if(dfb)dfb.className="b"+(tab==="receipt"?"":" g")}
   const key=tab==="preview"?`pv:${pvSel}:${R.pvTick||0}`:"";
   if(!(key&&key===pvShown&&$("#pvFrame"))){$("#wsb").className="wsb"+(tab==="preview"?" pv":"");$("#wsb").innerHTML=wsBody();pvShown=key}
   wireWs();

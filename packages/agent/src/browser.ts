@@ -93,10 +93,14 @@ export async function 화면보기(root: string, c: PageCheck, shotDir?: string,
   if (!existsSync(f)) { out.errors.push(`file not found: ${c.path}`); return out; }
   const b = await 켜기();
   if (!b) { out.unmeasured = "Edge/Chrome would not start"; return out; }
+  // 12-03 전체 한도 — 어느 단계가 멈춰도(대화창·무한 루프) 90초면 브라우저를 닫고 "못 잼" 으로 돌아온다
+  let 넘김 = false; const 시계 = setTimeout(() => { 넘김 = true; b.close().catch(() => {}); }, 90_000);
   try {
     const page = await b.newPage();
     page.on("pageerror", (e: unknown) => out.errors.push(`uncaught: ${String((e as Error)?.message ?? e).split("\n")[0].slice(0, 200)}`));
     page.on("console", (m: { type(): string; text(): string }) => { if (m.type() === "error") out.errors.push(`console.error: ${m.text().slice(0, 200)}`); });
+    // 12-03 alert/confirm/prompt 가 뜨면 page.evaluate 가 **끝없이** 멈춘다(실측: 확인 단계 5분+). 사람이 "확인" 누른 것처럼 넘긴다.
+    page.on("dialog", (d: { accept(): Promise<void> }) => { d.accept().catch(() => {}); });
     await page.goto(pathToFileURL(f).href, { waitUntil: "load", timeout: 20_000 });
     out.loaded = true;
     await new Promise((r) => setTimeout(r, 400));
@@ -121,7 +125,8 @@ export async function 화면보기(root: string, c: PageCheck, shotDir?: string,
     out.shot = Buffer.from(png).toString("base64");
     if (shotDir) { mkdirSync(shotDir, { recursive: true }); const n = `${tag}.png`; writeFileSync(join(shotDir, n), png); out.shotFile = n; }
   } catch (e) {
+    if (넘김) { out.unmeasured = "page check took over 90s"; return out; }
     out.errors.push(`could not open: ${String((e as Error).message ?? e).split("\n")[0].slice(0, 200)}`);
-  } finally { await b.close(); }
+  } finally { clearTimeout(시계); await b.close().catch(() => {}); }
   return out;
 }

@@ -30,5 +30,11 @@ const b = await 화면보기(d, { path: "submit.html", script: 시험, afterRelo
 재기("…그리고 새로고침 뒤 확인은 통과(저장은 됐다)", !!b.reload?.pass, b.reload);
 const c = await 화면보기(d, { path: "broken.html" });
 재기("심은 고장: 불러올 때 오류 → 오류로 잡힌다", c.errors.some((e) => /boom on load/.test(e)), c.errors);
+// 12-03 확인창(confirm/alert)을 띄우는 페이지 — 예전엔 page.evaluate 가 끝없이 멈췄다(실측 5분+)
+writeFileSync(join(d, "dialog.html"), `<!doctype html><ul id=l><li>a <button class=del>x</button></li></ul>
+<script>document.querySelector(".del").onclick=e=>{ if(confirm("지울까요?")){ e.target.parentElement.remove(); alert("지웠어요"); } }</script>`);
+const t0 = Date.now();
+const e = await 화면보기(d, { path: "dialog.html", script: `document.querySelector(".del").click(); return document.querySelectorAll("#l li").length === 0` });
+재기("확인창 띄우는 페이지: 멈추지 않고 '확인' 누른 것처럼 넘어간다", e.script?.pass === true && Date.now() - t0 < 30_000, { script: e.script, ms: Date.now() - t0, errors: e.errors });
 console.log(나쁨 ? `실패 ${나쁨}건` : "전부 통과");
 process.exit(나쁨 ? 1 : 0);

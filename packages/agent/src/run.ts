@@ -198,12 +198,12 @@ const WORK_TOOLS = [
     parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] } },
   { type: "function" as const, name: "check_page", description: "Open an HTML file of the work folder in a real headless browser. Returns page errors, the result of your script (body of an async function that should return true) and the visible text. Use it to test web pages/games.", strict: false,
     parameters: { type: "object", properties: { path: { type: "string" }, script: { type: "string" }, afterReload: { type: "string" } }, required: ["path"] } },
-  { type: "function" as const, name: "done", description: "Call when the task is complete. Give a short summary of what you did.", strict: false,
+  { type: "function" as const, name: "done", description: "Call when the task is complete. The summary is shown to the person who asked, who may not be a programmer: 2-4 plain sentences on what they can now do and how to open or use it. No code identifiers, CSS selectors, function or variable names.", strict: false,
     parameters: { type: "object", properties: { summary: { type: "string" } }, required: ["summary"] } },
 ];
 const WORK_SYS = `You are a careful agent working inside ONE folder on the user's computer ({OS}). Use the tools to do the task.
 Rules: stay inside the folder · write whole files · test your work with run_command when it can be run · never touch credentials, never install system software, never delete things you did not create.
-When finished, call done with a short summary. Your work will be checked by fixed checks you can see below — make them pass honestly.`;
+When finished, call done with a short plain-language summary for a non-programmer (what they can now do, how to open it; no code names). Your work will be checked by fixed checks you can see below — make them pass honestly.`;
 
 export type Plan = { kind: string; brief: string; commands: string[]; files: string[]; criteria: string[]; pages: PageCheck[] };
 export type RunInput = { task: string; folder: string; home: string; key?: string; anthropicKey?: string; brain?: string; maxRounds?: number; lang?: string;
