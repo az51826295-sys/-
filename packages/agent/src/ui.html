@@ -995,7 +995,9 @@ function paint(){
   if(setPg){c.innerHTML=setView();wireSet();return}
   if(!view){const keep=$("#task")?.value;c.innerHTML=homeView();if(keep)$("#task").value=keep;wireHome();return}
   const f=$("#flow"),atEnd=!f||f.scrollHeight-f.scrollTop-f.clientHeight<90,keep=f?.scrollTop||0;
+  const ae=document.activeElement,foc=ae&&ae.id==="fu"?[ae.selectionStart,ae.selectionEnd,ae.scrollTop]:null; // 일하는 동안 새 단계가 와도 쓰던 칸을 뺏지 않는다
   c.innerHTML=chatView();wireChat();wireReview();const f2=$("#flow");f2.scrollTop=atEnd?f2.scrollHeight:keep;
+  if(foc){const g=$("#fu");if(g){g.focus();g.setSelectionRange(foc[0],foc[1]);g.scrollTop=foc[2]}}
   paintWs();
 }
 /* ── 손 ── */
