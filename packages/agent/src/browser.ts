@@ -85,13 +85,20 @@ async function 돌리기(page: any, body: string): Promise<{ pass: boolean; why:
 }
 
 /** 페이지 하나를 열어 확인한다. shotDir 이 있으면 화면을 png 로 남긴다. */
+/** 12-03 **겉 한도** — 안에서 무엇이 멈추든(브라우저 켜기·대화창·닫기) 120초면 "못 잼" 으로 돌아오고 그 브라우저를 죽인다. 실측: 앱 안에서 7분+ 멈춤. */
 export async function 화면보기(root: string, c: PageCheck, shotDir?: string, tag = "page"): Promise<PageResult> {
+  const 잡이: { b?: any } = {};
+  let 시계: ReturnType<typeof setTimeout> | undefined;
+  const 넘침 = new Promise<PageResult>((res) => { 시계 = setTimeout(() => { try { 잡이.b?.process?.()?.kill("SIGKILL"); } catch { /* 이미 죽음 */ } res({ path: c.path, loaded: false, errors: [], text: "", unmeasured: "page check took over 120s" }); }, 120_000); });
+  try { return await Promise.race([화면보기속(root, c, shotDir, tag, 잡이), 넘침]); } finally { clearTimeout(시계); }
+}
+async function 화면보기속(root: string, c: PageCheck, shotDir: string | undefined, tag: string, 잡이: { b?: any }): Promise<PageResult> {
   const exe = 브라우저경로();
   const out: PageResult = { path: c.path, loaded: false, errors: [], text: "" };
   if (!exe) { out.unmeasured = "no Edge/Chrome found"; return out; }
   const f = join(root, c.path);
   if (!existsSync(f)) { out.errors.push(`file not found: ${c.path}`); return out; }
-  const b = await 켜기();
+  const b = await 켜기(); 잡이.b = b;
   if (!b) { out.unmeasured = "Edge/Chrome would not start"; return out; }
   // 12-03 전체 한도 — 어느 단계가 멈춰도(대화창·무한 루프) 90초면 브라우저를 닫고 "못 잼" 으로 돌아온다
   let 넘김 = false; const 시계 = setTimeout(() => { 넘김 = true; b.close().catch(() => {}); }, 90_000);
