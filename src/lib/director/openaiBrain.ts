@@ -11,7 +11,7 @@ export function makeOpenAIBrain(model: string, apiKey?: string): AIProvider | nu
   const key = apiKey ?? process.env.OPENAI_API_KEY;
   if (!key) return null;
   if (!isPriced(model)) throw new Error(`no price table for judge ${model}`);
-  const client = new OpenAI({ apiKey: key, maxRetries: 2 });
+  const client = new OpenAI({ apiKey: key, maxRetries: 2, timeout: 180_000 });
   return {
     name: "openai", model,
     async generateStructuredOutput(p: { systemInstructions: string; input: string; images?: string[]; schema: never; schemaName: string; maxTokens?: number }) {

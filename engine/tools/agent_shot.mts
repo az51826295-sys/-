@@ -38,7 +38,7 @@ try {
   let 앞단계 = "";
   for (let i = 0; i < 600; i++) {
     await 쉼(1000);
-    const 단계 = await p.evaluate("document.querySelector('.crumb')?.textContent?.slice(0,80) ?? ''") as string;
+    const 단계 = await p.evaluate("(document.querySelector('.pill')?.textContent ?? '') + ' | ' + ([...document.querySelectorAll('.step')].map(x=>x.textContent).find(x=>x) ?? '')") as string;
     const 짧 = 단계.replace(/[0-9]+분 ?[0-9]*초|[0-9]+초|약 [0-9]+원/g, "").trim();
     if (짧 !== 앞단계) { console.log(i + "s", 짧); 앞단계 = 짧; }
     for (const 단추 of await p.$$('[data-ap$=":1"]')) {
@@ -55,5 +55,27 @@ try {
   await p.screenshot({ path: `${OUT}/4-미리보기.png` });
   const 잠긴기준 = await p.$$eval(".chk", (xs) => xs.map((x) => x.textContent ?? "").join(" | "));
   console.log("더한 기준이 잠겼나:", /삭제 단추|delete button/.test(잠긴기준));
+  // 12-03 **이어서 맡기기** — 끝난 일 아래 입력창에서 바로 다음 부탁(같은 폴더, 앞 일 맥락이 건너간다)
+  if (process.argv.includes("follow")) {
+    await p.type("#fu", 영어 ? "Make the add button green." : "추가 버튼을 초록색으로 바꿔 줘.");
+    await p.click("#fuGo");
+    for (let i = 0; i < 120 && !(await p.$("#startPlan")); i++) await 쉼(1000);
+    await 쉼(4000); await p.screenshot({ path: `${OUT}/5-이어서-약속.png` });
+    console.log("왼쪽 '기다리는 중':", await p.$$eval(".wt", (xs) => xs.length));
+    await p.click("#startPlan");
+    for (let i = 0; i < 600; i++) {
+      await 쉼(1000);
+      for (const 단추 of await p.$$('[data-ap$=":1"]')) {
+        if (await 단추.evaluate((x) => (x as HTMLButtonElement).disabled)) continue;
+        const 카드 = await 단추.evaluateHandle((x) => x.closest(".ask"));
+        const 명령 = await (카드 as any).$eval("pre", (e: Element) => e.textContent ?? "");
+        if (/^node\s/.test(명령)) await 단추.click(); else await (await (카드 as any).$('[data-ap$=":0"]')).click();
+      }
+      if (await p.$("#openR")) break;
+    }
+    await 쉼(800); await p.screenshot({ path: `${OUT}/6-이어서-끝.png` });
+    console.log("이어서 표시:", await p.$$eval(".aft", (xs) => xs.map((x) => x.textContent).join("|")));
+    console.log("결과:", await p.$eval(".pill", (x) => x.textContent).catch(() => "?"));
+  }
   console.log("사진:", OUT);
 } finally { await b.close(); app.kill(); }

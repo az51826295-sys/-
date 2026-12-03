@@ -198,7 +198,7 @@ const WORK_TOOLS = [
     parameters: { type: "object", properties: { command: { type: "string" } }, required: ["command"] } },
   { type: "function" as const, name: "check_page", description: "Open an HTML file of the work folder in a real headless browser. Returns page errors, the result of your script (body of an async function that should return true) and the visible text. Use it to test web pages/games.", strict: false,
     parameters: { type: "object", properties: { path: { type: "string" }, script: { type: "string" }, afterReload: { type: "string" } }, required: ["path"] } },
-  { type: "function" as const, name: "done", description: "Call when the task is complete. The summary is shown to the person who asked, who may not be a programmer: 2-4 plain sentences on what they can now do and how to open or use it. No code identifiers, CSS selectors, function or variable names.", strict: false,
+  { type: "function" as const, name: "done", description: "Call when the task is complete. The summary is shown to the person who asked, who may not be a programmer: 1-2 short plain sentences on what they can now do and how to open or use it. No code identifiers, CSS selectors, function or variable names.", strict: false,
     parameters: { type: "object", properties: { summary: { type: "string" } }, required: ["summary"] } },
 ];
 const WORK_SYS = `You are a careful agent working inside ONE folder on the user's computer ({OS}). Use the tools to do the task.
@@ -206,7 +206,7 @@ Rules: stay inside the folder · write whole files · test your work with run_co
 When finished, call done with a short plain-language summary for a non-programmer (what they can now do, how to open it; no code names). Your work will be checked by fixed checks you can see below — make them pass honestly.`;
 
 export type Plan = { kind: string; brief: string; commands: string[]; files: string[]; criteria: string[]; pages: PageCheck[] };
-export type RunInput = { task: string; folder: string; home: string; key?: string; anthropicKey?: string; brain?: string; maxRounds?: number; lang?: string;
+export type RunInput = { task: string; folder: string; home: string; key?: string; anthropicKey?: string; /** 12-03 이어서 시키기 — 같은 폴더에서 앞서 한 일(사람이 이어서 고쳐 달라는 중) */ earlier?: string; brain?: string; maxRounds?: number; lang?: string;
   ask: (command: string) => Promise<boolean>; emit: Emit; stopped: () => boolean;
   /** 12-02 **약속 잠그기 전 사람 차례** — 사람이 기준을 고쳐서 돌려주거나(null 이면 그만). 없으면 그대로 간다. */
   confirmPlan?: (plan: Plan) => Promise<Plan | null> };
@@ -224,8 +224,8 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   if (!brain) throw new Error("no API key");
   const meter = (u: { model: string; inputTokens: number; outputTokens: number }) =>
     isPriced(u.model) ? costOf({ backend: u.model, inputTokens: u.inputTokens, outputTokens: u.outputTokens }) : 0;
-  const client = inp.key ? new OpenAI({ apiKey: inp.key, maxRetries: 2 }) : null;
-  const aclient = inp.anthropicKey ? new Anthropic({ apiKey: inp.anthropicKey, maxRetries: 2 }) : null;
+  const client = inp.key ? new OpenAI({ apiKey: inp.key, maxRetries: 2, timeout: 180_000 }) : null;
+  const aclient = inp.anthropicKey ? new Anthropic({ apiKey: inp.anthropicKey, maxRetries: 2, timeout: 180_000 }) : null;
   const root = resolve(inp.folder);
   if (!existsSync(root) || !statSync(root).isDirectory()) throw new Error(`folder not found: ${root}`);
   let 총 = 0;
@@ -237,7 +237,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
   const 앞목록 = 목록(root, ".", 2).slice(0, 120).join("\n") || "(empty folder)";
   const p = await brain.generateStructuredOutput({
     systemInstructions: PLAN_SYS.replace("{OS}", OS),
-    input: [`## Task\n${inp.task}`, `## Known kinds\n${아는종류.join(", ") || "(none yet)"}`, `## Work folder now\n${앞목록}`].join("\n\n"),
+    input: [`## Task\n${inp.task}`, ...(inp.earlier ? [`## Earlier work in this folder (the user is following up on it — plan only what this new request asks; keep what already works)\n${inp.earlier}`] : []), `## Known kinds\n${아는종류.join(", ") || "(none yet)"}`, `## Work folder now\n${앞목록}`].join("\n\n"),
     schema: planSchema as never, schemaName: "agent_plan", maxTokens: 16000, tier: "judgment",
   } as never) as { output: z.infer<typeof planSchema>; model: string; inputTokens: number; outputTokens: number };
   let 계획: Plan = p.output; 총 += meter(p);
@@ -294,7 +294,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
       계획.files.length ? `Files that must exist:\n${계획.files.map((f) => `- ${f}`).join("\n")}` : "",
       계획.pages.length ? `Browser checks (the page is opened, page errors must be 0, scripts must return true):\n${계획.pages.map((p) => `- ${p.path}${p.script ? `\n  script: ${p.script}` : ""}${p.afterReload ? `\n  after reload: ${p.afterReload}` : ""}`).join("\n")}` : "",
       `Reviewer criteria:\n${계획.criteria.map((c) => `- ${c}`).join("\n")}`].filter(Boolean).join("\n\n");
-    const 첫글 = [`## Task\n${inp.task}`, `## Brief\n${계획.brief}${덧말 ? `\n\n## Change for this attempt\n${덧말}` : ""}`,
+    const 첫글 = [`## Task\n${inp.task}`, ...(inp.earlier ? [`## Earlier work in this folder (follow-up — change only what the new task asks; keep what already works)\n${inp.earlier}`] : []), `## Brief\n${계획.brief}${덧말 ? `\n\n## Change for this attempt\n${덧말}` : ""}`,
       앞실패 ? `## The previous attempt FAILED these checks\n${앞실패}` : "", `## How it will be checked\n${확인글}`, `## Folder now\n${목록(root, ".", 2).slice(0, 120).join("\n") || "(empty)"}`].filter(Boolean).join("\n\n");
     let 끝 = false;
     /** 도구 한 번 — OpenAI·Anthropic 이 같이 쓴다(두 벌로 베끼면 한쪽만 고친다) */
@@ -394,7 +394,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
       for (const f of 볼것) { if (남 <= 0) break; const t = readFileSync(안(root, f), "utf8").slice(0, Math.min(남, 20_000)); 남 -= t.length; const n = 줄수.get(f); 글 += `\n### ${f}${n ? ` (+${n.a} −${n.r} lines this attempt)` : " (not changed this attempt)"}\n${t}\n`; }
       try {
         const j = await brain.generateStructuredOutput({ systemInstructions: JUDGE_SYS,
-          input: `## Task (the user's own words)\n${inp.task}\n\n## Criteria\n${계획.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n") || "(none — judge only the request)"}\n\n## Agent summary\n${요약 || "(none)"}\n\n## Files\n${글 || "(no files were written)"}`,
+          input: `## Task (the user's own words)\n${inp.task}${inp.earlier ? `\n\n## Earlier work this follows up on\n${inp.earlier}` : ""}\n\n## Criteria\n${계획.criteria.map((c, i) => `${i + 1}. ${c}`).join("\n") || "(none — judge only the request)"}\n\n## Machine checks already run (facts — exit codes and file checks; trust these, do not fail a criterion for lack of evidence a machine check already shows)\n${결과.filter((x) => x.kind !== "ai").map((x) => `- ${x.pass ? "PASS" : "FAIL"} ${x.what}: ${x.why}`.slice(0, 300)).join("\n") || "(none)"}\n\n## Agent summary\n${요약 || "(none)"}\n\n## Files\n${글 || "(no files were written)"}`,
           ...(그림.length ? { images: 그림.slice(0, 2) } : {}),
           schema: judgeSchema as never, schemaName: "agent_judge", maxTokens: 16000, tier: "judgment" } as never) as { output: z.infer<typeof judgeSchema>; model: string; inputTokens: number; outputTokens: number };
         총 += meter(j);
@@ -410,7 +410,7 @@ export async function runTask(inp: RunInput): Promise<{ passed: boolean; usd: nu
       machine: 결과.some((x) => x.kind !== "ai") ? (결과.filter((x) => x.kind !== "ai").every((x) => x.pass) ? "pass" : "fail") : undefined,
       ...(부탁 ? { requestMet: 부탁.pass } : {}) }; db.saveLedger(장); }
     emit("checked", { round: 판, passed, met, total: 결과.length, results: 결과, usd: 총, ...(부탁 ? { request: 부탁 } : {}), ...(점검.length ? { audits: 점검 } : {}) });
-    마지막 = { results: 결과, met, total: 결과.length, seat: d.seat, predicted: d.predictedPass, round: 판 };
+    마지막 = { results: 결과, met, total: 결과.length, seat: d.seat, predicted: d.predictedPass, round: 판, ...(부탁 ? { request: 부탁 } : {}) };
     if (passed) {
       // ⑥ 이빨 — 통과를 믿어도 되나(값 0, 기계만)
       emit("stage", { stage: "teeth", round: 판 });

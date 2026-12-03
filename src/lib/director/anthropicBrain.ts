@@ -11,7 +11,7 @@ export function makeAnthropicBrain(model: string, apiKey?: string): AIProvider |
   const key = apiKey ?? process.env.ANTHROPIC_API_KEY;
   if (!key) return null;
   if (!isPriced(model)) throw new Error(`no price table for judge ${model}`);
-  const client = new Anthropic({ apiKey: key, maxRetries: 2 });
+  const client = new Anthropic({ apiKey: key, maxRetries: 2, timeout: 180_000 });
   return {
     name: "anthropic", model,
     async generateStructuredOutput(p: { systemInstructions: string; input: string; images?: string[]; schema: never; schemaName: string; maxTokens?: number }) {

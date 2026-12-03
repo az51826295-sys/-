@@ -49,7 +49,7 @@ const db = store(HOME);
 const TOKEN = randomBytes(16).toString("hex");
 
 type Mode = "every" | "risky" | "auto";
-type Run = { id: string; task: string; folder: string; at: string; events: { type: string; data: unknown }[]; subs: Set<http.ServerResponse>;
+type Run = { id: string; task: string; folder: string; at: string; after?: string; afterTask?: string; events: { type: string; data: unknown }[]; subs: Set<http.ServerResponse>;
   waits: Map<string, (ok: boolean) => void>; planWait?: (p: Plan | null) => void; okCmds: Set<string>; allowAll: boolean; stopped: boolean; done: boolean;
   result?: { passed: boolean; met?: number; total?: number } };
 const runs = new Map<string, Run>();
@@ -64,15 +64,26 @@ function 보내기(r: Run, type: string, data: unknown) {
   r.events.push(ev);
   for (const s of r.subs) s.write(`data: ${JSON.stringify(ev)}\n\n`);
   if (type === "done") { const d = data as { passed: boolean; met?: number; total?: number }; r.result = { passed: d.passed, met: d.met, total: d.total }; }
-  if (type === "end" || type === "done" || type === "checked" || type === "plan") 저장(r);
+  if (type !== "delta") 저장(r);   // 12-03 멈춘 자리를 나중에 볼 수 있게 — 단계마다 남긴다
 }
 function 저장(r: Run) {
-  try { writeFileSync(join(RUNS, `${r.id}.json`), JSON.stringify({ id: r.id, task: r.task, folder: r.folder, at: r.at, result: r.result, done: r.done, events: r.events })); } catch { /* 디스크 */ }
+  try { writeFileSync(join(RUNS, `${r.id}.json`), JSON.stringify({ id: r.id, task: r.task, folder: r.folder, at: r.at, after: r.after, afterTask: r.afterTask, result: r.result, done: r.done, events: r.events })); } catch { /* 디스크 */ }
 }
-function 지난일(): { id: string; task: string; at: string; result?: Run["result"]; done: boolean }[] {
-  const 들 = readdirSync(RUNS).filter((f) => f.endsWith(".json")).map((f) => { try { const v = JSON.parse(readFileSync(join(RUNS, f), "utf8")); return { id: v.id, task: v.task, at: v.at, result: v.result, done: !!v.done }; } catch { return null; } })
-    .filter(Boolean) as { id: string; task: string; at: string; result?: Run["result"]; done: boolean }[];
-  for (const r of runs.values()) { const i = 들.findIndex((x) => x.id === r.id); const v = { id: r.id, task: r.task, at: r.at, result: r.result, done: r.done }; if (i >= 0) 들[i] = v; else 들.push(v); }
+/** 12-03 이어서 시키기 — 앞 일의 부탁·결과·요약을 다음 일에 건넨다(메모리에 없으면 파일에서) */
+function 앞일(id: string): { task: string; folder: string; earlier: string } | null {
+  const 살아 = runs.get(id);
+  let v: { task: string; folder: string; events: { type: string; data: unknown }[] } | null = 살아 ? { task: 살아.task, folder: 살아.folder, events: 살아.events } : null;
+  if (!v) { const f = join(RUNS, `${id.replace(/[^a-f0-9]/g, "")}.json`); if (existsSync(f)) try { v = JSON.parse(readFileSync(f, "utf8")); } catch { v = null; } }
+  if (!v) return null;
+  const 요약 = [...v.events].reverse().find((e) => e.type === "summary")?.data as { text?: string } | undefined;
+  const 끝 = [...v.events].reverse().find((e) => e.type === "done")?.data as { passed?: boolean; met?: number; total?: number; results?: { what: string; pass: boolean }[] } | undefined;
+  const 떨 = (끝?.results ?? []).filter((x) => !x.pass).map((x) => `- failed: ${x.what}`).join("\n");
+  return { task: v.task, folder: v.folder, earlier: [`Earlier request: ${v.task}`, 끝 ? `Result: ${끝.passed ? "passed" : "not passed"} ${끝.met ?? 0}/${끝.total ?? 0}` : "", 요약?.text ? `What was done: ${요약.text}` : "", 떨].filter(Boolean).join("\n").slice(0, 3000) };
+}
+function 지난일(): { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; waiting?: boolean; after?: string }[] {
+  const 들 = readdirSync(RUNS).filter((f) => f.endsWith(".json")).map((f) => { try { const v = JSON.parse(readFileSync(join(RUNS, f), "utf8")); return { id: v.id, task: v.task, folder: v.folder, at: v.at, result: v.result, done: !!v.done, after: v.after }; } catch { return null; } })
+    .filter(Boolean) as { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; waiting?: boolean; after?: string }[];
+  for (const r of runs.values()) { const i = 들.findIndex((x) => x.id === r.id); const v = { id: r.id, task: r.task, folder: r.folder, at: r.at, result: r.result, done: r.done, waiting: !r.done && (!!r.planWait || r.waits.size > 0), after: r.after }; if (i >= 0) 들[i] = v; else 들.push(v); }
   return 들.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
 }
 /** 12-02 **값 받는 문** — 판단 엔진(MCP)과 같은 문(license.ts). 이번 달(UTC) 맡긴 **일** 수로 센다(다시 하는 판은 안 센다).
@@ -199,7 +210,9 @@ const server = http.createServer(async (req, res) => {
   }
   if (url.pathname === "/api/pick-folder") { json(res, 200, { folder: await 폴더고르기() }); return; }
   if (url.pathname === "/api/run" && req.method === "POST") {
-    const b = await body(req); const task = String(b.task ?? "").trim(), folder = String(b.folder ?? "").trim();
+    const b = await body(req); const task = String(b.task ?? "").trim();
+    const 앞 = b.after ? 앞일(String(b.after)) : null;
+    const folder = String(b.folder ?? 앞?.folder ?? "").trim();
     const c = db.config();
     if (!c.key && !c.anthropicKey) { json(res, 400, { error: "key" }); return; }
     if (!task || !folder) { json(res, 400, { error: "task-folder" }); return; }
@@ -208,12 +221,12 @@ const server = http.createServer(async (req, res) => {
     if (!들어감.ok) { json(res, 402, { error: "license", used: 들어감.used, free: PLAN.freePerMonth, price: PLAN.proUsdPerMonth }); return; }
     db.saveConfig({ recent: [folder, ...(c.recent ?? []).filter((x) => x !== folder)].slice(0, 6) });
     const r: Run = { id: randomBytes(5).toString("hex"), task, folder: resolve(folder), at: new Date().toISOString(), events: [], subs: new Set(), waits: new Map(),
-      okCmds: new Set(), allowAll: false, stopped: false, done: false };
+      okCmds: new Set(), allowAll: false, stopped: false, done: false, ...(앞 ? { after: String(b.after), afterTask: 앞.task } : {}) };
     runs.set(r.id, r);
     json(res, 200, { run: r.id });
-    보내기(r, "task", { task, folder: r.folder });
+    보내기(r, "task", { task, folder: r.folder, ...(앞 ? { after: r.after, afterTask: 앞.task } : {}) });
     const 말 = String(b.lang ?? c.lang ?? "");
-    runTask({ task, folder, home: HOME, key: c.key, anthropicKey: c.anthropicKey, brain: c.brain, lang: 말 === "ko" ? "Korean" : 말 === "en" ? "English" : undefined,
+    runTask({ task, folder, home: HOME, ...(앞 ? { earlier: 앞.earlier } : {}), key: c.key, anthropicKey: c.anthropicKey, brain: c.brain, lang: 말 === "ko" ? "Korean" : 말 === "en" ? "English" : undefined,
       emit: (type, data) => 보내기(r, type, data),
       stopped: () => r.stopped,
       confirmPlan: (plan) => new Promise((ok) => { r.planWait = ok; }),

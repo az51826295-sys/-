@@ -33,6 +33,10 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fafaf9;border:1px sol
 .foot a{color:var(--blue);cursor:pointer}
 /* ── 가운데: 대화 ── */
 .chat{display:flex;flex-direction:column;min-height:0;background:var(--pane);border-right:1px solid var(--line)}
+.cmd.fu{margin:0 18px 16px;width:auto;max-width:none;border-radius:14px;flex:none}.cmd.fu textarea{min-height:52px;font-size:14.5px;padding:12px 16px 2px}.cmd.fu .bar{padding:6px 10px 10px 14px}.cmd.fu .send{white-space:nowrap;width:auto;padding:0 14px;border-radius:17px;font-size:13.5px}
+.aft{font-size:12.5px;color:var(--dim);cursor:pointer}.aft:hover{color:var(--ink)}
+.wt{font-size:11px;background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;flex:none}
+.sub2{margin-top:10px}.sub2>.hd{font-size:12.5px;color:var(--dim);margin-bottom:4px}
 .status{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);min-height:50px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--dim);min-width:0;flex:1;white-space:nowrap}.crumb .fd{flex:none;max-width:140px;overflow:hidden;text-overflow:ellipsis}.crumb b{color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill{display:flex;align-items:center;gap:7px;border-radius:999px;padding:3px 11px 3px 9px;font-size:12.5px;max-width:46%;overflow:hidden;background:var(--card2);color:#3a3a3c;flex:none}
@@ -107,6 +111,34 @@ pre{white-space:pre-wrap;word-break:break-word;background:#fafaf9;border:1px sol
 .big{font-size:38px;font-weight:600;line-height:1.15;margin:2px 0 14px;letter-spacing:-.02em}
 .kv{display:flex;justify-content:space-between;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--line)}.kv span:first-child{color:var(--dim)}
 .rl{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.rl .mk{width:16px;flex:none;text-align:center}
+/* ── v5 (12-03) — Devin 뼈대: 대화가 주인공, 오른쪽은 결과 "문서", 왼쪽은 폴더별 묶음 ── */
+body{font-size:14.5px;grid-template-columns:272px minmax(0,1fr) minmax(400px,36%)}
+body.home{grid-template-columns:272px minmax(0,1fr)}
+.flow{padding:26px max(28px,calc((100% - 780px)/2)) 30px;gap:16px}
+.ln{font-size:14px}.msg .nm{font-size:14.5px}.me{font-size:14.5px}
+.status{padding:10px max(18px,calc((100% - 820px)/2))}
+.grp{font-size:12.5px;color:var(--dim);font-weight:500;padding:14px 8px 4px;display:flex;gap:6px;align-items:center}.grp em{color:var(--faint);font-weight:400}
+.item{font-size:14px;padding:6px 8px 6px 10px}
+.foot{gap:7px}.set summary{cursor:pointer;color:var(--dim);list-style:none}.set summary::-webkit-details-marker{display:none}.set[open] summary{margin-bottom:8px}.set>div{display:grid;gap:9px}
+#ws{padding:14px 14px 14px 0;background:var(--pane)}
+.wsc{border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.tabs{min-height:44px;padding:6px 10px}.tabs button{font-size:12.5px}
+.doc{padding:22px 24px 34px}
+.doc .cst{font-size:12.5px;display:flex;gap:6px;align-items:center;color:var(--dim);flex-wrap:wrap}
+.doc h2{font-size:22px;font-weight:600;letter-spacing:-.01em;margin:6px 0 8px;line-height:1.3}
+.doc .m2{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--dim);margin-bottom:6px}
+.doc .m2 .c{border:1px solid var(--line2);border-radius:6px;padding:0 7px;background:#fafaf9}
+.doc .h3{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px;margin:18px 0 6px}
+.doc .ana{font-size:14.5px;line-height:1.65}
+.doc .kv{font-size:13.5px}
+.rec{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rec .rh{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:12.5px;color:var(--dim);border-bottom:1px solid var(--line)}
+.rec .rh b{color:var(--ink);font-weight:500}.rec .rh .sp{flex:1}.rec .rh button{background:none;border:0;color:var(--dim);padding:0 5px;font-size:14px}.rec .rh button:disabled{opacity:.3}
+.rec img{display:block;width:100%;background:#f6f6f5}
+.donec .tt{font-size:15.5px}
+.cmd.fu{margin:0 max(18px,calc((100% - 820px)/2)) 16px;border-radius:16px;box-shadow:0 2px 14px rgba(0,0,0,.05)}
+.cmd.fu textarea{min-height:46px}.cmd.fu textarea:disabled{background:transparent}
+.cmd.fu .send{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px}
 </style></head><body class="home">
 <aside class="l">
   <div class="logo"><i>R</i>Rookery <span>v__VERSION__</span></div>
@@ -129,7 +161,7 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  promiseH:"약속 — 이렇게 확인할게요",lockTag:"일 시작 전에 잠금",promiseS:"고칠 게 있으면 지금 고치세요. 일이 끝나면 이 기준으로만 판정합니다.",lockedTag:"잠금",
  cmds:"돌려 볼 명령 (0 으로 끝나야 통과)",files:"있어야 할 파일",crit:"읽어서 볼 기준",add:"+ 추가",start:"이대로 시작",cancel:"그만",brief:"일하는 AI 에게 줄 설명",
  upd:v=>`새 판 ${v} 이 나왔어요`,updZip:"받기 — 새 zip 을 받아 덮어쓰면 됩니다(장부·설정은 그대로)",updNpx:"npx rookery-director@latest app 으로 켜면 새 판이에요",qs:[["웹페이지","이 폴더에 깔끔한 소개 웹페이지(index.html)를 만들어 줘. 제목, 소개 문단, 연락처 칸이 있고 휴대폰에서도 보기 좋아야 해."],["미니게임","이 폴더에 브라우저 미니게임(index.html 하나)을 만들어 줘. 방향키로 움직여 별을 모으고 점수가 보여야 해."],["할 일 앱","이 폴더에 할 일 목록 웹페이지를 만들어 줘. 추가·삭제가 되고 새로고침해도 남아야 해."],["버그 고치기","이 폴더의 코드에서 버그를 찾아 고쳐 줘. 고친 뒤 실행해서 확인해."],["정리·문서","이 폴더의 코드를 읽고 README.md 를 써 줘. 무엇인지, 실행하는 법, 파일 구조."]],
- grpRun:"진행 중",grpDone:"끝남",ago:s=>s<60?"방금":s<3600?`${Math.floor(s/60)}분 전`:s<86400?`${Math.floor(s/3600)}시간 전`:`${Math.floor(s/86400)}일 전`,
+ grpRun:"진행 중",grpDone:"끝남",grpWait:"나를 기다리는 중",wTag:"확인 필요",fuPh:"이어서 시킬 일 — 예: 버튼을 더 크게 해 줘",fuGo:"이어서 맡기기",fuOf:s=>`이어서 — ${s}`,oneSum:(c,q,th,au)=>[`확인 ${c.met}/${c.total} ${c.passed?"통과":"실패"}`,q?(q.pass?"부탁 다 했음":"부탁 덜 함"):"",th&&th.planted?(th.caught===th.planted?`고장 ${th.planted}개 다 잡음`:`고장 ${th.planted}개 중 ${th.caught}개만 잡음`):"",au?`화면 문제 ${au}`:""].filter(Boolean).join(" · "),chkAll:(n,f)=>f?`확인 ${n}개 중 ${f}개 떨어짐`:`확인 ${n}개 모두 통과`,ago:s=>s<60?"방금":s<3600?`${Math.floor(s/60)}분 전`:s<86400?`${Math.floor(s/3600)}시간 전`:`${Math.floor(s/86400)}일 전`,
  verb:{list:"목록",read:"읽기",write:"쓰기",run:"실행",page:"화면 확인"},newFile:"새 파일",pickFolder:"폴더 고르기",noFolderYet:"작업 폴더를 먼저 고르세요",
  pvNone:"아직 미리 볼 웹페이지가 없어요.",pvReload:"새로고침",pvOpen:"브라우저로",tagM:"기계",tagAI:"AI 판정",tagP:"화면",pages:"화면으로 볼 것 (브라우저로 열어 눌러 본다)",script:"시험 스크립트",afterReload:"새로고침 뒤",shots:"화면",noBrowser:"Edge/Chrome 을 못 찾아 화면 확인은 뺐어요.",
  decideH:"로키의 결정",round:(a,b)=>`${a}/${b}판`,effort:{light:"가볍게",normal:"보통",thorough:"꼼꼼히"},pred:"통과 예측",via:{judge:"판단자",ledger:"장부가 답함",learn:"배워서 다시",escalate:"한 칸 위로",guard:"기본값",explore:"떠보기"},
@@ -137,7 +169,7 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  autoRan:"묻지 않고 돌림",checkH:"확인",learnH:"배우기",chg:{seat:"AI 를 바꿔 다시",design:"같은 AI, 한 가지만 바꿔 다시",stop:"그만 — 이 방식으로는 안 됩니다"},
  doneOk:"끝 — 약속한 확인을 전부 넘었어요",doneNo:"끝 — 약속한 확인을 넘지 못했어요",stopped:{conflict:"확인끼리 서로 맞지 않는 것 같아요 — 판마다 떨어지는 확인이 바뀌기만 해요. 약속을 고쳐서 다시 맡겨 주세요.",cancel:"약속 단계에서 그만뒀어요",user:"멈췄어요",learn:"로키가 그만하자고 했어요",top:"더 올릴 AI 가 없어요"},
  err:"오류",stop:"멈추기",
- tabs:{prog:"진행",preview:"미리보기",files:"바뀐 파일",receipt:"확인서"},
+ tabs:{prog:"진행",preview:"미리보기",files:"바뀐 파일",receipt:"결과"},
  st:{plan:"약속",decide:"로키의 결정",work:"일",check:"확인",learn:"배우기",done:"끝"},
  noFiles:"아직 바뀐 파일이 없어요.",noReceipt:"일이 끝나면 확인서가 여기 나와요.",
  rcpt:"확인서",passTxt:"통과",failTxt:"못 넘음",predR:"로키 예측",hit:"맞음",miss:"빗나감",aiR:"일한 AI",cost:"든 돈",time:"걸린 시간",
@@ -163,7 +195,7 @@ en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky
  autoRan:"ran without asking",checkH:"Check",learnH:"Learning",chg:{seat:"Try a different AI",design:"Same AI, change one thing",stop:"Stop — this approach will not work"},
  doneOk:"Done — every promised check passed",doneNo:"Done — the promised checks did not pass",stopped:{conflict:"The checks seem to contradict each other — each round a different check fails. Fix the promise and try again.",cancel:"Cancelled at the promise step",user:"Stopped",learn:"Rookery decided to stop",top:"No stronger AI left"},
  err:"Error",stop:"Stop",
- tabs:{prog:"Progress",preview:"Preview",files:"Changed files",receipt:"Receipt"},
+ tabs:{prog:"Progress",preview:"Preview",files:"Changed files",receipt:"Result"},
  st:{plan:"Promise",decide:"Decision",work:"Work",check:"Check",learn:"Learning",done:"Done"},
  noFiles:"No files changed yet.",noReceipt:"The receipt appears here when the task is done.",
  rcpt:"Receipt",passTxt:"passed",failTxt:"not passed",predR:"Rookery predicted",hit:"right",miss:"missed",aiR:"AI",cost:"Cost",time:"Time",
@@ -175,16 +207,16 @@ const L2={
  ko:{pvWait:"페이지가 만들어지면 여기에 바로 떠요",stepPlan:"확인 방법 약속",stepDecide:"AI 고르기",stepWork:"만들기",stepCheck:"확인하기",stepReceipt:"확인서",
   sPlan:"확인 방법을 정하는 중…",sConfirm:"약속을 보고 '이대로 시작'을 눌러 주세요",sDecide:"맞는 AI 를 고르는 중…",sThink:"생각하는 중…",sAsk:"허락을 기다려요",sCheck:"확인하는 중…",sLearn:"떨어진 이유를 배우는 중…",
   sPass:(m,n)=>`통과 ${m}/${n}`,sFail:(m,n)=>`못 넘음 ${m}/${n}`,retry:(a,b)=>`다시 ${a}/${b}판`,ctrlEnter:"Ctrl+Enter 로 맡기기",go2:"↑",
-  handTo:s=>`${s} 에게 맡길게요`,workSum:(f,r)=>`파일 ${f}개를 쓰고 명령을 ${r}번 돌렸어요`,checkSum:n=>`약속한 확인 ${n}개를 돌려 봤어요 —`,filesN:n=>`파일 ${n}개`,seeR:"확인서 보기",sTeeth:"확인이 진짜 고장을 잡는지 시험하는 중…",
+  handTo:s=>`${s} 에게 맡길게요`,workSum:(f,r)=>`파일 ${f}개를 쓰고 명령을 ${r}번 돌렸어요`,checkSum:n=>`약속한 확인 ${n}개를 돌려 봤어요 —`,filesN:n=>`파일 ${n}개`,seeR:"결과 보기",anaH:"로키의 정리",recH:"화면 기록",setH:"⚙ 설정",fuWait:"끝나면 여기서 이어서 시킬 수 있어요",sTeeth:"확인이 진짜 고장을 잡는지 시험하는 중…",
   reqSum:"부탁한 걸 다 했나",reqYes:"다 했어요",reqNo:"빠진 게 있어요",reqNote:"약속한 확인과 따로 본 것이라 통과/실패엔 안 셉니다.",
   audSum:p=>`화면 점검 · ${p} —`,audTxt:a=>`휴대폰 넘침 ${a.overflowPx}px · 깨진 그림 ${a.brokenImages} · 글자 대비 부족 ${a.lowContrast}`,audNote:"참고용 — 아직 통과/실패엔 안 셉니다. 대비 기준은 WCAG AA(4.5:1).",
   whyAI:"왜 이 AI 인가요",more:"자세히",tthSum:"일부러 고장 내 보기",tthTxt:(p,c)=>c===p?`고장 ${p}개를 내 봤더니 확인이 ${c}개 다 잡았어요`:`고장 ${p}개를 내 봤더니 확인이 ${c}개만 잡았어요`,tthItem:(f,c,b)=>c?`${f} 를 비웠더니 → ${b} 에서 떨어짐`:`${f} 를 비웠는데 아무 확인도 안 떨어짐 — 이 파일은 확인이 못 지켜요`,
   tthNote:"폴더 사본에서 파일을 하나씩 비우고 기계 확인을 다시 돌려 봤어요(값 0원). 내 파일은 안 건드려요.",tthUn:{"no-machine-checks":"못 잼 — 돌려 볼 기계 확인이 없어요","no-code-files":"못 잼 — 고장을 심을 코드 파일이 없어요","folder-too-big":"못 잼 — 폴더가 너무 커요"},
   baseR:"기계 예측",baseN:n=>n?`같은 종류 ${n}판 통과율`:"아직 같은 종류 기록 없음"},
  en:{pvWait:"The page shows up here as soon as it is written",stepPlan:"Promise the checks",stepDecide:"Pick the AI",stepWork:"Build",stepCheck:"Check",stepReceipt:"Receipt",
-  sPlan:"Deciding how to check…",sConfirm:"Review the promise, then press Start",sDecide:"Picking the right AI…",sThink:"Thinking…",sAsk:"Waiting for your OK",sCheck:"Checking…",sLearn:"Learning why it failed…",
+  grpWait:"Waiting for you",wTag:"needs you",fuPh:"Follow up — e.g. make the button bigger",fuGo:"Follow up",fuOf:s=>`Following up — ${s}`,oneSum:(c,q,th,au)=>[`checks ${c.met}/${c.total} ${c.passed?"passed":"failed"}`,q?(q.pass?"did what you asked":"missed part of the ask"):"",th&&th.planted?(th.caught===th.planted?`caught all ${th.planted} planted faults`:`caught ${th.caught} of ${th.planted} faults`):"",au?`${au} screen issues`:""].filter(Boolean).join(" · "),chkAll:(n,f)=>f?`${f} of ${n} checks failed`:`all ${n} checks passed`,sPlan:"Deciding how to check…",sConfirm:"Review the promise, then press Start",sDecide:"Picking the right AI…",sThink:"Thinking…",sAsk:"Waiting for your OK",sCheck:"Checking…",sLearn:"Learning why it failed…",
   sPass:(m,n)=>`Passed ${m}/${n}`,sFail:(m,n)=>`Not passed ${m}/${n}`,retry:(a,b)=>`retry ${a}/${b}`,ctrlEnter:"Ctrl+Enter to start",go2:"↑",
-  handTo:s=>`Handing this to ${s}`,workSum:(f,r)=>`Wrote ${f} file${f===1?"":"s"} and ran ${r} command${r===1?"":"s"}`,checkSum:n=>`Ran the ${n} promised checks —`,filesN:n=>`${n} file${n===1?"":"s"}`,seeR:"View receipt",sTeeth:"Testing whether the checks really catch faults…",
+  handTo:s=>`Handing this to ${s}`,workSum:(f,r)=>`Wrote ${f} file${f===1?"":"s"} and ran ${r} command${r===1?"":"s"}`,checkSum:n=>`Ran the ${n} promised checks —`,filesN:n=>`${n} file${n===1?"":"s"}`,seeR:"View result",anaH:"Rookery's summary",recH:"Screen recording",setH:"⚙ Settings",fuWait:"You can follow up here when it finishes",sTeeth:"Testing whether the checks really catch faults…",
   reqSum:"Did it do what you asked",reqYes:"yes",reqNo:"something is missing",reqNote:"Judged separately from the promised checks — it does not change pass/fail.",
   audSum:p=>`Page audit · ${p} —`,audTxt:a=>`phone overflow ${a.overflowPx}px · broken images ${a.brokenImages} · low contrast ${a.lowContrast}`,audNote:"For reference — not counted in pass/fail yet. Contrast bar: WCAG AA (4.5:1).",
   whyAI:"Why this AI",more:"Details",tthSum:"Breaking it on purpose",tthTxt:(p,c)=>c===p?`broke ${p} things on purpose — the checks caught all ${c}`:`broke ${p} things on purpose — the checks caught only ${c}`,tthItem:(f,c,b)=>c?`emptied ${f} → caught by ${b}`:`emptied ${f} and no check failed — the checks do not guard this file`,
@@ -196,11 +228,13 @@ const 열림=new Map();const opened=(k,dflt)=>(열림.has(k)?열림.get(k):dflt)
 document.addEventListener("click",e=>{const s=e.target.closest?.("summary"),d=s?.parentElement;if(d?.dataset?.o)열림.set(d.dataset.o,!d.open)});
 for(const k of ["ko","en"])Object.assign(L[k],L2[k]);
 let lang=(navigator.language||"en").startsWith("ko")?"ko":"en";
-let S={},view=null,R=null,es=null,tab="preview",fileSel=null,fileText="",draft=null,showKey=false,needPay=false,folderNow=null,pvSel=null,pvShown="";
+let fuDraft="";let S={},view=null,R=null,es=null,tab="preview",fileSel=null,fileText="",draft=null,showKey=false,needPay=false,folderNow=null,pvSel=null,pvShown="";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const t=k=>L[lang][k];
 const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"x-rookery-token":T,"content-type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
 const tagOf=k=>k==="ai"?`<span class="tag ai">${t("tagAI")}</span>`:k==="page"?`<span class="tag pg">${t("tagP")}</span>`:`<span class="tag m">${t("tagM")}</span>`;
+const 제목=s=>{s=String(s||"").replace(/^(이 폴더에|여기에|여기|in this folder,?)\s*/i,"").replace(/\s*\([^)]*\)/g,"");const m=(s.split(/(?<=[.!?。])\s|\n/)[0]||s).trim().replace(/[.。]$/,"");return m.length>52?m.slice(0,50)+"…":m};
+let recI=0;
 const shotUrl=file=>`/api/shot?run=${view}&file=${encodeURIComponent(file)}&t=${T}`;
 function shotsOf(rd,big){const sh=(rd&&rd.shots)||[];return sh.length?`<div class="shots ${big?"big":""}">${sh.map(x=>`<img src="${shotUrl(x.file)}" title="${esc(x.page)}">`).join("")}</div>`:""}
 
@@ -210,7 +244,7 @@ const cur=()=>R.rounds[R.rounds.length-1];
 function reduce(ev){
   const d=ev.data||{};
   switch(ev.type){
-    case "task":R.task=d.task;R.folder=d.folder;break;
+    case "task":R.task=d.task;R.folder=d.folder;R.after=d.after;R.afterTask=d.afterTask;break;
     case "plan":R.plan=d;if(!R.locked)draft=JSON.parse(JSON.stringify({commands:d.commands,files:d.files,criteria:d.criteria,pages:d.pages||[]}));break;
     case "note":R.notes.push(d.text);break;
     case "shot":{const rd=R.rounds.find(x=>x.n===d.round)||cur();if(rd)(rd.shots=rd.shots||[]).push(d);break}
@@ -296,10 +330,14 @@ function roundCards(rd){
   if(rd.summary)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery</div><div>${esc(rd.summary)}</div></div></div>`;
   for(const a of R.asks.filter(a=>a.round===rd.n))h+=`<div class="card ask ${a.level==="danger"?"danger":""}"><div class="h">${t("askH")} <span class="tag ${a.level}">${esc(t("lv")[a.level]||a.level)}</span></div><pre style="margin-top:0">${esc(a.command)}</pre>
     ${a.state==="wait"&&!R.ended?`<div class="btns"><button class="b" data-ap="${a.id}:1">${t("allow")}</button><button class="b g" data-ap="${a.id}:0">${t("deny")}</button>${a.level!=="danger"?`<button class="b g" data-ap="${a.id}:all">${t("allowAll")}</button>`:""}</div>`:`<div class="small ${a.state==="ok"?"p":"f"}">${a.state==="ok"?"✓ "+t("allow"):"✗ "+t("deny")}</div>`}</div>`;
-  if(rd.check){const c=rd.check;h+=`<details class="ln" data-o="c${rd.n}" ${opened(`c${rd.n}`,!c.passed)}><summary>${esc(t("checkSum")(c.total))} <span class="${c.passed?"p":"f"}">${c.met}/${c.total} ${c.passed?t("passTxt"):t("failTxt")}</span></summary><div class="in">${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}${shotsOf(rd)}</div></details>`}
-  if(rd.check?.request){const q=rd.check.request;h+=`<details class="ln" data-o="q${rd.n}" ${opened(`q${rd.n}`,!q.pass)}><summary>${esc(t("reqSum"))} <span class="${q.pass?"p":"w"}">${q.pass?t("reqYes"):t("reqNo")}</span></summary><div class="in small">${esc(q.why)}${(q.missing||[]).length?`<ul style="margin:4px 0 0;padding-left:18px">${q.missing.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`:""}<div class="dim" style="margin-top:4px">${esc(t("reqNote"))}</div></div></details>`}
-  for(const a of (rd.check?.audits||[])){const 나쁨=a.overflowPx>0||a.brokenImages>0||a.lowContrast>0;h+=`<details class="ln" data-o="a${rd.n}${esc(a.path)}"><summary>${esc(t("audSum")(a.path))} <span class="${나쁨?"w":"p"}">${esc(t("audTxt")(a))}</span></summary><div class="in small">${(a.samples||[]).map(x=>`<div>${esc(x)}</div>`).join("")}<div class="dim">${esc(t("audNote"))}</div></div></details>`}
-  if(rd.teeth)h+=teethLine(rd.teeth,rd.n);
+  if(rd.check){const c=rd.check,q=c.request,th=rd.teeth,auds=c.audits||[],au=auds.reduce((s,a)=>s+(a.overflowPx>0?1:0)+(a.brokenImages||0)+(a.lowContrast||0),0);
+    const 나쁨=!c.passed||(q&&!q.pass)||(th&&th.planted&&th.caught<th.planted);
+    let 안=`<div class="sub2"><div class="hd">${esc(t("checkSum")(c.total))} <span class="${c.passed?"p":"f"}">${c.met}/${c.total}</span></div>${c.results.map(r=>`<div class="chk"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span>${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}${shotsOf(rd)}</div>`;
+    if(q)안+=`<div class="sub2 small"><div class="hd">${esc(t("reqSum"))} <span class="${q.pass?"p":"w"}">${q.pass?t("reqYes"):t("reqNo")}</span></div>${esc(q.why)}${(q.missing||[]).length?`<ul style="margin:4px 0 0;padding-left:18px">${q.missing.map(m=>`<li>${esc(m)}</li>`).join("")}</ul>`:""}<div class="dim" style="margin-top:4px">${esc(t("reqNote"))}</div></div>`;
+    for(const a of auds){const 문제=a.overflowPx>0||a.brokenImages>0||a.lowContrast>0;안+=`<div class="sub2 small"><div class="hd">${esc(t("audSum")(a.path))} <span class="${문제?"w":"p"}">${esc(t("audTxt")(a))}</span></div>${(a.samples||[]).map(x=>`<div>${esc(x)}</div>`).join("")}<div class="dim">${esc(t("audNote"))}</div></div>`}
+    if(th)안+=th.unmeasured?`<div class="sub2 small"><div class="hd">${esc(t("tthSum"))} <span class="dim">${esc(t("tthUn")[th.unmeasured]||th.unmeasured)}</span></div></div>`
+      :`<div class="sub2 small"><div class="hd">${esc(t("tthSum"))} <span class="${th.caught===th.planted?"p":"w"}">${esc(t("tthTxt")(th.planted,th.caught))}</span></div>${th.items.map(i=>`<div><span class="${i.caught?"p":"w"}">${i.caught?"✓":"!"}</span> ${esc(t("tthItem")(i.file,i.caught,i.by))}</div>`).join("")}<div class="dim" style="margin-top:4px">${esc(t("tthNote"))}</div></div>`;
+    h+=`<details class="ln" data-o="c${rd.n}" ${opened(`c${rd.n}`,!!나쁨)}><summary><span class="${나쁨?(c.passed?"w":"f"):"p"}">${esc(t("oneSum")(c,q,th&&!th.unmeasured?th:null,au))}</span></summary><div class="in">${안}</div></details>`}
   if(rd.learn){const l=rd.learn;h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery<span>${t("learnH")}</span></div><div>${esc(t("chg")[l.change]||l.change)}</div>${l.lesson?`<div class="small dim">${esc(l.lesson)}</div>`:""}</div></div>`}
   return h;
 }
@@ -321,15 +359,18 @@ function homeView(){
    <div class="qs">${t("qs").map(([a],i)=>`<button data-qs="${i}">${esc(a)}</button>`).join("")}</div></div>`;
 }
 function chatView(){
-  let h=`<div class="status" id="status">${statusBar()}</div><div class="flow" id="flow"><div class="me">${esc(R.task)}</div>${steps()}`;
+  const 끝=R.ended&&R.done&&R.done.total;
+  let h=`<div class="status" id="status">${statusBar()}</div><div class="flow" id="flow">${R.after?`<div class="aft" data-run="${esc(R.after)}">↳ ${esc(t("fuOf")(R.afterTask||""))}</div>`:""}<div class="me">${esc(R.task)}</div>${끝?"":steps()}`;
   h+=promise();for(const rd of R.rounds)h+=roundCards(rd);
   if(R.error)h+=`<div class="card noc"><div class="h f">${t("err")}</div><pre>${esc(R.error)}</pre></div>`;
   const d=R.done;
   if(d&&d.total){const fs=Object.values(R.files),더=fs.reduce((s,o)=>s+(o.a||0),0),뺀=fs.reduce((s,o)=>s+(o.r||0),0);
-    h+=`<div class="donec"><div class="tt">${esc(R.task)}</div><div class="small dim"><span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.met}/${d.total} ${d.passed?t("passTxt"):t("failTxt")}</span> · ${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span> · ${t("won")(d.usd||0)} · ${t("secs")(d.sec||0)}</div>
+    h+=`<div class="donec"><div class="tt">${esc(제목(R.task))}</div><div class="small dim">📁 ${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")} · <span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.met}/${d.total} ${d.passed?t("passTxt"):t("failTxt")}</span> · ${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span> · ${t("won")(d.usd||0)} · ${t("secs")(d.sec||0)}</div>
      <div class="btns"><button class="b" id="doneR" ${tab==="receipt"?'style="display:none"':""}>${t("seeR")}</button><button class="b ${tab==="receipt"?"":"g"}" id="doneF">${t("openF")}</button></div></div>`}
   else if(d&&d.stopped)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery</div><div class="f">${esc(t("stopped")[d.stopped]||t("doneNo"))}</div></div></div>`;
-  return h+`</div>`;
+  h+=`</div>`;
+  if(R.folder)h+=`<div class="cmd fu"><textarea id="fu" ${R.ended?"":"disabled"} placeholder="${esc(R.ended?t("fuPh"):t("fuWait"))}"></textarea><div class="bar"><span class="small dim" title="${esc(R.folder)}">📁 ${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")}</span><span class="small f" id="fuErr"></span><span class="kbd">${t("ctrlEnter")}</span><button class="send" id="fuGo" title="${esc(t("fuGo"))}" ${S.hasKey&&R.ended?"":"disabled"}>↑</button></div></div>`;
+  return h;
 }
 /* ── 오른쪽 결과 ── */
 /* 미리보기는 **이미 쓴** 페이지만 — 약속에만 있고 아직 없는 파일을 띄우면 "not found" 가 뜬다(12-03 화면 점검) */
@@ -347,31 +388,38 @@ function wsBody(){
     return `<div class="files"><div class="fl">${fs.map(([p,o])=>`<div class="file ${fileSel===p?"on":""}" data-file="${esc(p)}"><span>${esc(p)}</span><span><span class="p">+${o.a??0}</span> <span class="f">−${o.r??0}</span></span></div>`).join("")}</div><pre>${esc(fileSel?fileText:"")}</pre></div>`}
   const d=R.done;if(!d)return `<div class="empty">${t("noReceipt")}</div>`;
   const hit=(d.predicted??0)>=.5===!!d.passed,rd=R.rounds.find(x=>x.n===d.round)||cur();
-  return `<div class="rcw"><div class="receipt ${d.passed?"":"no"}"><div class="small dim">${t("rcpt")}</div><div class="big ${d.passed?"p":"f"}">${d.met??0} / ${d.total??0} ${d.passed?t("passTxt"):t("failTxt")}</div>
-   ${d.request?`<div class="kv"><span>${t("reqSum")}</span><span class="${d.request.pass?"p":"w"}">${d.request.pass?t("reqYes"):t("reqNo")}</span></div>`:""}
-   ${d.seat?`<div class="kv"><span>${t("aiR")}</span><span>${esc(d.seat)} · ${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span></div>`:""}
-   <div class="kv"><span>${t("cost")}</span><span>${t("won")(d.usd||0)}</span></div><div class="kv"><span>${t("time")}</span><span>${t("secs")(d.sec||0)}</span></div>
+  const fs=Object.values(R.files),더=fs.reduce((s,o)=>s+(o.a||0),0),뺀=fs.reduce((s,o)=>s+(o.r||0),0);
+  const 샷=(rd&&rd.shots)||[];if(recI>=샷.length)recI=0;const 지금샷=샷[recI];
+  const 떨수=(d.results||[]).filter(r=>!r.pass).length,폴더=(R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"";
+  return `<div class="doc">
+   <div class="cst"><span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.passed?t("passTxt"):t("failTxt")} ${d.met??0}/${d.total??0}</span>${폴더?` · 📁 ${esc(폴더)}`:""}</div>
+   <h2>${esc(제목(R.task))}</h2>
+   <div class="m2">${d.seat?`<span>R · ${esc(d.seat)}</span><span class="c">${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span>`:""}<span>${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span></span><span>${t("won")(d.usd||0)}</span><span>${t("secs")(d.sec||0)}</span></div>
+   ${rd&&rd.summary?`<div class="h3">≡ ${t("anaH")}</div><div class="ana">${esc(rd.summary)}</div>`:""}
+   ${d.request?`<div class="kv" style="margin-top:10px"><span>${t("reqSum")}</span><span class="${d.request.pass?"p":"w"}">${d.request.pass?t("reqYes"):t("reqNo")}</span></div>`:""}
+   ${지금샷?`<div class="h3">▣ ${t("recH")}</div><div class="rec"><div class="rh"><b>${esc(지금샷.page||"")}</b><span class="sp"></span>${샷.length>1?`<button data-rec="-1" ${recI?"":"disabled"}>‹</button>${recI+1}/${샷.length}<button data-rec="1" ${recI<샷.length-1?"":"disabled"}>›</button>`:""}</div><img src="${shotUrl(지금샷.file)}"></div>`:""}
+   <details class="ln rmore" data-o="rl" ${opened("rl",떨수>0)} style="margin-top:16px"><summary><span class="${떨수?"f":"p"}">${esc(t("chkAll")((d.results||[]).length,떨수))}</span></summary><div class="in">${(d.results||[]).map(r=>`<div class="rl"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span style="flex:1">${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div></details>
    ${d.predicted!=null||d.base||(d.teeth&&d.teeth.planted)?`<details class="ln rmore" data-o="rm" ${opened("rm",false)}><summary>${t("more")}</summary><div class="in">
    ${d.teeth&&d.teeth.planted?`<div class="kv"><span>${t("tthSum")}</span><span class="${d.teeth.caught===d.teeth.planted?"p":"w"}">${esc(t("tthTxt")(d.teeth.planted,d.teeth.caught))}</span></div>`:""}
    ${d.predicted!=null?`<div class="kv"><span>${t("predR")}</span><span>${Math.round(d.predicted*100)}% → ${hit?t("hit"):t("miss")}</span></div>`:""}
    ${d.base?`<div class="kv"><span>${t("baseR")}</span><span>${Math.round(d.base.p*100)}% <span class="dim small">(${esc(t("baseN")(d.base.n))})</span></span></div>`:""}
    </div></details>`:""}
-   <div style="margin-top:12px">${(d.results||[]).map(r=>`<div class="rl"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span style="flex:1">${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div>
-   ${shotsOf(rd,true)}</div><div class="small dim" style="margin-top:12px">${t("lockedNote")}</div></div>`;
+   <div class="small dim" style="margin-top:14px">${t("lockedNote")}</div></div>`;
 }
 /* ── 그리기 ── */
 function paintLeft(){
   $("#newTx").textContent=t("newTask");
   const 줄=r=>{const res=r.result;const badge=res?(res.total?`<b class="${res.passed?"p":"f"}">${res.met??0}/${res.total}</b>`:`<b class="f">✕</b>`):r.done?"":`<span class="spin"></span>`;
     const s=Math.max(0,Math.round((Date.now()-Date.parse(r.at))/1000));
-    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="bu"></span><span class="tx" title="${esc(r.task)}">${esc(r.task)}</span><span class="ago">${esc(t("ago")(s))}</span>${badge}</div>`};
-  const 도는=(S.runs||[]).filter(r=>!r.done),끝=(S.runs||[]).filter(r=>r.done);
-  $("#list").innerHTML=(도는.length?`<div class="grp">${t("grpRun")}</div>`+도는.map(줄).join(""):"")+(끝.length?`<div class="grp">${t("grpDone")}</div>`+끝.map(줄).join(""):"");
+    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="bu"></span><span class="tx" title="${esc(r.task)}">${r.after?"↳ ":""}${esc(r.task)}</span>${r.waiting?`<span class="wt">${t("wTag")}</span>`:`<span class="ago">${esc(t("ago")(s))}</span>${badge}`}</div>`};
+  const 기다림=(S.runs||[]).filter(r=>r.waiting),묶음=new Map();
+  for(const r of (S.runs||[]).filter(r=>!r.waiting)){const k=(r.folder||"").split(/[\\/]/).filter(Boolean).pop()||"—";if(!묶음.has(k))묶음.set(k,[]);묶음.get(k).push(r)}
+  $("#list").innerHTML=(기다림.length?`<div class="grp">${t("grpWait")}<em>${기다림.length}</em></div>`+기다림.map(줄).join(""):"")+[...묶음].map(([k,rs])=>`<div class="grp" title="${esc(rs[0].folder||"")}">📁 ${esc(k)}<em>${rs.length}</em></div>`+rs.map(줄).join("")).join("");
   document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
   $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
-   <div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
-   <div>${S.hasKey?`${S.keyTail?`OpenAI …${esc(S.keyTail)}`:""}${S.keyTail&&S.aKeyTail?" · ":""}${S.aKeyTail?`Claude …${esc(S.aKeyTail)}`:""} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div>
-   <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small" title="${esc(t("statsTip")(S.card||{}))}">${esc(t("stats")(S.card||{}))}</div><div><a id="lang">한국어 / English</a></div>`;
+   <details class="set" data-o="set" ${opened("set",false)}><summary>${t("setH")}</summary><div><div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
+   <div>${S.hasKey?`${S.keyTail?`OpenAI …${esc(S.keyTail)}`:""}${S.keyTail&&S.aKeyTail?" · ":""}${S.aKeyTail?`Claude …${esc(S.aKeyTail)}`:""} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div><div><a id="lang">한국어 / English</a></div></div></details>
+   <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small" title="${esc(t("statsTip")(S.card||{}))}">${esc(t("stats")(S.card||{}))}</div>`;
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
   const u=$("#upd");if(u&&S.zip)u.onclick=()=>api("/api/update",{});
   const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;goHome()};
@@ -410,6 +458,13 @@ function wireChat(){
   const st=$("#stopRun");if(st)st.onclick=()=>{st.disabled=true;api("/api/stop",{run:view})};
   const dr=$("#doneR");if(dr)dr.onclick=()=>{tab="receipt";pvShown="";paintWs()};
   const df=$("#doneF");if(df)df.onclick=()=>api("/api/open",{run:view,what:"folder"});
+  document.querySelectorAll(".aft[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
+  const fu=$("#fu"),fg=$("#fuGo");
+  if(fu){if(fuDraft)fu.value=fuDraft;fu.oninput=()=>{fuDraft=fu.value};fu.onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();fg?.click()}}}
+  if(fg)fg.onclick=async()=>{const task=(fu.value||"").trim();if(!task){fu.focus();return}
+    fg.disabled=true;const r=await api("/api/run",{task,after:view,lang});fg.disabled=false;
+    if(r.error==="license"){needPay=true;goHome();return}if(r.error){$("#fuErr").textContent=r.error==="no-folder"?t("noFolder"):r.error;return}
+    fuDraft="";await load();open(r.run)};
   document.querySelectorAll("[data-k]").forEach(x=>x.oninput=()=>{draft[x.dataset.k][+x.dataset.i]=x.value});
   document.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const[k,i]=x.dataset.del.split(":");draft[k].splice(+i,1);paint()});
   document.querySelectorAll("[data-delp]").forEach(x=>x.onclick=()=>{draft.pages.splice(+x.dataset.delp,1);paint()});
@@ -423,6 +478,7 @@ function wireWs(){
   const ps=$("#pvSel");if(ps)ps.onchange=()=>{pvSel=ps.value;paintWs()};
   const pr=$("#pvReload");if(pr)pr.onclick=()=>{const f=$("#pvFrame");if(f)f.src=f.src.replace(/\?v=.*$/,"")+"?v="+Date.now()};
   const po=$("#pvOpen");if(po)po.onclick=()=>window.open($("#pvFrame")?.src,"_blank");
+  document.querySelectorAll("[data-rec]").forEach(x=>x.onclick=()=>{recI=Math.max(0,recI+(+x.dataset.rec));pvShown="";paintWs()});
   const o=$("#openR");if(o)o.onclick=()=>api("/api/open",{run:view,what:"receipt"});
   const f=$("#openF");if(f)f.onclick=()=>api("/api/open",{run:view,what:"folder"});
   document.querySelectorAll("[data-file]").forEach(x=>x.onclick=async()=>{fileSel=x.dataset.file;const r=await api(`/api/file?run=${view}&path=${encodeURIComponent(fileSel)}`);fileText=r.text??"(…)";pvShown="";paintWs()});
@@ -442,5 +498,6 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 // 시계 — 상태 줄의 걸린 시간만 1초마다 바꾼다(전체를 다시 그리지 않는다)
 setInterval(()=>{if(view&&R&&!R.done&&!R.ended){const m=$("#meta");if(m)m.textContent=`${t("secs")(초())} · ${t("won")(R.usd||0)}`}},1000);
 async function load(){S=await api("/api/state");if(S.lang)lang=S.lang;paint()}
+setInterval(async()=>{if(!(S.runs||[]).some(r=>!r.done))return;try{const n=await api("/api/state");S.runs=n.runs;S.card=n.card;S.used=n.used;paintLeft()}catch{}},3000);
 load();
 </script></body></html>
