@@ -80,9 +80,9 @@ function 앞일(id: string): { task: string; folder: string; earlier: string } |
   const 떨 = (끝?.results ?? []).filter((x) => !x.pass).map((x) => `- failed: ${x.what}`).join("\n");
   return { task: v.task, folder: v.folder, earlier: [`Earlier request: ${v.task}`, 끝 ? `Result: ${끝.passed ? "passed" : "not passed"} ${끝.met ?? 0}/${끝.total ?? 0}` : "", 요약?.text ? `What was done: ${요약.text}` : "", 떨].filter(Boolean).join("\n").slice(0, 3000) };
 }
-function 지난일(): { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; waiting?: boolean; after?: string }[] {
-  const 들 = readdirSync(RUNS).filter((f) => f.endsWith(".json")).map((f) => { try { const v = JSON.parse(readFileSync(join(RUNS, f), "utf8")); return { id: v.id, task: v.task, folder: v.folder, at: v.at, result: v.result, done: !!v.done, after: v.after }; } catch { return null; } })
-    .filter(Boolean) as { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; waiting?: boolean; after?: string }[];
+function 지난일(): { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; stopped?: boolean; waiting?: boolean; after?: string }[] {
+  const 들 = readdirSync(RUNS).filter((f) => f.endsWith(".json")).map((f) => { try { const v = JSON.parse(readFileSync(join(RUNS, f), "utf8")); return { id: v.id, task: v.task, folder: v.folder, at: v.at, result: v.result, done: !!v.done, stopped: !v.done, after: v.after }; } catch { return null; } })
+    .filter(Boolean) as { id: string; task: string; folder?: string; at: string; result?: Run["result"]; done: boolean; stopped?: boolean; waiting?: boolean; after?: string }[];
   for (const r of runs.values()) { const i = 들.findIndex((x) => x.id === r.id); const v = { id: r.id, task: r.task, folder: r.folder, at: r.at, result: r.result, done: r.done, waiting: !r.done && (!!r.planWait || r.waits.size > 0), after: r.after }; if (i >= 0) 들[i] = v; else 들.push(v); }
   return 들.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
 }

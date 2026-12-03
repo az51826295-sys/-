@@ -240,12 +240,44 @@ body.home{grid-template-columns:52px minmax(0,1fr)}
 .doc .m2{font-size:12.5px}.doc .h3{font-size:13px;margin:16px 0 6px}.doc .ana{font-size:13.5px;line-height:1.65}.doc .kv{font-size:13px}
 .rec{border-radius:14px}.rec .rh{font-size:12.5px;padding:9px 12px}.rec .stage{padding:18px 22px}
 summary:focus{outline:none}summary:focus-visible{outline:2px solid #bfdbfe;border-radius:6px}
+/* ── v7.1 (12-03) — Devin 요소 하나씩 잰 것(getBoundingClientRect·getComputedStyle)
+   아이콘 줄: 36칸·18px 선 아이콘·흐린 .56, 켠 것만 진하게+바탕 .06 · 새 일 줄: + 16px, Ctrl N 12px 흐림
+   최근: 시계 14px + 12/500 흐림, 줄 32 · 빈 목록 12px 왼쪽 32 · 아래 계정 줄 30, 동그라미 18 바탕 .06
+   첫 화면: 가운데 정렬(로고~카드 묶음이 화면 한가운데) · 입력창 안쪽 12, 아래 단추 모두 28 알약, 보내기 rgb(31,31,31) 동그라미
+   아래 카드: 흰 r20 테두리 .06 안쪽 16, 제목 14/500, 링크 13 rgba(13,133,185,.85) */
+.ri{color:var(--dim)}.ri svg{display:block;margin:auto}.ri.on{color:var(--ink);background:var(--sel)}
+.rlogo{width:22px;height:22px;border-radius:6px;font:700 11px/22px "Segoe UI",sans-serif;margin:7px 0 13px}
+.nrow svg{flex:none}.nrow span{flex:1}.nrow kbd{margin-left:0;font:12px Inter,"Segoe UI",sans-serif;color:var(--dim)}
+.grp{display:flex;align-items:center;gap:10px;height:32px;padding:0 4px 0 8px;margin-top:4px;color:var(--dim)}.grp svg{flex:none}.grp em{margin-left:auto;font-style:normal}
+.empty{font-size:12px;color:var(--dim);padding:6px 10px 6px 32px}
+.sg{padding:6px 8px 2px 32px}
+.item{height:32px}.item .si{width:16px;height:16px;display:grid;place-items:center;flex:none}.item .si svg{display:block}.item .si.p{color:#16a34a}.item .si.f{color:#dc2626}
+.item .si i{width:7px;height:7px;border-radius:50%;background:#d97706;display:block}.item .si i.o{background:none;border:1.5px solid var(--faint);width:9px;height:9px}
+.item .spin{width:12px;height:12px;border-width:1.5px}
+details.set:not([open]){display:none}
+.foot{padding:6px 8px 8px}.foot>div:not(.acct){margin:0 8px}
+.acct{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:6px;color:var(--ink)}.acct:hover{background:var(--hov)}
+.acct .av3{width:18px;height:18px;border-radius:4px;background:var(--sel);color:var(--dim);font:500 12px/18px Inter,"Segoe UI",sans-serif;text-align:center}
+.acct b{font-weight:500;font-size:13px;white-space:nowrap}.acct .st2{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.homev{flex:1;justify-content:safe center;padding:24px 28px 8vh}
+.hlogo{margin-bottom:19px}
+.cmd{padding:12px}.cmd textarea{padding:5px 5px 0;min-height:54px}.cmd .bar{padding:0;margin-top:9px;gap:1px;align-items:center;height:28px}
+.cmd .bar .sp{flex:1}
+.fold,.ddb{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 8px 0 5px;border-radius:9999px;color:var(--dim);font-size:13px}.fold svg{flex:none}
+.ddb{padding:0 6px}
+.cmd .send,.cmd.fu .send{width:28px;height:28px;border-radius:9999px;background:rgb(31,31,31);color:rgba(255,255,255,.9);display:grid;place-items:center;padding:0;border:0}.cmd .send svg{display:block;margin:0!important;color:inherit!important}
+.cmd .send:disabled{background:rgba(25,25,25,.28);color:#fff}
+.cmd.fu textarea{min-height:44px}
+.qs{display:block;width:100%;max-width:688px;margin-top:16px;background:#fff;border:.8px solid var(--line);border-radius:20px;padding:16px}
+.qs .qt{font-size:14px;font-weight:500;line-height:20px;margin-bottom:4px}
+.qs .ql{display:flex;flex-wrap:wrap;gap:4px 16px}.qs .ql button{border:0;background:none;padding:0;border-radius:0;font-size:13px;line-height:18px;color:rgba(13,133,185,.85)}.qs .ql button:hover{text-decoration:underline}
+.crumb svg,.donec svg,.doc .cst svg,.cmd.fu .bar svg{vertical-align:-2px;margin-right:4px;color:var(--dim)}
 </style></head><body class="home">
-<nav class="rail"><i class="rlogo">R</i><button class="ri" id="railNew" title="Ctrl+N">＋</button><span class="sp"></span><button class="ri" id="railSet">⚙</button></nav>
+<nav class="rail"><i class="rlogo">R</i><button class="ri" id="railNew" title="Ctrl+N"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button><span class="sp"></span><button class="ri" id="railSet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
 <div class="frame">
 <aside class="l">
   <div class="sh"><b id="shTx">Rookery</b><span class="ver">v__VERSION__</span><span class="sp"></span></div>
-  <button class="nrow" id="new"><span id="newTx"></span><kbd>Ctrl+N</kbd></button>
+  <button class="nrow" id="new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span id="newTx"></span><kbd>Ctrl</kbd><kbd>N</kbd></button>
   <div class="list" id="list"></div>
   <div class="foot" id="foot"></div>
 </aside>
@@ -255,7 +287,7 @@ summary:focus{outline:none}summary:focus-visible{outline:2px solid #bfdbfe;borde
 <script>
 const T="__TOKEN__";
 const L={
-ko:{recentH:"최근",tasksH:"작업",handed:s=>`${s} 에게 맡김`,panel:"결과 창",close:"닫기",newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
+ko:{stoppedTip:"앱이 꺼지며 멈춘 일",noRuns:"아직 맡긴 일이 없어요",qsH:"이렇게 시작해 보세요",recentH:"최근",tasksH:"작업",handed:s=>`${s} 에게 맡김`,panel:"결과 창",close:"닫기",newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
  modeNote:{every:"명령마다 묻습니다(같은 명령은 한 번만).",risky:"설치·인터넷·이동 같은 명령만 묻습니다. 시험 돌리기는 묻지 않아요.",auto:"묻지 않고 돌립니다. 지우기·밖으로 보내기는 그래도 묻습니다."},
  keyOn:k=>`열쇠 …${k}`,change:"바꾸기·더하기",keyH:"AI 열쇠를 넣어 주세요 — OpenAI 또는 Anthropic(Claude)",keyNote:"OpenAI(sk-…)나 Anthropic(sk-ant-…) 열쇠. 둘 다 넣으면 로키가 일마다 맞는 AI 를 둘 중에서 골라요. 열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 그 회사로만 갑니다. AI 값은 내 계정에서 나가요.",save:"저장",
  badKey:"열쇠 모양이 아니에요 (sk-… 또는 sk-ant-…).",key401:"그 회사가 이 열쇠를 거절했어요(401).",
@@ -281,7 +313,7 @@ ko:{recentH:"최근",tasksH:"작업",handed:s=>`${s} 에게 맡김`,panel:"결�
  saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
  plan:(u,f,p)=>p?"Pro — 무제한":`이번 달 무료 ${Math.min(u,f)}/${f}`,payH:"이번 달 무료 일을 다 썼어요",payS:(f,pr)=>`한 달에 ${f}개까지는 무료예요. 계속하려면 Pro(${pr}/월, 무제한)를 사고, 메일로 온 키를 넣어 주세요. AI 값은 지금처럼 내 OpenAI 계정에서 나가요.`,buy:"Pro 사기",licPh:"Pro 키 (메일로 받은 것)",licSave:"키 넣기",licBad:"키를 확인하지 못했어요(틀렸거나 해지됨).",
  stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}`,statsTip:c=>[c.pair?`예측 오차 — 로키 ${c.pair.rookery.toFixed(2)} / 기계 ${c.pair.machine.toFixed(2)} (0 에 가까울수록 정확. 로키가 기계보다 크면 판단 값이 헛돈)`:c.brier!=null?`예측 오차 ${c.brier.toFixed(2)}`:"",c.learnN?`배울 거리 ${c.learnN} — 끝난 일마다 계획·결과·교훈을 이 컴퓨터(learn.jsonl)에만 모아 둡니다. 아직 학습은 안 하고 어디로도 안 보냅니다.`:""].filter(Boolean).join("\n"),running:"진행 중"},
-en:{recentH:"Recent",tasksH:"Tasks",handed:s=>`Handed to ${s}`,panel:"Result panel",close:"Close",newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
+en:{stoppedTip:"Stopped when the app closed",noRuns:"No tasks yet",qsH:"Try one of these",recentH:"Recent",tasksH:"Tasks",handed:s=>`Handed to ${s}`,panel:"Result panel",close:"Close",newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
  modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
  keyOn:k=>`Key …${k}`,change:"change / add",keyH:"Add an AI key — OpenAI or Anthropic (Claude)",keyNote:"An OpenAI (sk-…) or Anthropic (sk-ant-…) key. Add both and Rookery picks the right AI from either for each task. Keys are stored only on this computer (~/.rookery/agent) and go only to that company. AI costs are billed to your own account.",save:"Save",
  badKey:"That does not look like a key (sk-… or sk-ant-…).",key401:"The provider rejected this key (401).",
@@ -335,6 +367,7 @@ let lang=(navigator.language||"en").startsWith("ko")?"ko":"en";
 let wsOpen=false;let fuDraft="";let S={},view=null,R=null,es=null,tab="preview",fileSel=null,fileText="",draft=null,showKey=false,needPay=false,folderNow=null,pvSel=null,pvShown="";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const t=k=>L[lang][k];
+const IC={plus:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,clock:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,folder:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,fs:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,up:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`,ok:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,no:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`,inbox:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l1.5 2.5h5L16 13h4"/><path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/></svg>`};
 const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"x-rookery-token":T,"content-type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
 const tagOf=k=>k==="ai"?`<span class="tag ai">${t("tagAI")}</span>`:k==="page"?`<span class="tag pg">${t("tagP")}</span>`:`<span class="tag m">${t("tagM")}</span>`;
 const 제목=s=>{s=String(s||"").replace(/^(이 폴더에|여기에|여기|in this folder,?)\s*/i,"").replace(/\s*\([^)]*\)/g,"");const m=(s.split(/(?<=[.!?。])\s|\n/)[0]||s).trim().replace(/[.。]$/,"");return m.length>52?m.slice(0,50)+"…":m};
@@ -390,8 +423,8 @@ const 초=()=>Math.round((Date.now()-R.startAt)/1000);
 function statusBar(){
   const n=now(),run=!R.ended&&!R.done;
   const 폴더=(R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"";
-  if(!run&&R.done)return `<span class="crumb">${폴더?`<span class="fd" title="${esc(R.folder)}">📁 ${esc(폴더)}</span><span class="sepr">›</span>`:""}<b>${esc(제목(R.task))}</b></span><button class="hb ${wsOpen?"on":""}" id="hPanel" title="${esc(t("panel"))}">◫</button>`;
-  return `<span class="crumb">${폴더?`<span class="fd" title="${esc(R.folder)}">📁 ${esc(폴더)}</span><span class="sepr">›</span>`:""}<b>${esc(제목(R.task))}</b></span><div class="pill ${n.cls}">${run&&!n.cls?`<span class="dot"></span>`:n.cls==="ok"?"✓":n.cls==="no"?"✗":n.cls==="wait"?"●":""}<span class="tx">${esc(n.tx)}</span></div>
+  if(!run&&R.done)return `<span class="crumb">${폴더?`<span class="fd" title="${esc(R.folder)}">${IC.fs}${esc(폴더)}</span><span class="sepr">›</span>`:""}<b>${esc(제목(R.task))}</b></span><button class="hb ${wsOpen?"on":""}" id="hPanel" title="${esc(t("panel"))}">◫</button>`;
+  return `<span class="crumb">${폴더?`<span class="fd" title="${esc(R.folder)}">${IC.fs}${esc(폴더)}</span><span class="sepr">›</span>`:""}<b>${esc(제목(R.task))}</b></span><div class="pill ${n.cls}">${run&&!n.cls?`<span class="dot"></span>`:n.cls==="ok"?"✓":n.cls==="no"?"✗":n.cls==="wait"?"●":""}<span class="tx">${esc(n.tx)}</span></div>
    <span class="meta" id="meta">${t("secs")(R.done?.sec??초())} · ${t("won")(R.usd||0)}</span>${run?`<button class="stop" id="stopRun">${t("stop")}</button>`:""}`;
 }
 /* ── 단계 체크리스트 — Devin/Jules ── */
@@ -453,7 +486,7 @@ function teethLine(x,n){
 function keyCard(){return `<div class="card"><div class="h">${t("keyH")}</div><div style="display:flex;gap:8px"><input id="key" type="password" placeholder="sk-..." autocomplete="off" style="flex:1"><button class="b" id="saveKey">${t("save")}</button></div><div class="small dim" style="margin-top:8px">${t("keyNote")}</div><div class="small f" id="keyErr"></div></div>`}
 function payCard(){return `<div class="card" style="border-color:#fde68a;background:#fffdf5"><div class="h">${t("payH")}</div><div class="small">${esc(t("payS")(S.free||10,"$"+(S.price||9)))}</div><div class="btns"><button class="b" id="buy">${t("buy")}</button></div><div style="display:flex;gap:8px;margin-top:10px"><input id="lic" placeholder="${esc(t("licPh"))}" style="flex:1"><button class="b g" id="licSave">${t("licSave")}</button></div><div class="small f" id="licErr"></div></div>`}
 let modeOpen=false;
-function modeDrop(){const m=S.mode||"risky";return `<span class="dd"><button class="ddb" id="modeB" title="${esc(t("mode"))}">${esc(t("modes")[m])} ▾</button>${modeOpen?`<div class="ddm"><div class="lb">${esc(t("mode"))}</div>${["every","risky","auto"].map(k=>`<button data-m2="${k}"><span>${esc(t("modes")[k])}<small>${esc(t("modeNote")[k])}</small></span><span class="ck">${m===k?"✓":""}</span></button>`).join("")}</div>`:""}</span>`}
+function modeDrop(){const m=S.mode||"risky";return `<span class="dd"><button class="ddb" id="modeB" title="${esc(t("mode"))}">${esc(t("modes")[m])}</button>${modeOpen?`<div class="ddm"><div class="lb">${esc(t("mode"))}</div>${["every","risky","auto"].map(k=>`<button data-m2="${k}"><span>${esc(t("modes")[k])}<small>${esc(t("modeNote")[k])}</small></span><span class="ck">${m===k?"✓":""}</span></button>`).join("")}</div>`:""}</span>`}
 function 글지키며(f){const a=$("#task")?.value,b=$("#fu")?.value;f();if(a!=null&&$("#task"))$("#task").value=a;if(b!=null&&$("#fu")){$("#fu").value=b;fuDraft=b}}
 document.addEventListener("click",async e=>{
   if(e.target.closest?.("#modeB")){modeOpen=!modeOpen;글지키며(paint);return}
@@ -467,9 +500,9 @@ function homeView(){
   return `<div class="homev">${(!S.hasKey||showKey)?keyCard():""}${needPay||(!S.pro&&(S.used||0)>=(S.free||10))?payCard():""}
    <div class="hlogo"><i>R</i>Rookery</div>
    <div class="cmd"><textarea id="task" placeholder="${esc(t("taskPh"))}"></textarea>
-    <div class="bar"><span class="fold" id="pick" title="${esc(folderNow||t("folderPh"))}">📁 <span>${esc(이름)}</span> ▾</span>${recent}${modeDrop()}
-     <span class="small f" id="cerr"></span><span class="kbd">${t("ctrlEnter")}</span><button class="send" id="go" title="${esc(t("heroS"))}" ${S.hasKey?"":"disabled"}>↑</button></div></div>
-   <div class="qs">${t("qs").map(([a],i)=>`<button data-qs="${i}">${esc(a)}</button>`).join("")}</div></div>`;
+    <div class="bar"><span class="fold" id="pick" title="${esc(folderNow||t("folderPh"))}">${IC.folder}<span>${esc(이름)}</span></span>${recent}${modeDrop()}
+     <span class="small f" id="cerr"></span><span class="sp"></span><button class="send" id="go" title="${esc(t("ctrlEnter"))}" ${S.hasKey?"":"disabled"}>${IC.up}</button></div></div>
+   <div class="qs"><div class="qt">${esc(t("qsH"))}</div><div class="ql">${t("qs").map(([a],i)=>`<button data-qs="${i}">${esc(a)} →</button>`).join("")}</div></div></div>`;
 }
 function chatView(){
   const 끝=R.ended&&R.done&&R.done.total;
@@ -478,11 +511,11 @@ function chatView(){
   if(R.error)h+=`<div class="card noc"><div class="h f">${t("err")}</div><pre>${esc(R.error)}</pre></div>`;
   const d=R.done;
   if(d&&d.total){const fs=Object.values(R.files),더=fs.reduce((s,o)=>s+(o.a||0),0),뺀=fs.reduce((s,o)=>s+(o.r||0),0);
-    h+=`<div class="donec"><div class="tt">${esc(제목(R.task))}</div><div class="small dim">📁 ${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")} · <span class="${d.passed?"p":"f"}">${d.passed?"✓":"✕"} ${d.met}/${d.total}</span> · <span class="p">+${더}</span> <span class="f">−${뺀}</span></div>
+    h+=`<div class="donec"><div class="tt">${esc(제목(R.task))}</div><div class="small dim">${IC.fs}${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")} · <span class="${d.passed?"p":"f"}">${d.passed?"✓":"✕"} ${d.met}/${d.total}</span> · <span class="p">+${더}</span> <span class="f">−${뺀}</span></div>
      <div class="btns"><button class="b" id="doneR">${t("seeR")}</button></div></div>`}
   else if(d&&d.stopped)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery</div><div class="f">${esc(t("stopped")[d.stopped]||t("doneNo"))}</div></div></div>`;
   h+=`</div>`;
-  if(R.folder)h+=`<div class="cmd fu"><textarea id="fu" ${R.ended?"":"disabled"} placeholder="${esc(R.ended?t("fuPh"):t("fuWait"))}"></textarea><div class="bar"><span class="small dim" title="${esc(R.folder)}">📁 ${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")}</span>${modeDrop()}<span class="small f" id="fuErr"></span><span class="kbd">${t("ctrlEnter")}</span><button class="send" id="fuGo" title="${esc(t("fuGo"))}" ${S.hasKey&&R.ended?"":"disabled"}>↑</button></div></div>`;
+  if(R.folder)h+=`<div class="cmd fu"><textarea id="fu" ${R.ended?"":"disabled"} placeholder="${esc(R.ended?t("fuPh"):t("fuWait"))}"></textarea><div class="bar"><span class="small dim" title="${esc(R.folder)}">${IC.fs}${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")}</span>${modeDrop()}<span class="small f" id="fuErr"></span><span class="sp"></span><button class="send" id="fuGo" title="${esc(t("fuGo"))} · ${esc(t("ctrlEnter"))}" ${S.hasKey&&R.ended?"":"disabled"}>${IC.up}</button></div></div>`;
   return h;
 }
 /* ── 오른쪽 결과 ── */
@@ -505,7 +538,7 @@ function wsBody(){
   const 샷=(rd&&rd.shots)||[];if(recI>=샷.length)recI=0;const 지금샷=샷[recI];
   const 떨수=(d.results||[]).filter(r=>!r.pass).length,폴더=(R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"";
   return `<div class="doc">
-   <div class="cst"><span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.passed?t("passTxt"):t("failTxt")} ${d.met??0}/${d.total??0}</span>${폴더?` · 📁 ${esc(폴더)}`:""}</div>
+   <div class="cst"><span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.passed?t("passTxt"):t("failTxt")} ${d.met??0}/${d.total??0}</span>${폴더?` · ${IC.fs}${esc(폴더)}`:""}</div>
    <h2>${esc(제목(R.task))}</h2>
    <div class="m2">${d.seat?`<span><i class="av2">R</i>${esc(d.seat)}</span><span class="c">${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span>`:""}<span>${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span></span><span>${t("won")(d.usd||0)}</span><span>${t("secs")(d.sec||0)}</span></div>
    ${rd&&rd.summary?`<div class="h3">≡ ${t("anaH")}</div><div class="ana">${esc(rd.summary)}</div>`:""}
@@ -521,18 +554,18 @@ function wsBody(){
 }
 /* ── 그리기 ── */
 function paintLeft(){
-  $("#newTx").textContent=t("newTask");$("#shTx").textContent=t("tasksH");
+  $("#newTx").textContent=t("newTask").replace(/^＋\s*/,"");$("#railNew").classList.toggle("on",!view);$("#shTx").textContent=t("tasksH");
   const 줄=r=>{const res=r.result;
-    const ic=r.waiting?`<span class="si wt" title="${esc(t("wTag"))}">●</span>`:!r.done?`<span class="si"><span class="spin"></span></span>`:res&&res.total?`<span class="si ${res.passed?"p":"f"}" title="${res.met??0}/${res.total}">${res.passed?"✓":"✕"}</span>`:`<span class="si">•</span>`;
+    const ic=r.waiting?`<span class="si wt" title="${esc(t("wTag"))}"><i></i></span>`:r.stopped?`<span class="si" title="${esc(t("stoppedTip"))}"><i class="o"></i></span>`:!r.done?`<span class="si"><span class="spin"></span></span>`:res&&res.total?`<span class="si ${res.passed?"p":"f"}" title="${res.met??0}/${res.total}">${res.passed?IC.ok:IC.no}</span>`:`<span class="si"><i class="o"></i></span>`;
     return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}" title="${esc(r.task)}">${ic}<span class="tx">${r.after?"↳ ":""}${esc(제목(r.task))}</span></div>`};
   const 기다림=(S.runs||[]).filter(r=>r.waiting),묶음=new Map();
   for(const r of (S.runs||[]).filter(r=>!r.waiting)){const k=(r.folder||"").split(/[\\/]/).filter(Boolean).pop()||"—";if(!묶음.has(k))묶음.set(k,[]);묶음.get(k).push(r)}
-  $("#list").innerHTML=(기다림.length?`<div class="grp">${t("grpWait")}<em>${기다림.length}</em></div>`+기다림.map(줄).join(""):"")+(묶음.size?`<div class="grp">◷ ${t("recentH")}</div>`:"")+[...묶음].map(([k,rs])=>`<div class="sg" title="${esc(rs[0].folder||"")}">${esc(k)}<em>${rs.length}</em></div>`+rs.map(줄).join("")).join("");
+  $("#list").innerHTML=(기다림.length?`<div class="grp">${IC.inbox}${t("grpWait")}<em>${기다림.length}</em></div>`+기다림.map(줄).join(""):"")+`<div class="grp">${IC.clock}${t("recentH")}</div>`+(묶음.size?"":`<div class="empty">${esc(t("noRuns"))}</div>`)+[...묶음].map(([k,rs])=>`<div class="sg" title="${esc(rs[0].folder||"")}">${esc(k)}<em>${rs.length}</em></div>`+rs.map(줄).join("")).join("");
   document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
   $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
    <details class="set" data-o="set" ${opened("set",false)}><summary>${t("setH")}</summary><div><div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
    <div>${S.hasKey?`${S.keyTail?`OpenAI …${esc(S.keyTail)}`:""}${S.keyTail&&S.aKeyTail?" · ":""}${S.aKeyTail?`Claude …${esc(S.aKeyTail)}`:""} · <a id="chgKey">${t("change")}</a>`:`<span class="f">${t("keyH")}</span>`}</div><div><a id="lang">한국어 / English</a></div></div></details>
-   <div>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</div><div class="small" title="${esc(t("statsTip")(S.card||{}))}">${esc(t("stats")(S.card||{}))}</div>`;
+   <div class="acct" title="${esc(t("statsTip")(S.card||{}))}"><span class="av3">R</span><b>${esc(t("plan")(S.used||0,S.free||10,S.pro))}</b><span class="sp"></span><span class="st2">${esc(t("stats")(S.card||{}))}</span></div>`;
   document.querySelectorAll("[data-m]").forEach(x=>x.onclick=async()=>{S.mode=x.dataset.m;await api("/api/settings",{mode:S.mode});paintLeft()});
   const u=$("#upd");if(u&&S.zip)u.onclick=()=>api("/api/update",{});
   const ck=$("#chgKey");if(ck)ck.onclick=()=>{showKey=true;goHome()};
