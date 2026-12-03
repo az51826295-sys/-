@@ -139,19 +139,66 @@ body.home{grid-template-columns:272px minmax(0,1fr)}
 .cmd.fu{margin:0 max(18px,calc((100% - 820px)/2)) 16px;border-radius:16px;box-shadow:0 2px 14px rgba(0,0,0,.05)}
 .cmd.fu textarea{min-height:46px}.cmd.fu textarea:disabled{background:transparent}
 .cmd.fu .send{width:32px;height:32px;padding:0;border-radius:50%;font-size:15px}
+/* ── v6 (12-03) — Devin 원본을 크게 놓고 하나씩: 아이콘 줄 · 흰 판 · 큰 글씨 · 떠 있는 결과 카드 · 회색 액자 화면 기록 ── */
+body{display:grid;grid-template-columns:60px minmax(0,1fr);background:#f1f1f0;font-size:15px}
+body.home{grid-template-columns:60px minmax(0,1fr)}
+.rail{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 16px}
+.rlogo{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;font:700 14px/30px "Segoe UI",sans-serif;text-align:center;font-style:normal;margin-bottom:12px}
+.ri{width:38px;height:38px;border-radius:10px;border:0;background:none;color:var(--dim);font-size:18px}.ri:hover,.ri.on{background:#e4e4e2;color:var(--ink)}.rail .sp{flex:1}
+.frame{position:relative;margin:8px 8px 8px 0;background:#fff;border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:290px minmax(0,1fr);overflow:hidden;min-height:0;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.l{background:#fff;border-right:1px solid var(--line)}
+.sh{display:flex;align-items:center;gap:7px;padding:16px 12px 6px 20px;font-size:16px}.sh b{font-weight:600}.sh .ver{font-size:11px;color:var(--faint)}.sh .sp{flex:1}
+.ib{background:none;border:0;color:var(--dim);font-size:19px;width:32px;height:32px;border-radius:8px;line-height:1}.ib:hover{background:var(--hov);color:var(--ink)}
+.list{padding:0 10px}
+.grp{font-size:15px;color:var(--ink);font-weight:500;padding:20px 10px 4px}.grp em{color:var(--faint);font-weight:400;font-style:normal;margin-left:6px}
+.sg{font-size:14px;color:var(--dim);padding:10px 10px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg em{color:var(--faint);font-style:normal;margin-left:6px}
+.item{font-size:15px;padding:8px 10px;gap:11px;border-radius:9px;color:var(--ink)}.item.on{background:#efefed}
+.item .si{width:16px;flex:none;text-align:center;font-size:12.5px;color:var(--faint)}.item .si.p{color:var(--ok)}.item .si.f{color:var(--bad)}.item .si.wt{color:#d97706;background:none;padding:0}
+.foot{border-top:0;padding:10px 20px 16px;font-size:12.5px}
+.chat{background:#fff;border-right:0}
+.status{border-bottom:0;min-height:58px;padding:12px max(24px,calc((100% - 820px)/2))}
+.crumb{font-size:15px;color:var(--ink);gap:10px}.crumb b{font-weight:400}.crumb .sepr{color:var(--faint)}
+.hb{background:none;border:0;color:var(--dim);font-size:17px;width:32px;height:32px;border-radius:8px}.hb:hover,.hb.on{background:var(--hov);color:var(--ink)}
+.flow{gap:18px}
+.me{font-size:15.5px;border-radius:20px;padding:10px 18px;background:#f1f1f0}
+.msg .nm{font-size:15.5px;font-weight:500}.msg .nm span{font-size:13px}.msg .bd>div{font-size:15.5px;line-height:1.65}
+.msg .av{width:32px;height:32px;border-radius:9px;font:700 14px/32px "Segoe UI",sans-serif}
+.ln{font-size:15px}.ln>summary::before{font-size:18px}
+.donec{border-radius:14px;padding:18px 20px}.donec .tt{font-size:16.5px;font-weight:500;white-space:normal}.donec .small{font-size:14px}
+.donec .b{padding:7px 16px;font-size:14px}
+body.wsopen .chat{padding-right:calc(min(540px,40vw) + 14px)}
+#ws{position:absolute;top:10px;right:10px;bottom:10px;width:min(540px,40vw);padding:0;background:none;z-index:5;display:flex}
+#ws.off,body.home #ws{display:none}
+.wsc{border-radius:18px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.13),0 2px 8px rgba(0,0,0,.04)}
+.tabs{border-bottom:0;padding:10px 12px 0 16px;min-height:44px}.tabs .x2{background:none;border:0;color:var(--dim);font-size:15px;padding:2px 6px;border-radius:7px}.tabs .x2:hover{background:var(--hov);color:var(--ink)}
+.doc{padding:8px 26px 30px}
+.doc .cst{font-size:14px}
+.doc h2{font-size:28px;font-weight:600;margin:4px 0 10px;letter-spacing:-.015em}
+.doc .m2{font-size:14px;gap:8px 12px}.doc .m2 .av2{width:20px;height:20px;border-radius:6px;background:var(--ink);color:#fff;font:700 11px/20px "Segoe UI",sans-serif;text-align:center;display:inline-block;vertical-align:-4px;margin-right:4px}
+.doc .m2 .c{border:0;background:#f1f1f0;border-radius:7px;padding:1px 9px;color:#3a3a3c}
+.doc .h3{font-size:15px;color:var(--dim);margin:22px 0 8px}
+.doc .ana{font-size:15.5px;line-height:1.7}
+.rec{border:0;background:#f4f4f3;border-radius:16px;overflow:hidden;margin-top:18px}
+.rec .rh{border-bottom:0;padding:12px 16px;font-size:14px}.rec .rh b{font-weight:500}
+.rec .stage{margin:0 10px 10px;background:linear-gradient(160deg,#dcdde0,#c9cbd0);border-radius:10px;padding:26px 30px;display:flex;justify-content:center}
+.rec .stage img{width:100%;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18);background:#fff}
+.segs{display:flex;gap:4px;margin:14px 2px 0}.segs i{flex:1;height:4px;border-radius:2px;background:#e3e3e1;cursor:pointer}.segs i.on{background:var(--blue)}
+.cmd.fu{border-radius:20px;margin-bottom:18px}.cmd.fu textarea{min-height:64px;font-size:15.5px;padding:16px 20px 2px}.cmd.fu .send{width:36px;height:36px;font-size:16px}
 </style></head><body class="home">
+<nav class="rail"><i class="rlogo">R</i><button class="ri" id="railNew" title="Ctrl+N">＋</button><span class="sp"></span><button class="ri" id="railSet">⚙</button></nav>
+<div class="frame">
 <aside class="l">
-  <div class="logo"><i>R</i>Rookery <span>v__VERSION__</span></div>
-  <button class="new" id="new"><span id="newTx"></span><kbd>Ctrl+N</kbd></button>
+  <div class="sh"><b>Rookery</b><span class="ver">v__VERSION__</span><span class="sp"></span><button class="ib" id="new" title="Ctrl+N"><span id="newTx"></span></button></div>
   <div class="list" id="list"></div>
   <div class="foot" id="foot"></div>
 </aside>
 <section class="chat" id="chat"></section>
-<section id="ws"><div class="wsc"><div class="tabs" id="tabs"></div><div class="wsb" id="wsb"></div></div></section>
+<section id="ws" class="off"><div class="wsc"><div class="tabs" id="tabs"></div><div class="wsb" id="wsb"></div></div></section>
+</div>
 <script>
 const T="__TOKEN__";
 const L={
-ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
+ko:{tasksH:"작업",handed:s=>`${s} 에게 맡김`,panel:"결과 창",close:"닫기",newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",risky:"위험한 것만",auto:"다 맡기기"},
  modeNote:{every:"명령마다 묻습니다(같은 명령은 한 번만).",risky:"설치·인터넷·이동 같은 명령만 묻습니다. 시험 돌리기는 묻지 않아요.",auto:"묻지 않고 돌립니다. 지우기·밖으로 보내기는 그래도 묻습니다."},
  keyOn:k=>`열쇠 …${k}`,change:"바꾸기·더하기",keyH:"AI 열쇠를 넣어 주세요 — OpenAI 또는 Anthropic(Claude)",keyNote:"OpenAI(sk-…)나 Anthropic(sk-ant-…) 열쇠. 둘 다 넣으면 로키가 일마다 맞는 AI 를 둘 중에서 골라요. 열쇠는 이 컴퓨터(~/.rookery/agent)에만 저장되고 그 회사로만 갑니다. AI 값은 내 계정에서 나가요.",save:"저장",
  badKey:"열쇠 모양이 아니에요 (sk-… 또는 sk-ant-…).",key401:"그 회사가 이 열쇠를 거절했어요(401).",
@@ -177,7 +224,7 @@ ko:{newTask:"＋ 새 일",mode:"맡기는 정도",modes:{every:"매번 묻기",r
  saveR:"확인서 열기",openF:"폴더 열기",lockedNote:"약속은 일 시작 전에 잠갔고, 판정은 그 약속으로만 했어요.",
  plan:(u,f,p)=>p?"Pro — 무제한":`이번 달 무료 ${Math.min(u,f)}/${f}`,payH:"이번 달 무료 일을 다 썼어요",payS:(f,pr)=>`한 달에 ${f}개까지는 무료예요. 계속하려면 Pro(${pr}/월, 무제한)를 사고, 메일로 온 키를 넣어 주세요. AI 값은 지금처럼 내 OpenAI 계정에서 나가요.`,buy:"Pro 사기",licPh:"Pro 키 (메일로 받은 것)",licSave:"키 넣기",licBad:"키를 확인하지 못했어요(틀렸거나 해지됨).",
  stats:c=>`끝난 일 ${c["판"]??0} · 통과 ${c["통과"]??0}`,statsTip:c=>[c.pair?`예측 오차 — 로키 ${c.pair.rookery.toFixed(2)} / 기계 ${c.pair.machine.toFixed(2)} (0 에 가까울수록 정확. 로키가 기계보다 크면 판단 값이 헛돈)`:c.brier!=null?`예측 오차 ${c.brier.toFixed(2)}`:"",c.learnN?`배울 거리 ${c.learnN} — 끝난 일마다 계획·결과·교훈을 이 컴퓨터(learn.jsonl)에만 모아 둡니다. 아직 학습은 안 하고 어디로도 안 보냅니다.`:""].filter(Boolean).join("\n"),running:"진행 중"},
-en:{newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
+en:{tasksH:"Tasks",handed:s=>`Handed to ${s}`,panel:"Result panel",close:"Close",newTask:"＋ New task",mode:"Autonomy",modes:{every:"Ask every",risky:"Risky only",auto:"Hands-off"},
  modeNote:{every:"Asks before every command (each command once).",risky:"Asks only for installs, network and moves. Running tests is not asked.",auto:"Runs without asking — still asks before deleting or sending things out."},
  keyOn:k=>`Key …${k}`,change:"change / add",keyH:"Add an AI key — OpenAI or Anthropic (Claude)",keyNote:"An OpenAI (sk-…) or Anthropic (sk-ant-…) key. Add both and Rookery picks the right AI from either for each task. Keys are stored only on this computer (~/.rookery/agent) and go only to that company. AI costs are billed to your own account.",save:"Save",
  badKey:"That does not look like a key (sk-… or sk-ant-…).",key401:"The provider rejected this key (401).",
@@ -228,7 +275,7 @@ const 열림=new Map();const opened=(k,dflt)=>(열림.has(k)?열림.get(k):dflt)
 document.addEventListener("click",e=>{const s=e.target.closest?.("summary"),d=s?.parentElement;if(d?.dataset?.o)열림.set(d.dataset.o,!d.open)});
 for(const k of ["ko","en"])Object.assign(L[k],L2[k]);
 let lang=(navigator.language||"en").startsWith("ko")?"ko":"en";
-let fuDraft="";let S={},view=null,R=null,es=null,tab="preview",fileSel=null,fileText="",draft=null,showKey=false,needPay=false,folderNow=null,pvSel=null,pvShown="";
+let wsOpen=false;let fuDraft="";let S={},view=null,R=null,es=null,tab="preview",fileSel=null,fileText="",draft=null,showKey=false,needPay=false,folderNow=null,pvSel=null,pvShown="";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const t=k=>L[lang][k];
 const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"x-rookery-token":T,"content-type":"application/json"},body:b?JSON.stringify(b):undefined}).then(r=>r.json());
@@ -286,7 +333,8 @@ const 초=()=>Math.round((Date.now()-R.startAt)/1000);
 function statusBar(){
   const n=now(),run=!R.ended&&!R.done;
   const 폴더=(R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"";
-  return `<span class="crumb">${폴더?`<span class="fd" title="${esc(R.folder)}">📁 ${esc(폴더)}</span><span style="color:var(--faint)">›</span>`:""} <b>${esc(R.task)}</b></span><div class="pill ${n.cls}">${run&&!n.cls?`<span class="dot"></span>`:n.cls==="ok"?"✓":n.cls==="no"?"✗":n.cls==="wait"?"●":""}<span class="tx">${esc(n.tx)}</span></div>
+  if(!run&&R.done)return `<span class="crumb">${폴더?`<span class="fd" title="${esc(R.folder)}">📁 ${esc(폴더)}</span><span class="sepr">›</span>`:""}<b>${esc(제목(R.task))}</b></span><button class="hb ${wsOpen?"on":""}" id="hPanel" title="${esc(t("panel"))}">◫</button>`;
+  return `<span class="crumb">${폴더?`<span class="fd" title="${esc(R.folder)}">📁 ${esc(폴더)}</span><span class="sepr">›</span>`:""}<b>${esc(제목(R.task))}</b></span><div class="pill ${n.cls}">${run&&!n.cls?`<span class="dot"></span>`:n.cls==="ok"?"✓":n.cls==="no"?"✗":n.cls==="wait"?"●":""}<span class="tx">${esc(n.tx)}</span></div>
    <span class="meta" id="meta">${t("secs")(R.done?.sec??초())} · ${t("won")(R.usd||0)}</span>${run?`<button class="stop" id="stopRun">${t("stop")}</button>`:""}`;
 }
 /* ── 단계 체크리스트 — Devin/Jules ── */
@@ -321,13 +369,13 @@ function promise(){
 function roundCards(rd){
   const d=rd.dec,live=!rd.check&&!R.ended;let h="";
   // Devin 식: 로키가 말한다(이름 + 글), 한 일은 › 한 줄로 접힌다
-  if(d.why)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery<span>${t("round")(rd.n,rd.of)}</span></div><div>${esc(t("handTo")(d.seat))} · ${esc(t("effort")[d.effort]||d.effort)} · ${t("pred")} <b>${Math.round((d.predicted||0)*100)}%</b></div><details class="ln" data-o="y${rd.n}" ${opened(`y${rd.n}`,false)} style="padding-left:0"><summary>${t("whyAI")}</summary><div class="in small dim">${esc(d.why)}</div></details></div></div>`;
+  if(d.why)h+=`<details class="ln" data-o="y${rd.n}" ${opened(`y${rd.n}`,false)}><summary>${esc(t("handed")(d.seat))}${rd.of>1?` · ${t("round")(rd.n,rd.of)}`:""} <span class="dim">· ${t("pred")} ${Math.round((d.predicted||0)*100)}%</span></summary><div class="in small dim">${esc(d.why)}</div></details>`;
   const log=rd.tools.map(x=>x.name==="ran"?`<pre>exit ${esc(x.code)}\n${esc(x.out)}</pre>`:x.name==="auto"?`<div>▶ <span class="v">${esc(x.command)}</span> <span class="small">· ${t("autoRan")}</span></div>`
     :`<div>${x.name==="write"?"✎":x.name==="run"?"▶":x.name==="page"?"◉":"·"} <span class="v">${esc(t("verb")[x.name]||x.name)}</span> ${esc(x.path||x.command||"")}${x.name==="write"?` <span class="a">+${x.added??0}</span> <span class="r">−${x.removed??0}</span>`:""}</div>`).join("");
   if(log){const 쓴=rd.tools.filter(x=>x.name==="write"),돈=rd.tools.filter(x=>x.name==="run"||x.name==="auto").length,더=쓴.reduce((s,x)=>s+(x.added||0),0),뺀=쓴.reduce((s,x)=>s+(x.removed||0),0);
     const 줄=live?`<span class="spin"></span> ${esc(t("workH"))}…`:esc(t("workSum")(new Set(쓴.map(x=>x.path)).size,돈));
     h+=`<details class="ln" data-o="w${rd.n}" ${opened(`w${rd.n}`,live)}><summary>${줄}${쓴.length?` <span class="a">+${더}</span> <span class="r">−${뺀}</span>`:""}</summary><div class="in log">${log}</div></details>`}
-  if(rd.summary)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery</div><div>${esc(rd.summary)}</div></div></div>`;
+  if(rd.summary)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery${rd.summaryAt?`<span>${new Date(rd.summaryAt).toLocaleTimeString(lang==="ko"?"ko-KR":"en-US",{hour:"numeric",minute:"2-digit"})}</span>`:""}</div><div>${esc(rd.summary)}</div></div></div>`;
   for(const a of R.asks.filter(a=>a.round===rd.n))h+=`<div class="card ask ${a.level==="danger"?"danger":""}"><div class="h">${t("askH")} <span class="tag ${a.level}">${esc(t("lv")[a.level]||a.level)}</span></div><pre style="margin-top:0">${esc(a.command)}</pre>
     ${a.state==="wait"&&!R.ended?`<div class="btns"><button class="b" data-ap="${a.id}:1">${t("allow")}</button><button class="b g" data-ap="${a.id}:0">${t("deny")}</button>${a.level!=="danger"?`<button class="b g" data-ap="${a.id}:all">${t("allowAll")}</button>`:""}</div>`:`<div class="small ${a.state==="ok"?"p":"f"}">${a.state==="ok"?"✓ "+t("allow"):"✗ "+t("deny")}</div>`}</div>`;
   if(rd.check){const c=rd.check,q=c.request,th=rd.teeth,auds=c.audits||[],au=auds.reduce((s,a)=>s+(a.overflowPx>0?1:0)+(a.brokenImages||0)+(a.lowContrast||0),0);
@@ -365,8 +413,8 @@ function chatView(){
   if(R.error)h+=`<div class="card noc"><div class="h f">${t("err")}</div><pre>${esc(R.error)}</pre></div>`;
   const d=R.done;
   if(d&&d.total){const fs=Object.values(R.files),더=fs.reduce((s,o)=>s+(o.a||0),0),뺀=fs.reduce((s,o)=>s+(o.r||0),0);
-    h+=`<div class="donec"><div class="tt">${esc(제목(R.task))}</div><div class="small dim">📁 ${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")} · <span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.met}/${d.total} ${d.passed?t("passTxt"):t("failTxt")}</span> · ${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span> · ${t("won")(d.usd||0)} · ${t("secs")(d.sec||0)}</div>
-     <div class="btns"><button class="b" id="doneR" ${tab==="receipt"?'style="display:none"':""}>${t("seeR")}</button><button class="b ${tab==="receipt"?"":"g"}" id="doneF">${t("openF")}</button></div></div>`}
+    h+=`<div class="donec"><div class="tt">${esc(제목(R.task))}</div><div class="small dim">📁 ${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")} · <span class="${d.passed?"p":"f"}">${d.passed?"✓":"✕"} ${d.met}/${d.total}</span> · <span class="p">+${더}</span> <span class="f">−${뺀}</span></div>
+     <div class="btns"><button class="b" id="doneR">${t("seeR")}</button></div></div>`}
   else if(d&&d.stopped)h+=`<div class="msg"><div class="av">R</div><div class="bd"><div class="nm">Rookery</div><div class="f">${esc(t("stopped")[d.stopped]||t("doneNo"))}</div></div></div>`;
   h+=`</div>`;
   if(R.folder)h+=`<div class="cmd fu"><textarea id="fu" ${R.ended?"":"disabled"} placeholder="${esc(R.ended?t("fuPh"):t("fuWait"))}"></textarea><div class="bar"><span class="small dim" title="${esc(R.folder)}">📁 ${esc((R.folder||"").split(/[\\/]/).filter(Boolean).pop()||"")}</span><span class="small f" id="fuErr"></span><span class="kbd">${t("ctrlEnter")}</span><button class="send" id="fuGo" title="${esc(t("fuGo"))}" ${S.hasKey&&R.ended?"":"disabled"}>↑</button></div></div>`;
@@ -379,7 +427,7 @@ function wsTabs(){
   const pv=pages();if(!pvSel||!pv.includes(pvSel))pvSel=pv[0]||null;
   return ["preview","files","receipt"].map(k=>`<button class="${tab===k?"on":""}" data-tab="${k}">${t("tabs")[k]}${k==="files"&&Object.keys(R.files).length?` ${Object.keys(R.files).length}`:""}</button>`).join("")
    +`<span class="sp"></span>`+(tab==="preview"&&pv.length?`<select id="pvSel">${pv.map(p=>`<option ${p===pvSel?"selected":""}>${esc(p)}</option>`).join("")}</select><button class="tb" id="pvReload">↻</button><button class="tb" id="pvOpen">${t("pvOpen")}</button>`:"")
-   +(tab==="receipt"&&R.done?`<button class="tb" id="openR">${t("saveR")}</button><button class="tb" id="openF">${t("openF")}</button>`:"");
+   +(tab==="receipt"&&R.done?`<button class="tb" id="openR">${t("saveR")}</button><button class="tb" id="openF">${t("openF")}</button>`:"")+`<button class="x2" id="wsClose" title="${esc(t("close"))}">✕</button>`;
 }
 function wsBody(){
   if(tab==="preview"){if(!pvSel||!S.preview)return `<div class="empty">${!R.done&&!R.ended?`<span class="spin"></span> ${t("pvWait")}`:t("pvNone")}</div>`;
@@ -394,10 +442,10 @@ function wsBody(){
   return `<div class="doc">
    <div class="cst"><span class="${d.passed?"p":"f"}">${d.passed?"✓":"✗"} ${d.passed?t("passTxt"):t("failTxt")} ${d.met??0}/${d.total??0}</span>${폴더?` · 📁 ${esc(폴더)}`:""}</div>
    <h2>${esc(제목(R.task))}</h2>
-   <div class="m2">${d.seat?`<span>R · ${esc(d.seat)}</span><span class="c">${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span>`:""}<span>${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span></span><span>${t("won")(d.usd||0)}</span><span>${t("secs")(d.sec||0)}</span></div>
+   <div class="m2">${d.seat?`<span><i class="av2">R</i>${esc(d.seat)}</span><span class="c">${t("round")(d.round||1,(R.rounds[0]||{}).of||1)}</span>`:""}<span>${esc(t("filesN")(fs.length))} <span class="p">+${더}</span> <span class="f">−${뺀}</span></span><span>${t("won")(d.usd||0)}</span><span>${t("secs")(d.sec||0)}</span></div>
    ${rd&&rd.summary?`<div class="h3">≡ ${t("anaH")}</div><div class="ana">${esc(rd.summary)}</div>`:""}
    ${d.request?`<div class="kv" style="margin-top:10px"><span>${t("reqSum")}</span><span class="${d.request.pass?"p":"w"}">${d.request.pass?t("reqYes"):t("reqNo")}</span></div>`:""}
-   ${지금샷?`<div class="h3">▣ ${t("recH")}</div><div class="rec"><div class="rh"><b>${esc(지금샷.page||"")}</b><span class="sp"></span>${샷.length>1?`<button data-rec="-1" ${recI?"":"disabled"}>‹</button>${recI+1}/${샷.length}<button data-rec="1" ${recI<샷.length-1?"":"disabled"}>›</button>`:""}</div><img src="${shotUrl(지금샷.file)}"></div>`:""}
+   ${지금샷?`<div class="rec"><div class="rh">▣ <b>${t("recH")}</b> <span>${esc(지금샷.page||"")}</span><span class="sp"></span>${샷.length>1?`<button data-rec="-1" ${recI?"":"disabled"}>‹</button>${recI+1}/${샷.length}<button data-rec="1" ${recI<샷.length-1?"":"disabled"}>›</button>`:""}</div><div class="stage"><img src="${shotUrl(지금샷.file)}"></div></div>${샷.length>1?`<div class="segs">${샷.map((x,i)=>`<i class="${i<=recI?"on":""}" data-seg="${i}"></i>`).join("")}</div>`:""}`:""}
    <details class="ln rmore" data-o="rl" ${opened("rl",떨수>0)} style="margin-top:16px"><summary><span class="${떨수?"f":"p"}">${esc(t("chkAll")((d.results||[]).length,떨수))}</span></summary><div class="in">${(d.results||[]).map(r=>`<div class="rl"><span class="mk ${r.pass?"p":"f"}">${r.pass?"✓":"✗"}</span><span style="flex:1">${esc(r.what)} ${tagOf(r.kind)}<div class="small dim">${esc(r.why)}</div></span></div>`).join("")}</div></details>
    ${d.predicted!=null||d.base||(d.teeth&&d.teeth.planted)?`<details class="ln rmore" data-o="rm" ${opened("rm",false)}><summary>${t("more")}</summary><div class="in">
    ${d.teeth&&d.teeth.planted?`<div class="kv"><span>${t("tthSum")}</span><span class="${d.teeth.caught===d.teeth.planted?"p":"w"}">${esc(t("tthTxt")(d.teeth.planted,d.teeth.caught))}</span></div>`:""}
@@ -408,13 +456,13 @@ function wsBody(){
 }
 /* ── 그리기 ── */
 function paintLeft(){
-  $("#newTx").textContent=t("newTask");
-  const 줄=r=>{const res=r.result;const badge=res?(res.total?`<b class="${res.passed?"p":"f"}">${res.met??0}/${res.total}</b>`:`<b class="f">✕</b>`):r.done?"":`<span class="spin"></span>`;
-    const s=Math.max(0,Math.round((Date.now()-Date.parse(r.at))/1000));
-    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}"><span class="bu"></span><span class="tx" title="${esc(r.task)}">${r.after?"↳ ":""}${esc(r.task)}</span>${r.waiting?`<span class="wt">${t("wTag")}</span>`:`<span class="ago">${esc(t("ago")(s))}</span>${badge}`}</div>`};
+  $("#newTx").textContent="＋";
+  const 줄=r=>{const res=r.result;
+    const ic=r.waiting?`<span class="si wt" title="${esc(t("wTag"))}">●</span>`:!r.done?`<span class="si"><span class="spin"></span></span>`:res&&res.total?`<span class="si ${res.passed?"p":"f"}" title="${res.met??0}/${res.total}">${res.passed?"✓":"✕"}</span>`:`<span class="si">•</span>`;
+    return `<div class="item ${view===r.id?"on":""}" data-run="${r.id}" title="${esc(r.task)}">${ic}<span class="tx">${r.after?"↳ ":""}${esc(제목(r.task))}</span></div>`};
   const 기다림=(S.runs||[]).filter(r=>r.waiting),묶음=new Map();
   for(const r of (S.runs||[]).filter(r=>!r.waiting)){const k=(r.folder||"").split(/[\\/]/).filter(Boolean).pop()||"—";if(!묶음.has(k))묶음.set(k,[]);묶음.get(k).push(r)}
-  $("#list").innerHTML=(기다림.length?`<div class="grp">${t("grpWait")}<em>${기다림.length}</em></div>`+기다림.map(줄).join(""):"")+[...묶음].map(([k,rs])=>`<div class="grp" title="${esc(rs[0].folder||"")}">📁 ${esc(k)}<em>${rs.length}</em></div>`+rs.map(줄).join("")).join("");
+  $("#list").innerHTML=(기다림.length?`<div class="grp">${t("grpWait")}<em>${기다림.length}</em></div>`+기다림.map(줄).join(""):"")+(묶음.size?`<div class="grp">${t("tasksH")}</div>`:"")+[...묶음].map(([k,rs])=>`<div class="sg" title="${esc(rs[0].folder||"")}">${esc(k)}<em>${rs.length}</em></div>`+rs.map(줄).join("")).join("");
   document.querySelectorAll("[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
   $("#foot").innerHTML=`${S.update?`<div id="upd" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:7px 9px;color:var(--ink);cursor:pointer"><b>${esc(t("upd")(S.update))}</b><div class="small dim">${esc(S.zip?t("updZip"):t("updNpx"))}</div></div>`:""}
    <details class="set" data-o="set" ${opened("set",false)}><summary>${t("setH")}</summary><div><div>${t("mode")}<div class="seg">${["every","risky","auto"].map(m=>`<button class="${S.mode===m?"on":""}" data-m="${m}" title="${esc(t("modeNote")[m])}">${t("modes")[m]}</button>`).join("")}</div></div>
@@ -427,8 +475,9 @@ function paintLeft(){
 }
 function paintWs(){
   if(!view)return;
+  $("#ws").classList.toggle("off",!wsOpen);document.body.classList.toggle("wsopen",wsOpen&&!!view);
   $("#tabs").innerHTML=wsTabs();
-  const drb=$("#doneR");if(drb){drb.style.display=tab==="receipt"?"none":"";const dfb=$("#doneF");if(dfb)dfb.className="b"+(tab==="receipt"?"":" g")}
+  // 결과 보기 단추는 늘 보인다(Devin 의 View PR) — 결과 창을 연다
   const key=tab==="preview"?`pv:${pvSel}:${R.pvTick||0}`:"";
   if(!(key&&key===pvShown&&$("#pvFrame"))){$("#wsb").className="wsb"+(tab==="preview"?" pv":"");$("#wsb").innerHTML=wsBody();pvShown=key}
   wireWs();
@@ -456,7 +505,8 @@ function wireHome(){
 }
 function wireChat(){
   const st=$("#stopRun");if(st)st.onclick=()=>{st.disabled=true;api("/api/stop",{run:view})};
-  const dr=$("#doneR");if(dr)dr.onclick=()=>{tab="receipt";pvShown="";paintWs()};
+  const dr=$("#doneR");if(dr)dr.onclick=()=>{tab="receipt";wsOpen=true;pvShown="";paint()};
+  const hp=$("#hPanel");if(hp)hp.onclick=()=>{wsOpen=!wsOpen;pvShown="";paint()};
   const df=$("#doneF");if(df)df.onclick=()=>api("/api/open",{run:view,what:"folder"});
   document.querySelectorAll(".aft[data-run]").forEach(x=>x.onclick=()=>open(x.dataset.run));
   const fu=$("#fu"),fg=$("#fuGo");
@@ -478,22 +528,26 @@ function wireWs(){
   const ps=$("#pvSel");if(ps)ps.onchange=()=>{pvSel=ps.value;paintWs()};
   const pr=$("#pvReload");if(pr)pr.onclick=()=>{const f=$("#pvFrame");if(f)f.src=f.src.replace(/\?v=.*$/,"")+"?v="+Date.now()};
   const po=$("#pvOpen");if(po)po.onclick=()=>window.open($("#pvFrame")?.src,"_blank");
+  document.querySelectorAll("[data-seg]").forEach(x=>x.onclick=()=>{recI=+x.dataset.seg;pvShown="";paintWs()});
+  const wc=$("#wsClose");if(wc)wc.onclick=()=>{wsOpen=false;paint()};
   document.querySelectorAll("[data-rec]").forEach(x=>x.onclick=()=>{recI=Math.max(0,recI+(+x.dataset.rec));pvShown="";paintWs()});
   const o=$("#openR");if(o)o.onclick=()=>api("/api/open",{run:view,what:"receipt"});
   const f=$("#openF");if(f)f.onclick=()=>api("/api/open",{run:view,what:"folder"});
   document.querySelectorAll("[data-file]").forEach(x=>x.onclick=async()=>{fileSel=x.dataset.file;const r=await api(`/api/file?run=${view}&path=${encodeURIComponent(fileSel)}`);fileText=r.text??"(…)";pvShown="";paintWs()});
 }
 function open(id){
-  if(es)es.close();view=id;R=fresh();tab="preview";fileSel=null;draft=null;pvSel=null;pvShown="";paint();
+  if(es)es.close();view=id;R=fresh();tab="preview";wsOpen=false;fileSel=null;draft=null;pvSel=null;pvShown="";paint();
   es=new EventSource(`/api/events?run=${id}&t=${T}`);
   let q=null;es.onmessage=m=>{const ev=JSON.parse(m.data);reduce(ev);
     if(ev.type==="task"&&ev.data?.at)R.startAt=Date.parse(ev.data.at);
-    if(ev.type==="done"){tab="receipt";pvShown=""}
+    if(ev.type==="done"){tab="receipt";wsOpen=true;pvShown=""}
+    if(ev.type==="tool"&&ev.data?.name==="write"&&/\.html?$/i.test(ev.data.path||"")&&!R.done&&!wsOpen){wsOpen=true;tab="preview"}
+    if(ev.type==="summary"&&cur())cur().summaryAt=ev.at;
     if(ev.type==="end"){es.close();load()}
     if(!q)q=requestAnimationFrame(()=>{q=null;if(!(R.confirming&&document.activeElement&&document.activeElement.dataset.k))paint()})};
 }
 function goHome(){if(es)es.close();view=null;R=null;paint()}
-$("#new").onclick=goHome;
+$("#new").onclick=goHome;$("#railNew").onclick=goHome;$("#railSet").onclick=()=>{열림.set("set",!열림.get("set"));paintLeft()};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();goHome()}});
 // 시계 — 상태 줄의 걸린 시간만 1초마다 바꾼다(전체를 다시 그리지 않는다)
 setInterval(()=>{if(view&&R&&!R.done&&!R.ended){const m=$("#meta");if(m)m.textContent=`${t("secs")(초())} · ${t("won")(R.usd||0)}`}},1000);

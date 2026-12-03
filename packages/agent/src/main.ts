@@ -60,7 +60,7 @@ const 위험 = /\b(curl|wget|Invoke-WebRequest|iwr|npm\s+(i|install|add|publish)
 export function 위험도(cmd: string): "danger" | "risky" | "safe" { return 아주위험.test(cmd) ? "danger" : 위험.test(cmd) ? "risky" : "safe"; }
 
 function 보내기(r: Run, type: string, data: unknown) {
-  const ev = { type, data };
+  const ev = { type, data, at: Date.now() };
   r.events.push(ev);
   for (const s of r.subs) s.write(`data: ${JSON.stringify(ev)}\n\n`);
   if (type === "done") { const d = data as { passed: boolean; met?: number; total?: number }; r.result = { passed: d.passed, met: d.met, total: d.total }; }
